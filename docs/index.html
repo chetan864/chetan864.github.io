@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TokenHawk: see what your LLM API calls cost</title>
+<meta name="description" content="TokenHawk tracks OpenAI, Claude and Gemini API spend on your own computer, with budgets that warn or block. Free and open source, with a paid local dashboard.">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2314213d'/%3E%3Cpath d='M6 20 L16 10 L26 20 L21 20 L16 15 L11 20Z' fill='%23e5a50a'/%3E%3C/svg%3E">
+</head>
+<body>
+<div class="wrap">
+  <header class="bar">
+    <a class="brand" href="./">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#14213d"/><path d="M6 20 L16 10 L26 20 L21 20 L16 15 L11 20Z" fill="#e5a50a"/></svg>
+      TokenHawk
+    </a>
+    <nav>
+      <a class="opt" href="#how">How it works</a>
+      <a href="#pricing">Pricing</a>
+      <a href="https://github.com/chetan864/tokenhawk">GitHub</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="hero">
+      <div>
+        <h1>Know what every LLM call costs before the bill arrives.</h1>
+        <p class="lede">TokenHawk tracks your OpenAI, Claude and Gemini API spend on your own computer, by model and by feature. Set a budget and it warns you, or stops the next call.</p>
+        <div class="install">
+          <code id="cmd">pip install tokenhawk</code>
+          <button type="button" id="copy">Copy</button>
+        </div>
+        <p class="small">Free and open source (MIT). Python 3.9+. No account, no server.</p>
+      </div>
+
+      <figure class="report" aria-label="Example output of tokenhawk report">
+        <div class="cmd">$ <b>tokenhawk report today</b></div>
+        <table>
+          <thead><tr><th>Model</th><th class="n">Calls</th><th class="n">Cost</th><th class="bars"><span class="sr">Share</span></th></tr></thead>
+          <tbody>
+            <tr><td>claude-opus-5-5</td><td class="n">212</td><td class="n">$2.31</td><td class="bars"><i style="width:100%"></i></td></tr>
+            <tr><td>gpt-5.4</td><td class="n">388</td><td class="n">$1.62</td><td class="bars"><i style="width:70%"></i></td></tr>
+            <tr><td>claude-sonnet-5-5</td><td class="n">301</td><td class="n">$0.91</td><td class="bars"><i style="width:39%"></i></td></tr>
+            <tr><td>gemini-2.5-flash</td><td class="n">1,940</td><td class="n">$0.18</td><td class="bars"><i style="width:8%"></i></td></tr>
+            <tr class="total"><td>Total</td><td class="n">2,841</td><td class="n">$5.02</td><td class="bars"></td></tr>
+          </tbody>
+        </table>
+        <div class="budget">Daily budget of $5.00 reached. <span>Next call blocked.</span></div>
+      </figure>
+    </div>
+
+    <section id="how">
+      <h2>Two lines of Python</h2>
+      <p>TokenHawk wraps the official SDKs you already use. Your code doesn't change, and your calls behave exactly as before.</p>
+      <ol class="steps">
+        <li>
+          <h3>Install</h3>
+          <p>One package with no required dependencies.</p>
+          <pre>pip install tokenhawk</pre>
+        </li>
+        <li>
+          <h3>Patch once at startup</h3>
+          <p>Every OpenAI, Anthropic and Gemini call is counted, including streams and async calls. Tag calls to see cost per feature.</p>
+          <pre>import tokenhawk
+tokenhawk.patch()
+
+with tokenhawk.tag("support-bot"):
+    client.chat.completions.create(...)</pre>
+        </li>
+        <li>
+          <h3>See the numbers</h3>
+          <p>Reports by model, tag, provider or day, CSV export, and a budget that warns or blocks.</p>
+          <pre>tokenhawk report month --by tag
+tokenhawk budget --daily 5 --action block</pre>
+        </li>
+      </ol>
+
+      <div class="facts">
+        <div>
+          <h3>Your data stays on your computer</h3>
+          <p>TokenHawk stores token counts and cost in a local file. It never stores prompts or replies, and it sends nothing anywhere.</p>
+        </div>
+        <div>
+          <h3>Prices from the official pages</h3>
+          <p>Includes cached input, cache writes and long-prompt rates. A model with no known price is flagged, never guessed.</p>
+        </div>
+        <div>
+          <h3>A stop button for runaway agents</h3>
+          <p>With the block action on, an agent stuck in a loop hits your limit and stops, instead of running all night.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="pricing">
+      <h2>Pricing</h2>
+      <p>The free version does all the tracking. Pro adds a local dashboard for people who want to see their spend at a glance.</p>
+      <div class="plans">
+        <div class="plan">
+          <h3>Free</h3>
+          <div class="price">$0</div>
+          <ul>
+            <li>Tracking for OpenAI, Claude and Gemini</li>
+            <li>Streaming and async calls</li>
+            <li>Reports, tags and CSV export</li>
+            <li>Daily and monthly budgets</li>
+            <li>MIT licence</li>
+          </ul>
+          <a class="btn ghost" href="https://github.com/chetan864/tokenhawk">Get it on GitHub</a>
+        </div>
+        <div class="plan pick">
+          <h3>Pro</h3>
+          <div class="price">$19 <small>one-time, launch price</small></div>
+          <ul>
+            <li>Everything in Free</li>
+            <li>Local dashboard: spend per day, by model and by tag, budgets and recent calls</li>
+            <li>Light and dark mode, fully offline</li>
+            <li>All 1.x updates</li>
+            <li>1 person, any number of their computers</li>
+          </ul>
+          <button class="btn" type="button" data-plan="pro">Buy Pro for $19</button>
+        </div>
+        <div class="plan">
+          <h3>Team</h3>
+          <div class="price">$99 <small>one-time</small></div>
+          <ul>
+            <li>Everything in Pro</li>
+            <li>5 people</li>
+            <li>One invoice for your company</li>
+          </ul>
+          <button class="btn ghost" type="button" data-plan="team">Buy Team for $99</button>
+        </div>
+      </div>
+      <p class="note" id="buynote">You'll get your licence key and download link by email within 24 hours. Prices are in US dollars; tax is added at checkout where it applies. Full refund within 30 days.</p>
+      <img class="shot" src="dashboard.png" width="1200" height="880" alt="TokenHawk Pro dashboard showing spend per day, spend by model and by tag, and budget status">
+    </section>
+
+    <section id="faq">
+      <h2>Questions</h2>
+      <details>
+        <summary>Does TokenHawk send my data anywhere?</summary>
+        <p>No. It reads token counts from API responses on your computer and saves them in a local file (~/.tokenhawk). It never stores prompts or replies, and it makes no network calls. The Pro licence key is checked on your computer too.</p>
+      </details>
+      <details>
+        <summary>How accurate are the costs?</summary>
+        <p>They use the providers' published prices, including cached-input and long-prompt rates. They're estimates: your provider's invoice is the final figure, especially if you have negotiated discounts or use the Batch API.</p>
+      </details>
+      <details>
+        <summary>Which SDKs are supported?</summary>
+        <p>The official Python SDKs for OpenAI (Chat Completions and Responses), Anthropic and Google Gemini, sync and async, streaming and non-streaming. Anything else can be tracked with tokenhawk.track(response).</p>
+      </details>
+      <details>
+        <summary>How do I install Pro after buying?</summary>
+        <p>Install the file from your email with pip, then run tokenhawk activate with your key, and tokenhawk dashboard.</p>
+      </details>
+      <details>
+        <summary>Can I get a refund?</summary>
+        <p>Yes, a full refund within 30 days of purchase, for any reason. See the <a href="refund.html">refund policy</a>.</p>
+      </details>
+    </section>
+  </main>
+
+  <footer>
+    <div class="links">
+      <a href="terms.html">Terms</a>
+      <a href="refund.html">Refund policy</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="mailto:chetan.vs9202@gmail.com">Contact</a>
+      <a href="https://github.com/chetan864/tokenhawk">GitHub</a>
+    </div>
+    TokenHawk is made by Chetan Kakkireni, Hyderabad, India. Orders are processed by our online reseller Paddle.com, the Merchant of Record for all orders.
+  </footer>
+</div>
+
+<!-- Checkout. Fill these in from your Paddle dashboard (see SELLING.md). Until then, buttons say checkout opens soon. -->
+<script>
+const PADDLE = {
+  environment: "sandbox",          // "sandbox" while testing, "production" when live
+  clientToken: "test_652117aaf1cb5f8a938c96feacb",                 // Paddle > Developer tools > Authentication > client-side token
+  prices: { pro: "pri_01m9cjv0vyfw1337990eq4ncex", team: "pri_01m9ck0szj0et88kw31cg9gy9d" },   // Paddle > Catalog > Products > price IDs (pri_...)
+};
+</script>
+<script>
+document.getElementById("copy").addEventListener("click", async (e) => {
+  try { await navigator.clipboard.writeText(document.getElementById("cmd").textContent); e.target.textContent = "Copied"; }
+  catch { e.target.textContent = "Select and copy"; }
+  setTimeout(() => (e.target.textContent = "Copy"), 1800);
+});
+
+const buttons = document.querySelectorAll("[data-plan]");
+const ready = PADDLE.clientToken && PADDLE.prices.pro && PADDLE.prices.team;
+if (!ready) {
+  buttons.forEach((b) => { b.disabled = true; b.textContent = "Checkout opens soon"; });
+  document.getElementById("buynote").textContent =
+    "Checkout opens soon. To buy now, email chetan.vs9202@gmail.com. Full refund within 30 days.";
+} else {
+  const s = document.createElement("script");
+  s.src = "https://cdn.paddle.com/paddle/v2/paddle.js";
+  s.onload = () => {
+    if (PADDLE.environment === "sandbox") Paddle.Environment.set("sandbox");
+    Paddle.Initialize({ token: PADDLE.clientToken });
+    buttons.forEach((b) => b.addEventListener("click", () =>
+      Paddle.Checkout.open({ items: [{ priceId: PADDLE.prices[b.dataset.plan], quantity: 1 }] })));
+  };
+  document.head.append(s);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+"""Lego 2 - read token counts from any SDK response (object or dict).
+Only counts are read; prompt and response text is never touched."""
+from __future__ import annotations
+
+from typing import Any, Optional
+
+from .pricing import Usage
+
+
+def _get(obj: Any, *path: str, default: Any = 0) -> Any:
+    for key in path:
+        if obj is None:
+            return default
+        obj = obj.get(key) if isinstance(obj, dict) else getattr(obj, key, None)
+    return default if obj is None else obj
+
+
+def from_response(resp: Any, model: Optional[str] = None) -> Optional[Usage]:
+    """Return Usage for an OpenAI (chat or responses), Anthropic or Gemini response,
+    or None if the response carries no usage (for example a stream)."""
+    # Gemini: usage_metadata
+    meta = _get(resp, "usage_metadata", default=None)
+    if meta is not None:
+        prompt = int(_get(meta, "prompt_token_count"))
+        cached = int(_get(meta, "cached_content_token_count"))
+        out = int(_get(meta, "candidates_token_count")) + int(_get(meta, "thoughts_token_count"))
+        name = model or _get(resp, "model_version", default="unknown")
+        return Usage("google", name, prompt - cached, cached, 0, out)
+
+    usage = _get(resp, "usage", default=None)
+    if usage is None:
+        return None
+    name = model or _get(resp, "model", default="unknown")
+
+    # Anthropic: input_tokens excludes cache tokens
+    if _get(usage, "cache_read_input_tokens", default=None) is not None or \
+       _get(usage, "cache_creation_input_tokens", default=None) is not None or \
+       str(name).startswith("claude"):
+        return Usage(
+            "anthropic", name,
+            int(_get(usage, "input_tokens")),
+            int(_get(usage, "cache_read_input_tokens")),
+            int(_get(usage, "cache_creation_input_tokens")),
+            int(_get(usage, "output_tokens")),
+        )
+
+    # OpenAI Chat Completions: prompt_tokens includes cached tokens
+    if _get(usage, "prompt_tokens", default=None) is not None:
+        prompt = int(_get(usage, "prompt_tokens"))
+        cached = int(_get(usage, "prompt_tokens_details", "cached_tokens"))
+        return Usage("openai", name, prompt - cached, cached, 0, int(_get(usage, "completion_tokens")))
+
+    # OpenAI Responses API: input_tokens includes cached tokens
+    if _get(usage, "input_tokens", default=None) is not None:
+        prompt = int(_get(usage, "input_tokens"))
+        cached = int(_get(usage, "input_tokens_details", "cached_tokens"))
+        return Usage("openai", name, prompt - cached, cached, 0, int(_get(usage, "output_tokens")))
+
+    return None
