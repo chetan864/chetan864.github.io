@@ -11,6 +11,6 @@ from .budget import BudgetExceeded, BudgetWarning, set_budget
 from .pricing import Usage, cost_usd, find_price
 from .tracker import patch, tag, track, unpatch
 
-__version__ = "0.2.1"
+__version__ = "0.2.2"
 __all__ = ["patch", "unpatch", "track", "tag", "set_budget", "cost_usd", "find_price",
            "Usage", "BudgetExceeded", "BudgetWarning"]

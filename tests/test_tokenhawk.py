@@ -85,6 +85,15 @@ def test_gemini_object_counts_thinking():
     assert (u.provider, u.input_tokens, u.cached_tokens, u.output_tokens) == ("google", 800, 200, 150)
 
 
+def test_gemini_dict_and_rest_json():
+    u = from_response({"model": "gemini-2.5-flash", "usage_metadata": {"prompt_token_count": 1000, "candidates_token_count": 100}})
+    assert (u.model, u.input_tokens, u.output_tokens) == ("gemini-2.5-flash", 1000, 100)
+    r = from_response({"modelVersion": "gemini-2.5-flash", "usageMetadata": {"promptTokenCount": 900,
+                       "cachedContentTokenCount": 100, "candidatesTokenCount": 50, "thoughtsTokenCount": 10}})
+    assert (r.model, r.input_tokens, r.cached_tokens, r.output_tokens) == ("gemini-2.5-flash", 800, 100, 60)
+    assert cost_usd(r) is not None
+
+
 def test_no_usage_returns_none():
     assert from_response(NS(choices=[])) is None
     assert tokenhawk.track(object()) is None

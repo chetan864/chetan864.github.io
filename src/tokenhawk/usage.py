@@ -19,12 +19,19 @@ def from_response(resp: Any, model: Optional[str] = None) -> Optional[Usage]:
     """Return Usage for an OpenAI (chat or responses), Anthropic or Gemini response,
     or None if the response carries no usage (for example a stream)."""
     # Gemini: usage_metadata
+    # Gemini: usage_metadata (SDK objects) or usageMetadata (raw REST JSON)
     meta = _get(resp, "usage_metadata", default=None)
+    camel = meta is None and _get(resp, "usageMetadata", default=None) is not None
+    if camel:
+        meta = _get(resp, "usageMetadata")
     if meta is not None:
-        prompt = int(_get(meta, "prompt_token_count"))
-        cached = int(_get(meta, "cached_content_token_count"))
-        out = int(_get(meta, "candidates_token_count")) + int(_get(meta, "thoughts_token_count"))
-        name = model or _get(resp, "model_version", default="unknown")
+        k = (lambda a, b: b) if camel else (lambda a, b: a)
+        prompt = int(_get(meta, k("prompt_token_count", "promptTokenCount")))
+        cached = int(_get(meta, k("cached_content_token_count", "cachedContentTokenCount")))
+        out = int(_get(meta, k("candidates_token_count", "candidatesTokenCount"))) + \
+            int(_get(meta, k("thoughts_token_count", "thoughtsTokenCount")))
+        name = (model or _get(resp, "model_version", default=None) or _get(resp, "modelVersion", default=None)
+                or _get(resp, "model", default="unknown"))
         return Usage("google", name, prompt - cached, cached, 0, out)
 
     usage = _get(resp, "usage", default=None)
