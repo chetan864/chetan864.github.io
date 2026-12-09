@@ -1,6 +1,6 @@
 # TokenHawk
 
-[Website](https://chetan864.github.io/tokenhawk/) · **See what your OpenAI, Claude and Gemini API calls cost: per model, per feature, per day. Stop surprise bills with a budget that warns or blocks.**
+[Website](https://chetan864.github.io/) · **See what your OpenAI, Claude and Gemini API calls cost: per model, per feature, per day. Stop surprise bills with a budget that warns or blocks.**
 
 Everything stays on your machine. TokenHawk has no account and no server, and it never sends data anywhere. It stores token counts and cost only, never prompt or response text.
 
@@ -70,10 +70,10 @@ tokenhawk budget --action block                          # raise BudgetExceeded 
 
 The free package above is MIT and complete for tracking, budgets, reports and CSV export. **TokenHawk Pro** is a paid add-on that adds a local dashboard: spend per day, by model and by tag, budget status, and recent calls. It's a single offline page, in light or dark mode, with no server and nothing sent anywhere.
 
-![TokenHawk Pro dashboard](https://raw.githubusercontent.com/chetan864/tokenhawk/main/docs/dashboard.png)
+![TokenHawk Pro dashboard](https://raw.githubusercontent.com/chetan864/chetan864.github.io/main/docs/dashboard.png)
 
 - $19 one-time launch price (then $29), all 1.x updates, 30-day refund. Team pack: 5 seats for $99.
-- Buy: [chetan864.github.io/tokenhawk](https://chetan864.github.io/tokenhawk/#pricing)
+- Buy: [chetan864.github.io](https://chetan864.github.io/#pricing)
 - After buying: `pip install tokenhawk_pro-*.whl`, then `tokenhawk activate YOUR-KEY` and `tokenhawk dashboard`. The key is checked offline on your computer.
 
 ## Prices

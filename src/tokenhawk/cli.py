@@ -67,7 +67,7 @@ def cmd_prices(a) -> int:
     return 0
 
 
-PRO_URL = "https://chetan864.github.io/tokenhawk/#pricing"
+PRO_URL = "https://chetan864.github.io/#pricing"
 
 
 def cmd_pro_missing(a) -> int:

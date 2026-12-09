@@ -13,9 +13,9 @@ license-files = ["LICENSE"]
 dependencies = []
 
 [project.urls]
-Homepage = "https://chetan864.github.io/tokenhawk/"
-Source = "https://github.com/chetan864/tokenhawk"
-Issues = "https://github.com/chetan864/tokenhawk/issues"
+Homepage = "https://chetan864.github.io/"
+Source = "https://github.com/chetan864/chetan864.github.io"
+Issues = "https://github.com/chetan864/chetan864.github.io/issues"
 
 [project.scripts]
 tokenhawk = "tokenhawk.cli:main"
