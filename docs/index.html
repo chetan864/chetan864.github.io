@@ -94,7 +94,7 @@ tokenhawk budget --daily 5 --action block</pre>
 
     <section id="pricing">
       <h2>Pricing</h2>
-      <p>The free version does all the tracking. Pro adds a local dashboard for people who want to see their spend at a glance.</p>
+      <p>The free version does all the tracking. Pro adds a local dashboard for people who want to see their spend at a glance. Enterprise is for companies that sell AI features and need to know, and cap, what each customer costs.</p>
       <div class="plans">
         <div class="plan">
           <h3>Free</h3>
@@ -130,8 +130,21 @@ tokenhawk budget --daily 5 --action block</pre>
           </ul>
           <button class="btn ghost" type="button" data-plan="team">Buy Team for $99</button>
         </div>
+        <div class="plan">
+          <h3>Enterprise</h3>
+          <div class="price">$1,990 <small>per year, launch price</small></div>
+          <ul>
+            <li>Everything in Team, for 50 people</li>
+            <li>Cost and budgets per customer, team or employee, with blocking</li>
+            <li>Slack alerts near each budget</li>
+            <li>Prometheus / Grafana and OpenTelemetry export</li>
+            <li>LangChain and LiteLLM (SDK and proxy) integrations</li>
+            <li>Runs on your servers</li>
+          </ul>
+          <button class="btn ghost" type="button" data-plan="enterprise">Buy Enterprise</button>
+        </div>
       </div>
-      <p class="note" id="buynote">You'll get your licence key and download by email within a few minutes. Prices are in US dollars; tax is added at checkout where it applies. Full refund within 30 days.</p>
+      <p class="note" id="buynote">You'll get your licence key and download by email within a few minutes. Prices are in US dollars; tax is added at checkout where it applies. Pro and Team are one-time purchases. Enterprise renews yearly until you cancel, and a new key is emailed at each renewal. Full refund within 30 days.</p>
       <img class="shot" src="dashboard.png" width="1200" height="880" alt="TokenHawk Pro dashboard showing spend per day, spend by model and by tag, and budget status">
     </section>
 
@@ -139,7 +152,7 @@ tokenhawk budget --daily 5 --action block</pre>
       <h2>Questions</h2>
       <details>
         <summary>Does TokenHawk send my data anywhere?</summary>
-        <p>No. It reads token counts from API responses on your computer and saves them in a local file (~/.tokenhawk). It never stores prompts or replies, and it makes no network calls. The Pro licence key is checked on your computer too.</p>
+        <p>No. It reads token counts from API responses on your computer and saves them in a local file (~/.tokenhawk). It never stores prompts or replies, and it makes no network calls. The Pro licence key is checked on your computer too. Enterprise connects out only to a Slack webhook or OpenTelemetry exporter that you set up yourself.</p>
       </details>
       <details>
         <summary>How accurate are the costs?</summary>
@@ -148,6 +161,10 @@ tokenhawk budget --daily 5 --action block</pre>
       <details>
         <summary>Which SDKs are supported?</summary>
         <p>The official Python SDKs for OpenAI (Chat Completions and Responses), Anthropic and Google Gemini, sync and async, streaming and non-streaming. Anything else can be tracked with tokenhawk.track(response).</p>
+      </details>
+      <details>
+        <summary>Who is Enterprise for?</summary>
+        <p>Companies that run AI features for their own customers, teams or employees. Tag each call with tokenhawk.tag(customer="acme-corp") to see what every customer costs, give each one a budget, get a Slack message at 80% and 100%, and send the numbers to Grafana, Datadog or any OpenTelemetry tool. It works with the official SDKs, LangChain and LiteLLM. Need more than 50 people or an invoice? <a href="mailto:chetan.vs9202@gmail.com">Email us</a>.</p>
       </details>
       <details>
         <summary>How do I install Pro after buying?</summary>
@@ -177,7 +194,7 @@ tokenhawk budget --daily 5 --action block</pre>
 const PADDLE = {
   environment: "production",          // "sandbox" while testing, "production" when live
   clientToken: "live_3f684c9b0d9857a687e3baec10d",                 // Paddle > Developer tools > Authentication > client-side token
-  prices: { pro: "pri_01m9cwvw9vvw1gsegpnbzx3hny", team: "pri_01m9cx1pq389wr3th7dezj5mtf" },   // Paddle > Catalog > Products > price IDs (pri_...)
+  prices: { pro: "pri_01m9cwvw9vvw1gsegpnbzx3hny", team: "pri_01m9cx1pq389wr3th7dezj5mtf", enterprise: "pri_01m9dkayb9qr7srjs1b7edsc5v" },   // Paddle > Catalog > Products > price IDs (pri_...)
 };
 </script>
 <script>
