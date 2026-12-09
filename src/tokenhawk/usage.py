@@ -32,10 +32,12 @@ def from_response(resp: Any, model: Optional[str] = None) -> Optional[Usage]:
         return None
     name = model or _get(resp, "model", default="unknown")
 
-    # Anthropic: input_tokens excludes cache tokens
+    # Anthropic format: input_tokens excludes cache tokens. Decided by the field names, not the
+    # model name, because Claude is also served in OpenAI format (OpenRouter, LiteLLM, proxies).
+    is_chat = _get(usage, "prompt_tokens", default=None) is not None
     if _get(usage, "cache_read_input_tokens", default=None) is not None or \
        _get(usage, "cache_creation_input_tokens", default=None) is not None or \
-       str(name).startswith("claude"):
+       (str(name).startswith("claude") and not is_chat):
         return Usage(
             "anthropic", name,
             int(_get(usage, "input_tokens")),

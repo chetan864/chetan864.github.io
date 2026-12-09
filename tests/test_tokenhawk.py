@@ -71,6 +71,13 @@ def test_anthropic_object():
         ("anthropic", 10, 300, 40, 20)
 
 
+def test_claude_in_openai_format_is_priced():
+    # Claude through OpenAI-compatible APIs (OpenRouter, LiteLLM) reports prompt/completion tokens
+    u = from_response({"model": "claude-sonnet-5-5", "usage": {"prompt_tokens": 1000, "completion_tokens": 100}})
+    assert (u.input_tokens, u.output_tokens) == (1000, 100)
+    assert cost_usd(u) == pytest.approx((1000 * 2 + 100 * 10) / 1e6)
+
+
 def test_gemini_object_counts_thinking():
     r = NS(model_version="gemini-2.5-flash", usage_metadata=NS(prompt_token_count=1000,
            cached_content_token_count=200, candidates_token_count=100, thoughts_token_count=50))
