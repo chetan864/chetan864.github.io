@@ -9,8 +9,16 @@ Then run `tokenhawk report` in a terminal.
 """
 from .budget import BudgetExceeded, BudgetWarning, set_budget
 from .pricing import Usage, cost_usd, find_price
-from .tracker import patch, tag, track, unpatch
+from .tracker import check_budget, patch, record_usage, tag, track, unpatch
+from . import hooks
 
-__version__ = "0.2.2"
-__all__ = ["patch", "unpatch", "track", "tag", "set_budget", "cost_usd", "find_price",
+
+def spend(period: str = "month", customer=None) -> float:
+    """Total cost in USD for "today", "week", "month" or "all", optionally for one customer:
+    tokenhawk.spend("month", customer="acme-corp")"""
+    from . import store
+    return store.spent(store.period_start(period), customer=customer)
+
+__version__ = "0.3.0"
+__all__ = ["patch", "unpatch", "track", "record_usage", "check_budget", "tag", "spend", "hooks", "set_budget", "cost_usd", "find_price",
            "Usage", "BudgetExceeded", "BudgetWarning"]

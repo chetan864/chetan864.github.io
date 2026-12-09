@@ -34,6 +34,34 @@ for chunk in stream: ...
 
 OpenAI chat streams only report usage when `include_usage` is on. `tokenhawk.patch(stream_usage=True)` turns it on for every chat stream, which adds one last chunk with empty `choices`. Anthropic, Gemini and the OpenAI Responses API report usage in streams by default.
 
+**Cost per customer:** if you sell an AI feature to your own customers, tag calls with the customer to see what each one costs you:
+
+```python
+with tokenhawk.tag("support-bot", customer="acme-corp"):
+    client.chat.completions.create(...)
+
+tokenhawk.spend("month", customer="acme-corp")   # -> 12.84 (USD)
+```
+
+```bash
+tokenhawk report month --by customer
+```
+
+`customer` is just a label you pass in code, so you can use it for anything you want to track, cap or charge back:
+
+| Use | What to pass |
+|---|---|
+| Your clients (main use) | `customer="acme-corp"` |
+| Internal teams | `customer="marketing-team"` |
+| Employees | `customer="priya@northwind.io"` |
+
+Already have the token counts (a gateway, a framework)? Record them directly. A `response_id` already counted in this process is skipped, so nothing is counted twice:
+
+```python
+tokenhawk.record_usage("openai", "gpt-4o", input_tokens=1200, output_tokens=300, customer="acme-corp",
+                       response_id="chatcmpl-abc")
+```
+
 Track a response by hand (any SDK, or raw JSON dict):
 
 ```python

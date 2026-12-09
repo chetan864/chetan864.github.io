@@ -52,7 +52,7 @@ def cmd_budget(a) -> int:
 def cmd_export(a) -> int:
     w = csv.writer(sys.stdout)
     w.writerow(["time", "provider", "model", "tag", "input_tokens", "cached_tokens",
-                "cache_write_tokens", "output_tokens", "cost_usd"])
+                "cache_write_tokens", "output_tokens", "cost_usd", "customer"])
     w.writerows(store.rows(store.period_start(a.period)))
     return 0
 
@@ -82,9 +82,9 @@ def main(argv=None) -> int:
     sub = ap.add_subparsers(dest="cmd", required=True)
     periods = ["today", "week", "month", "all"]
 
-    r = sub.add_parser("report", help="spend by model, tag, provider or day")
+    r = sub.add_parser("report", help="spend by model, tag, customer, provider or day")
     r.add_argument("period", nargs="?", default="today", choices=periods)
-    r.add_argument("--by", default="model", choices=["model", "tag", "provider", "day"])
+    r.add_argument("--by", default="model", choices=["model", "tag", "provider", "day", "customer"])
     r.set_defaults(fn=cmd_report)
 
     b = sub.add_parser("budget", help="show or set daily/monthly limits")

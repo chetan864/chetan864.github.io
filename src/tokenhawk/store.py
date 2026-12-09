@@ -13,7 +13,7 @@ _SCHEMA = """
 CREATE TABLE IF NOT EXISTS calls (
     id INTEGER PRIMARY KEY,
     ts REAL NOT NULL,
-    provider TEXT, model TEXT, tag TEXT,
+    provider TEXT, model TEXT, tag TEXT, customer TEXT,
     input_tokens INTEGER, cached_tokens INTEGER, cache_write_tokens INTEGER, output_tokens INTEGER,
     cost_usd REAL
 );
@@ -24,15 +24,19 @@ CREATE INDEX IF NOT EXISTS calls_ts ON calls(ts);
 def connect() -> sqlite3.Connection:
     con = sqlite3.connect(home() / "usage.db")
     con.executescript(_SCHEMA)
+    cols = {r[1] for r in con.execute("PRAGMA table_info(calls)")}
+    if "customer" not in cols:  # databases created before 0.3.0
+        con.execute("ALTER TABLE calls ADD COLUMN customer TEXT")
     return con
 
 
-def record(u: Usage, cost: Optional[float], tag: Optional[str] = None, ts: Optional[float] = None) -> None:
+def record(u: Usage, cost: Optional[float], tag: Optional[str] = None, ts: Optional[float] = None,
+           customer: Optional[str] = None) -> None:
     with connect() as con:
         con.execute(
-            "INSERT INTO calls (ts, provider, model, tag, input_tokens, cached_tokens,"
-            " cache_write_tokens, output_tokens, cost_usd) VALUES (?,?,?,?,?,?,?,?,?)",
-            (ts or time.time(), u.provider, u.model, tag, u.input_tokens, u.cached_tokens,
+            "INSERT INTO calls (ts, provider, model, tag, customer, input_tokens, cached_tokens,"
+            " cache_write_tokens, output_tokens, cost_usd) VALUES (?,?,?,?,?,?,?,?,?,?)",
+            (ts or time.time(), u.provider, u.model, tag, customer, u.input_tokens, u.cached_tokens,
              u.cache_write_tokens, u.output_tokens, cost),
         )
 
@@ -52,14 +56,18 @@ def period_start(period: str) -> float:
     raise ValueError(f"unknown period: {period}")
 
 
-def spent(since: float) -> float:
+def spent(since: float, customer: Optional[str] = None) -> float:
+    sql, args = "SELECT COALESCE(SUM(cost_usd), 0) FROM calls WHERE ts >= ?", [since]
+    if customer is not None:
+        sql += " AND customer = ?"
+        args.append(customer)
     with connect() as con:
-        (total,) = con.execute("SELECT COALESCE(SUM(cost_usd), 0) FROM calls WHERE ts >= ?", (since,)).fetchone()
+        (total,) = con.execute(sql, args).fetchone()
     return float(total)
 
 
 def summary(since: float, by: str = "model") -> list[tuple]:
-    if by not in ("model", "tag", "provider", "day"):
+    if by not in ("model", "tag", "provider", "day", "customer"):
         raise ValueError(f"cannot group by {by}")
     key = "date(ts, 'unixepoch', 'localtime')" if by == "day" else f"COALESCE({by}, '-')"
     sql = f"""
@@ -75,6 +83,6 @@ def rows(since: float) -> list[tuple]:
     with connect() as con:
         return con.execute(
             "SELECT datetime(ts, 'unixepoch', 'localtime'), provider, model, tag, input_tokens,"
-            " cached_tokens, cache_write_tokens, output_tokens, cost_usd FROM calls WHERE ts >= ? ORDER BY ts",
+            " cached_tokens, cache_write_tokens, output_tokens, cost_usd, customer FROM calls WHERE ts >= ? ORDER BY ts",
             (since,),
         ).fetchall()

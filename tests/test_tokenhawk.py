@@ -176,3 +176,77 @@ def test_dashboard_needs_pro(capsys, monkeypatch):
     assert cli.main(["dashboard"]) == 3
     assert "TokenHawk Pro" in capsys.readouterr().err
     assert not hasattr(tokenhawk, "dashboard")
+
+
+# ---- customers (0.3.0) ---------------------------------------------------
+def test_cost_per_customer_and_spend_api(capsys):
+    big = {"model": "gpt-4o", "usage": {"prompt_tokens": 1_000_000, "completion_tokens": 0}}
+    with tokenhawk.tag("support-bot", customer="acme"):
+        tokenhawk.track(big)
+        with tokenhawk.tag(customer="globex"):          # nested: customer changes, tag stays
+            tokenhawk.track(big)
+    tokenhawk.track(big, customer="acme")
+    assert tokenhawk.spend("all", customer="acme") == pytest.approx(5.0)
+    assert tokenhawk.spend("all", customer="globex") == pytest.approx(2.5)
+    assert tokenhawk.spend("all") == pytest.approx(7.5)
+    by_c = {r[0]: r[4] for r in store.summary(0, "customer")}
+    assert by_c == pytest.approx({"acme": 5.0, "globex": 2.5})
+    assert {r[0] for r in store.summary(0, "tag")} == {"support-bot", "-"}
+    assert cli.main(["report", "all", "--by", "customer"]) == 0
+    assert "acme" in capsys.readouterr().out
+    cli.main(["export", "all"])
+    out = capsys.readouterr().out.splitlines()
+    assert out[0].endswith(",customer") and out[1].endswith(",acme")
+
+
+def test_old_database_is_upgraded(tmp_home):
+    import sqlite3
+    con = sqlite3.connect(tmp_home / "usage.db")
+    con.execute("CREATE TABLE calls (id INTEGER PRIMARY KEY, ts REAL NOT NULL, provider TEXT, model TEXT, tag TEXT,"
+                " input_tokens INTEGER, cached_tokens INTEGER, cache_write_tokens INTEGER, output_tokens INTEGER,"
+                " cost_usd REAL)")
+    con.execute("INSERT INTO calls (ts, provider, model, tag, cost_usd) VALUES (1, 'openai', 'gpt-4o', 'old', 1.0)")
+    con.commit(); con.close()
+    tokenhawk.track({"model": "gpt-4o", "usage": {"prompt_tokens": 10, "completion_tokens": 0}}, customer="new")
+    assert tokenhawk.spend("all") == pytest.approx(1.0 + 25e-6)
+
+
+def test_hooks_run_and_can_block(monkeypatch):
+    seen = []
+    def before(ctx):
+        if ctx["customer"] == "blocked":
+            raise tokenhawk.BudgetExceeded("customer over budget")
+    monkeypatch.setattr(tokenhawk.hooks, "before_call", [before])
+    monkeypatch.setattr(tokenhawk.hooks, "after_record", [lambda r: seen.append((r["customer"], r["cost"])),
+                                                          lambda r: 1 / 0])   # a broken add-on is ignored
+    Completions = _fake_sdk(monkeypatch)
+    tokenhawk.patch()
+    with tokenhawk.tag(customer="ok"):
+        Completions().create(model="gpt-4o")
+    assert seen == [("ok", pytest.approx(2.5))]
+    with tokenhawk.tag(customer="blocked"):
+        with pytest.raises(tokenhawk.BudgetExceeded):
+            Completions().create(model="gpt-4o")
+
+
+def test_same_response_id_is_counted_once():
+    r = {"id": "chatcmpl-dup-1", "model": "gpt-4o", "usage": {"prompt_tokens": 1000, "completion_tokens": 10}}
+    assert tokenhawk.track(r) is not None
+    assert tokenhawk.track(r) is None                     # patched SDK + callback must not double count
+    assert tokenhawk.record_usage("openai", "gpt-4o", 1000, 10, response_id="chatcmpl-dup-1") is None
+    assert len(store.rows(0)) == 1
+
+
+def test_record_usage_prices_and_tags():
+    u = tokenhawk.record_usage("anthropic", "claude-sonnet-4-5", input_tokens=1_000_000, output_tokens=0,
+                               tag="bot", customer="acme")
+    assert u.provider == "anthropic" and u.input_tokens == 1_000_000
+    assert tokenhawk.spend("all", customer="acme") > 0
+    assert store.rows(0)[0][3] == "bot"
+
+
+def test_check_budget_blocks():
+    tokenhawk.set_budget(daily=0.01, action="block")
+    tokenhawk.record_usage("openai", "gpt-4o", 1_000_000, 0)
+    with pytest.raises(tokenhawk.BudgetExceeded):
+        tokenhawk.check_budget()

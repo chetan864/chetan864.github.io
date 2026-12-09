@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "tokenhawk"
-version = "0.2.2"
+version = "0.3.0"
 description = "See what your OpenAI, Claude and Gemini API calls cost. Local only: no account, no server, no prompt text stored."
 readme = "README.md"
 requires-python = ">=3.9"
