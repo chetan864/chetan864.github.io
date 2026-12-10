@@ -87,8 +87,27 @@ tokenhawk budget --daily 5 --action block</pre>
         </div>
         <div>
           <h3>A stop button for runaway agents</h3>
-          <p>With the block action on, an agent stuck in a loop hits your limit and stops, instead of running all night.</p>
+          <p>Give one task a budget, in dollars or calls. When it's used up, the next call is blocked before it's sent, so an agent stuck in a loop stops instead of running all night. A loop guard also stops the same request repeated over and over.</p>
         </div>
+      </div>
+
+      <div class="chaos">
+        <div>
+          <h3>Prove it before your users find out</h3>
+          <p>Cost chaos tests run your agent against fake responses that behave like a cost blow-up: a model that never stops asking for tools, a huge answer, a retry storm. No real API call is made and it costs $0. Each test tells you whether your agent stopped gracefully, crashed or kept going, and where to fix it.</p>
+<pre>with tokenhawk.run_budget(0.50, max_calls=20):
+    reply = agent.run(question)
+
+tokenhawk chaos run agent.py:answer --budget 0.50</pre>
+        </div>
+<pre class="chaos-out">SCENARIO      CALLS  SIM. COST  RESULT
+cost-spiral      26    $0.5016  FAIL crashed
+long-context      4    $0.0992  PASS under budget
+pricey-model      4    $0.6806  FAIL over budget
+retry-storm      51    $0.0000  FAIL runaway
+token-bomb        1    $0.3202  PASS under budget
+
+Result: 2 passed, 3 failed</pre>
       </div>
     </section>
 
@@ -104,6 +123,8 @@ tokenhawk budget --daily 5 --action block</pre>
             <li>Streaming and async calls</li>
             <li>Reports, tags and CSV export</li>
             <li>Daily and monthly budgets</li>
+            <li>Run budgets and loop guard for runaway agents</li>
+            <li>Cost chaos test: cost-spiral</li>
             <li>MIT licence</li>
           </ul>
           <a class="btn ghost" href="https://github.com/chetan864/chetan864.github.io">Get it on GitHub</a>
@@ -115,6 +136,7 @@ tokenhawk budget --daily 5 --action block</pre>
             <li>Everything in Free</li>
             <li>Local dashboard: spend per day, by model and by tag, budgets and recent calls</li>
             <li>Light and dark mode, fully offline</li>
+            <li>4 more chaos tests: token-bomb, long-context, pricey-model, retry-storm</li>
             <li>All 1.x updates</li>
             <li>1 person, any number of their computers</li>
           </ul>
@@ -136,7 +158,7 @@ tokenhawk budget --daily 5 --action block</pre>
           <ul>
             <li>Everything in Team, for 50 people</li>
             <li>Cost and budgets per customer, team or employee, with blocking</li>
-            <li>Slack alerts near each budget</li>
+            <li>Slack alerts near each budget and when a runaway agent is stopped</li>
             <li>Prometheus / Grafana and OpenTelemetry export</li>
             <li>LangChain and LiteLLM (SDK and proxy) integrations</li>
             <li>Runs on your servers</li>

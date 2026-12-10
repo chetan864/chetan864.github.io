@@ -70,6 +70,13 @@ pre { margin: 0; background: var(--paper); border: 1px solid var(--rule); border
 .facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; margin-top: 32px; }
 .facts h3 { font-size: 17px; margin: 0 0 6px; }
 .facts p { margin: 0; color: var(--slate); font-size: 16px; }
+.chaos { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin-top: 48px; align-items: start; }
+.chaos h3 { font-size: 17px; margin: 0 0 6px; }
+.chaos p { margin: 0 0 14px; color: var(--slate); font-size: 16px; }
+.chaos > * { min-width: 0; }
+.chaos pre { overflow-x: auto; }
+.chaos-out { font-size: 13px; line-height: 1.6; white-space: pre; }
+@media (max-width: 860px) { .chaos { grid-template-columns: 1fr; } }
 
 /* pricing */
 .plans { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 36px; border: 1px solid var(--rule); border-radius: 14px; overflow: hidden; background: var(--paper); }
