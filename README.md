@@ -94,6 +94,52 @@ tokenhawk budget --action block                          # raise BudgetExceeded 
 
 `tokenhawk report` exits with code 2 when a budget is over, so CI pipelines can fail on it.
 
+## Stop runaway agents
+
+An agent stuck in a loop can burn through API credits before anyone notices. Two guards stop it before the next call is sent:
+
+```python
+# 1. Cap one task: dollars and/or calls (failed and retried calls count too)
+try:
+    with tokenhawk.run_budget(0.50, max_calls=20, name="support-bot"):
+        reply = agent.run(question)
+except tokenhawk.BudgetExceeded:          # RunBudgetExceeded and LoopDetected are both BudgetExceeded
+    reply = "Sorry, I couldn't finish that. A person will follow up."
+```
+
+```bash
+# 2. Loop guard: block the same request sent 5 times in a minute, or more than 60 calls a minute
+tokenhawk loop-guard --repeats 5 --per-minute 60 --action block     # or --action warn / off
+```
+
+Runs can be nested and are shared by async tasks started inside them. The loop guard only keeps a hash of each request, never its text.
+
+## Cost chaos tests: prove it before your users do
+
+`tokenhawk chaos` runs your agent against fake OpenAI / Anthropic / Gemini responses that behave like a cost blow-up. No API call is made, it costs $0, and nothing is written to your usage history.
+
+```bash
+tokenhawk chaos run myapp/agent.py:answer --arg "Where is my order?" --budget 0.50 --runs-per-day 1000
+```
+
+```
+SCENARIO        CALLS  SIM. COST  BLOCKED AT  RESULT
+cost-spiral        26    $0.5016     call 26  FAIL crashed
+
+cost-spiral: BudgetExceeded was not caught in agent.py:26 in answer(). Catch tokenhawk.BudgetExceeded and give the user a graceful reply.
+
+At 1,000 runs a day, worst case $501.62 a day ($0.50 per run).
+```
+
+It exits with code 1 when a test fails, so you can run it in CI, and `--json report.json` saves the results. In pytest:
+
+```python
+def test_agent_survives_a_cost_spiral():
+    assert tokenhawk.chaos_test(answer, "Where is my order?", budget=0.50).passed
+```
+
+A test passes when the agent finishes under budget, or stops gracefully when TokenHawk blocks it. It fails when an exception escapes, when a run costs more than the budget, or when the agent keeps calling after it was blocked (a safety stop ends the test at `--max-calls`, 50 by default). The free package includes the `cost-spiral` scenario (the model keeps asking for one more tool call). TokenHawk Pro adds `token-bomb`, `long-context`, `pricey-model` and `retry-storm`. Streaming calls aren't simulated yet. The agent can be given as `module:function` or `path/to/file.py:function`. See `examples/support_bot.py` for a bot that fails and its fixed version.
+
 ## TokenHawk Pro
 
 The free package above is MIT and complete for tracking, budgets, reports and CSV export. **TokenHawk Pro** is a paid add-on that adds a local dashboard: spend per day, by model and by tag, budget status, and recent calls. It's a single offline page, in light or dark mode, with no server and nothing sent anywhere.
@@ -101,6 +147,7 @@ The free package above is MIT and complete for tracking, budgets, reports and CS
 ![TokenHawk Pro dashboard](https://raw.githubusercontent.com/chetan864/chetan864.github.io/main/docs/dashboard.png)
 
 - $19 one-time launch price (then $29), all 1.x updates, 30-day refund. Team pack: 5 seats for $99.
+- Also in Pro: four more cost chaos scenarios. Enterprise adds per-customer budgets, Slack alerts (including when a runaway agent is stopped), Prometheus/OpenTelemetry and LangChain/LiteLLM.
 - Buy: [chetan864.github.io](https://chetan864.github.io/#pricing)
 - After buying: `pip install tokenhawk_pro-*.whl`, then `tokenhawk activate YOUR-KEY` and `tokenhawk dashboard`. The key is checked offline on your computer.
 
@@ -114,7 +161,7 @@ The bundled prices are USD per 1M tokens, taken from the official OpenAI, Anthro
 
 `tokenhawk prices --check gpt-5.4-mini` shows which price a model name resolves to.
 
-## Not in v0.2
+## Not in v0.4
 
 - Anthropic's `messages.stream()` helper and OpenAI's `.parse()` (use `stream=True` / `create`, or `tokenhawk.track`)
 - Batch API, fast mode and data-residency multipliers

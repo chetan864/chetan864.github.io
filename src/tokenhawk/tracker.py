@@ -10,7 +10,7 @@ import importlib
 import warnings
 from typing import Any, Iterator, Optional
 
-from . import budget, hooks, store
+from . import budget, chaos, guard, hooks, store
 from .pricing import Usage, cost_usd
 from .streams import TrackedAsyncStream, TrackedStream
 from .usage import _get, from_response
@@ -78,6 +78,9 @@ def _record(u: Usage, tag: Optional[str], customer: Optional[str], response_id: 
         return None
     the_tag, the_customer = tag or _tag.get(), customer or _customer.get()
     cost = cost_usd(u)
+    guard.charge(cost)
+    if chaos.active():          # simulated call: count it against the run, keep it out of your history
+        return u
     store.record(u, cost, the_tag, customer=the_customer)
     hooks.run_after({"usage": u, "cost": cost, "tag": the_tag, "customer": the_customer})
     budget.check_after_call()
@@ -125,9 +128,13 @@ def check_budget() -> None:
     _before_call()
 
 
-def _before_call() -> None:
-    budget.check_before_call()
-    hooks.run_before({"tag": _tag.get(), "customer": _customer.get()})
+def _before_call(fingerprint: Optional[str] = None) -> None:
+    if chaos.active():
+        chaos.before_call()
+    else:
+        budget.check_before_call()
+        hooks.run_before({"tag": _tag.get(), "customer": _customer.get()})
+    guard.before_call(fingerprint)
 
 
 class StreamUsageWarning(UserWarning):
@@ -180,8 +187,10 @@ def _wrap(original, mod_name: str, is_async: bool, always_streams: bool, stream_
     if is_async:
         @functools.wraps(original)
         async def wrapper(self, *args, **kwargs):
-            _before_call()
+            _before_call(guard.fingerprint(kwargs))
             streaming = always_streams or _prepare(mod_name, kwargs, stream_usage)
+            if chaos.active():
+                return chaos.fake(mod_name, kwargs, streaming)
             resp = await original(self, *args, **kwargs)
             if streaming:
                 return TrackedAsyncStream(resp, kwargs.get("model"), _stream_done(_tag.get(), _customer.get()))
@@ -190,8 +199,10 @@ def _wrap(original, mod_name: str, is_async: bool, always_streams: bool, stream_
     else:
         @functools.wraps(original)
         def wrapper(self, *args, **kwargs):
-            _before_call()
+            _before_call(guard.fingerprint(kwargs))
             streaming = always_streams or _prepare(mod_name, kwargs, stream_usage)
+            if chaos.active():
+                return chaos.fake(mod_name, kwargs, streaming)
             resp = original(self, *args, **kwargs)
             if streaming:
                 return TrackedStream(resp, kwargs.get("model"), _stream_done(_tag.get(), _customer.get()))

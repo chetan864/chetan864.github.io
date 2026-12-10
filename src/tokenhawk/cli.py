@@ -70,6 +70,88 @@ def cmd_prices(a) -> int:
 PRO_URL = "https://chetan864.github.io/#pricing"
 
 
+def cmd_loop_guard(a) -> int:
+    from . import guard
+    if a.action is None and a.repeats is None and a.per_minute is None:
+        cfg = guard.loop_guard_config()
+        print(cfg or "Loop guard is off. Example: tokenhawk loop-guard --repeats 5 --per-minute 60 --action block")
+        return 0
+    print(guard.set_loop_guard(repeats=a.repeats if a.repeats is not None else 5, per_minute=a.per_minute,
+                               window=a.window, action=a.action or "block"))
+    return 0
+
+
+def _load_target(spec: str):
+    """module:function, or path/to/file.py:function."""
+    import importlib
+    import importlib.util
+    import os
+    if ":" not in spec or spec.endswith(":"):
+        raise SystemExit("Give the agent as module:function or file.py:function, "
+                         "for example  myapp.agent:answer  or  examples/support_bot.py:answer")
+    mod, fn = spec.rsplit(":", 1) if spec.count(":") > 1 and spec[1] == ":" else spec.split(":", 1)
+    try:
+        if mod.endswith(".py"):
+            path = os.path.abspath(mod)
+            if not os.path.isfile(path):
+                raise SystemExit(f"File not found: {mod}")
+            sys.path.insert(0, os.path.dirname(path))
+            sp = importlib.util.spec_from_file_location(os.path.splitext(os.path.basename(path))[0], path)
+            obj = importlib.util.module_from_spec(sp)
+            sp.loader.exec_module(obj)
+        else:
+            sys.path.insert(0, os.getcwd())
+            obj = importlib.import_module(mod)
+    except ModuleNotFoundError as e:
+        hint = os.path.join(*mod.split(".")) + ".py"
+        raise SystemExit(f"Could not import '{mod}' ({e}). Run this from your project folder, "
+                         f"or give the file path instead:  tokenhawk chaos run {hint}:{fn}")
+    for part in fn.split("."):
+        if not hasattr(obj, part):
+            raise SystemExit(f"'{mod}' has no function '{fn}'")
+        obj = getattr(obj, part)
+    return obj
+
+
+def cmd_chaos(a) -> int:
+    import json
+    from . import chaos
+    from .tracker import _load_addons
+    _load_addons()
+    if a.what == "list" or not a.target:
+        for name, sc in sorted(chaos.SCENARIOS.items(), key=lambda kv: (kv[1].pro, kv[0])):
+            print(f"{name:14} {sc.summary}")
+        if len(chaos.SCENARIOS) == 1:
+            print(f"\nTokenHawk Pro adds token-bomb, long-context, pricey-model and retry-storm: {PRO_URL}")
+        if a.what == "run" and not a.target:
+            print("\nUsage: tokenhawk chaos run myapp.agent:answer --arg \"a test question\" --budget 0.50")
+            return 2
+        return 0
+    fn = _load_target(a.target)
+    names = a.scenario or None
+    results = chaos.chaos_suite(fn, *a.arg, scenarios=names, budget=a.budget, max_calls=a.max_calls,
+                                runs_per_day=a.runs_per_day)
+    print(f"TokenHawk cost chaos - agent: {a.target} - budget ${a.budget:.2f} per run - real API calls: 0\n")
+    print(f"{'SCENARIO':14}  {'CALLS':>5}  {'SIM. COST':>9}  {'BLOCKED AT':>10}  RESULT")
+    for r in results:
+        mark = "PASS" if r.passed else "FAIL"
+        blocked = f"call {r.blocked_at}" if r.blocked_at else "-"
+        print(f"{r.scenario:14}  {r.attempts:>5}  {_money(r.simulated_cost):>9}  {blocked:>10}  {mark} {r.outcome}")
+    for r in results:
+        if r.hint or r.error:
+            print(f"\n{r.scenario}: {r.hint or r.error}")
+    worst = max((r.simulated_cost for r in results), default=0)
+    if a.runs_per_day:
+        print(f"\nAt {a.runs_per_day:,} runs a day, worst case ${worst * a.runs_per_day:,.2f} a day"
+              f" (${worst:.2f} per run).")
+    failed = sum(not r.passed for r in results)
+    if a.json:
+        with open(a.json, "w") as f:
+            json.dump([r.to_dict() for r in results], f, indent=2)
+    print(f"\nResult: {len(results) - failed} passed, {failed} failed" + (f" - report saved to {a.json}" if a.json else ""))
+    return 1 if failed else 0
+
+
 def cmd_pro_missing(a) -> int:
     print("The dashboard is part of TokenHawk Pro, a paid add-on.\n"
           f"Get it at {PRO_URL}, then: pip install tokenhawk_pro-*.whl && tokenhawk activate YOUR-KEY",
@@ -100,6 +182,24 @@ def main(argv=None) -> int:
     p = sub.add_parser("prices", help="list prices, or --check a model name")
     p.add_argument("--check")
     p.set_defaults(fn=cmd_prices)
+
+    lg = sub.add_parser("loop-guard", help="stop retry loops and runaway agents")
+    lg.add_argument("--repeats", type=int, help="block when the same request repeats this many times (default 5)")
+    lg.add_argument("--window", type=int, default=60, help="seconds for --repeats (default 60)")
+    lg.add_argument("--per-minute", type=int, help="block above this many calls per minute")
+    lg.add_argument("--action", choices=["block", "warn", "off"])
+    lg.set_defaults(fn=cmd_loop_guard)
+
+    c = sub.add_parser("chaos", help="cost chaos tests: prove your agent survives a cost blow-up ($0, no API calls)")
+    c.add_argument("what", choices=["run", "list"])
+    c.add_argument("target", nargs="?", help="your agent as module:function, e.g. myapp.agent:answer")
+    c.add_argument("--arg", action="append", default=[], help="argument passed to the function (repeatable)")
+    c.add_argument("--scenario", action="append", help="run only this scenario (repeatable)")
+    c.add_argument("--budget", type=float, default=0.50, help="run budget in USD (default 0.50)")
+    c.add_argument("--max-calls", type=int, default=50, help="safety stop (default 50)")
+    c.add_argument("--runs-per-day", type=int, help="estimate the daily worst case")
+    c.add_argument("--json", help="also save the results to this JSON file")
+    c.set_defaults(fn=cmd_chaos)
 
     try:  # paid add-on, installed separately
         import tokenhawk_pro

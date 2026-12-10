@@ -30,3 +30,14 @@ def run_after(record: dict) -> None:
             fn(record)
         except Exception:  # noqa: BLE001
             pass
+
+# on_event(event) - runaway protection events: {"type": "loop" | "run_limit", ...}. Used for Slack alerts.
+on_event: List[Callable[[dict], None]] = []
+
+
+def emit(event: dict) -> None:
+    for fn in list(on_event):
+        try:
+            fn(event)
+        except Exception:  # noqa: BLE001
+            pass
