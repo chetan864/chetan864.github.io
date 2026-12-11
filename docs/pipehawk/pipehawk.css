@@ -1,0 +1,16 @@
+/* PipeHawk page: family look from ../style.css, plus the explanation card. */
+.explain { margin: 0; background: var(--paper); border: 1px solid var(--rule); border-radius: 14px; padding: 22px 24px;
+  box-shadow: 0 30px 60px -30px rgba(20, 33, 61, 0.35); }
+.explain .cmd { font: 14px/1.7 var(--mono); color: var(--slate); margin-bottom: 14px; overflow-x: auto; white-space: nowrap; }
+.explain .cmd b { color: var(--ink); font-weight: 600; }
+.explain .head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.explain .tag { background: #fbeceb; color: var(--alarm); font-size: 13px; font-weight: 700; padding: 3px 10px; border-radius: 999px; }
+.explain .where { font: 13.5px var(--mono); color: var(--slate); }
+.explain h2 { font-size: 23px; margin: 12px 0 10px; letter-spacing: -0.015em; }
+.explain dl { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 8px 14px; font-size: 15.5px; }
+.explain dt { font-weight: 700; }
+.explain dd { margin: 0; color: #2b3950; }
+.explain .seen { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--rule); font-size: 14.5px; color: var(--slate); }
+.explain .seen b { color: var(--ink); }
+.explain code { font: 14px var(--mono); }
+.soon { font-size: 14px; color: var(--slate); }

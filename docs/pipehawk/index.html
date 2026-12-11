@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PipeHawk: plain-English explanations for Airflow and dbt failures</title>
+<meta name="description" content="PipeHawk reads a failed Airflow task or dbt run and tells you what broke, why, how to fix it and what else is affected. Runs on your own machine. Free and open source, with paid Pro features.">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="pipehawk.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2314213d'/%3E%3Cpath d='M6 20 L16 10 L26 20 L21 20 L16 15 L11 20Z' fill='%23e5a50a'/%3E%3C/svg%3E">
+</head>
+<body>
+<div class="wrap">
+  <header class="bar">
+    <a class="brand" href="./">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#14213d"/><path d="M6 20 L16 10 L26 20 L21 20 L16 15 L11 20Z" fill="#e5a50a"/></svg>
+      PipeHawk
+    </a>
+    <nav>
+      <a class="opt" href="#how">How it works</a>
+      <a href="#pricing">Pricing</a>
+      <a href="https://github.com/chetan864/pipehawk">GitHub</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="hero">
+      <div>
+        <h1>Know why your pipeline failed before anyone asks.</h1>
+        <p class="lede">PipeHawk reads a failed Airflow task or dbt run and tells you, in plain English, what broke, why, how to fix it and what else it affects.</p>
+        <div class="install">
+          <code id="cmd">pip install pipehawk</code>
+          <button type="button" id="copy">Copy</button>
+        </div>
+        <p class="small">Free and open source (MIT). Python 3.9+. Runs on your machine. No AI needed.</p>
+      </div>
+
+      <figure class="explain" aria-label="Example output of pipehawk explain">
+        <div class="cmd">$ <b>pipehawk explain --dag sales_daily</b></div>
+        <div class="head"><span class="tag">Failed</span><span class="where">sales_daily › load_orders</span></div>
+        <h2>Database login failed</h2>
+        <dl>
+          <dt>Why</dt><dd>The password for connection <code>postgres_prod</code> was rejected.</dd>
+          <dt>Fix</dt><dd>Update it in Admin › Connections, then clear the task.</dd>
+          <dt>Affects</dt><dd>2 downstream tasks: transform, publish</dd>
+        </dl>
+        <div class="seen"><b>Seen before:</b> incident #12, 3 days ago, same cause.</div>
+      </figure>
+    </div>
+
+    <section id="how">
+      <h2>One command after a failure</h2>
+      <p>Point PipeHawk at the failure the way you already work. It reads the logs, matches the error against known causes, and writes the answer back where you'll see it.</p>
+      <ol class="steps">
+        <li>
+          <h3>Install</h3>
+          <p>One package with no required dependencies.</p>
+          <pre>pip install pipehawk</pre>
+        </li>
+        <li>
+          <h3>Explain a failure</h3>
+          <p>From a log file, Airflow's log folder, the Airflow REST API (2 and 3), or dbt's run results.</p>
+          <pre>pipehawk explain task.log
+pipehawk explain --dbt target/</pre>
+        </li>
+        <li>
+          <h3>Or explain it automatically</h3>
+          <p>Add one callback and every failed task gets its explanation written into its own Airflow log.</p>
+          <pre>from pipehawk import on_failure
+
+default_args = {
+    "on_failure_callback": on_failure,
+}</pre>
+        </li>
+      </ol>
+
+      <div class="facts">
+        <div>
+          <h3>Your logs stay on your machine</h3>
+          <p>PipeHawk matches errors with built-in rules, not an AI service. It sends nothing to us, and it works on servers with no internet access.</p>
+        </div>
+        <div>
+          <h3>Personal data masked</h3>
+          <p>Use <code>--mask</code> to hide emails, phone numbers, card numbers, PAN, Aadhaar and SSNs before anything is shown or shared.</p>
+        </div>
+        <div>
+          <h3>Teach it your own errors</h3>
+          <p>28 common causes are built in: logins, missing modules, missing tables and columns, out of memory, timeouts and more. Add your team's own in a small JSON file.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="pricing">
+      <h2>Pricing</h2>
+      <p>The free version explains failures. Pro adds what on-call teams need next: what else breaks, whether it has happened before, and a message in Slack or Teams.</p>
+      <div class="plans">
+        <div class="plan">
+          <h3>Free</h3>
+          <div class="price">$0</div>
+          <ul>
+            <li>Explanations for Airflow and dbt failures</li>
+            <li>Log file, log folder, Airflow REST API and dbt run results</li>
+            <li>Automatic Airflow failure callback</li>
+            <li>JSON output and custom error patterns</li>
+            <li>Personal data masking</li>
+            <li>MIT licence</li>
+          </ul>
+          <a class="btn ghost" href="https://github.com/chetan864/pipehawk">Get it on GitHub</a>
+        </div>
+        <div class="plan pick">
+          <h3>Pro</h3>
+          <div class="price">$39 <small>one-time</small></div>
+          <ul>
+            <li>Everything in Free</li>
+            <li>Blast radius: downstream tasks, dbt models and dashboards affected</li>
+            <li>Incident memory: "seen before", with your notes on the last fix</li>
+            <li>Slack and Microsoft Teams messages</li>
+            <li>Ready-to-paste ticket drafts</li>
+            <li>All 1.x updates</li>
+            <li>1 person, any number of their computers</li>
+          </ul>
+          <button class="btn" type="button" data-plan="pro">Buy Pro for $39</button>
+        </div>
+        <div class="plan">
+          <h3>Team</h3>
+          <div class="price">$199 <small>one-time</small></div>
+          <ul>
+            <li>Everything in Pro</li>
+            <li>5 people</li>
+            <li>One invoice for your company</li>
+          </ul>
+          <button class="btn ghost" type="button" data-plan="team">Buy Team for $199</button>
+        </div>
+        <div class="plan">
+          <h3>Enterprise</h3>
+          <div class="price">$2,490 <small>per year</small></div>
+          <ul>
+            <li>Everything in Team, for 50 people</li>
+            <li>Jira and GitHub tickets created automatically</li>
+            <li>PagerDuty events</li>
+            <li>Optional AI explanations for unknown errors, using your own AI key, with secrets and personal data removed first</li>
+            <li>Runs on your servers</li>
+          </ul>
+          <button class="btn ghost" type="button" data-plan="enterprise">Buy Enterprise</button>
+        </div>
+      </div>
+      <p class="note" id="buynote">You'll get your licence key and download by email within a few minutes. Prices are in US dollars; tax is added at checkout where it applies. Pro and Team are one-time purchases. Enterprise renews yearly until you cancel, and a new key is emailed at each renewal. Full refund within 30 days.</p>
+    </section>
+
+    <section id="faq">
+      <h2>Questions</h2>
+      <details>
+        <summary>Does PipeHawk send my logs anywhere?</summary>
+        <p>No. It reads logs on your machine and matches them with built-in rules. It never sends logs, usage data or your licence key to us, and the licence check runs offline. Pro and Enterprise send messages only to services you set up yourself, such as your Slack, Teams, Jira, GitHub or PagerDuty, using your own credentials. AI explanations are off unless you switch them on with your own AI provider key.</p>
+      </details>
+      <details>
+        <summary>Which tools does it support?</summary>
+        <p>Apache Airflow 2 and 3, including self-hosted Airflow, and dbt Core (from target/run_results.json and manifest.json). Support for other schedulers will be added based on what customers ask for.</p>
+      </details>
+      <details>
+        <summary>How accurate are the explanations?</summary>
+        <p>For the 28 built-in causes and your own patterns, PipeHawk shows the exact log lines it matched, so you can check its reasoning. When it doesn't recognise an error, it says so instead of guessing. Always check a suggested fix before applying it.</p>
+      </details>
+      <details>
+        <summary>How do I install Pro after buying?</summary>
+        <p>Install the file from your email with pip, run pipehawk activate with your key, and then set up Slack or Teams with pipehawk setup.</p>
+      </details>
+      <details>
+        <summary>Need more than 50 people or an invoice?</summary>
+        <p><a href="mailto:chetan.vs9202@gmail.com">Email us</a> and we'll sort it out.</p>
+      </details>
+      <details>
+        <summary>Can I get a refund?</summary>
+        <p>Yes, a full refund within 30 days of purchase, for any reason. See the <a href="refund.html">refund policy</a>.</p>
+      </details>
+    </section>
+  </main>
+
+  <footer>
+    <div class="links">
+      <a href="terms.html">Terms</a>
+      <a href="refund.html">Refund policy</a>
+      <a href="../privacy.html">Privacy</a>
+      <a href="mailto:chetan.vs9202@gmail.com">Contact</a>
+      <a href="https://github.com/chetan864/pipehawk">GitHub</a>
+      <a href="../">Also from us: TokenHawk</a>
+    </div>
+    PipeHawk is made by Chetan Kakkireni, Hyderabad, India. Orders are processed by our online reseller Paddle.com, the Merchant of Record for all orders.
+  </footer>
+</div>
+
+<script>
+const PADDLE = {
+  environment: "production",
+  clientToken: "live_3f684c9b0d9857a687e3baec10d",
+  prices: { pro: "pri_01m9jfaenpny651f6sv8gj4fsn", team: "pri_01m9jg8ejgtr5tg65zpj3znbpn", enterprise: "pri_01m9jgas19h5szepc18gppkezv" },
+};
+</script>
+<script>
+document.getElementById("copy").addEventListener("click", async (e) => {
+  try { await navigator.clipboard.writeText(document.getElementById("cmd").textContent); e.target.textContent = "Copied"; }
+  catch { e.target.textContent = "Select and copy"; }
+  setTimeout(() => (e.target.textContent = "Copy"), 1800);
+});
+
+const buttons = document.querySelectorAll("[data-plan]");
+const s = document.createElement("script");
+s.src = "https://cdn.paddle.com/paddle/v2/paddle.js";
+s.onload = () => {
+  if (PADDLE.environment === "sandbox") Paddle.Environment.set("sandbox");
+  Paddle.Initialize({ token: PADDLE.clientToken });
+  buttons.forEach((b) => b.addEventListener("click", () =>
+    Paddle.Checkout.open({ items: [{ priceId: PADDLE.prices[b.dataset.plan], quantity: 1 }] })));
+};
+document.head.append(s);
+</script>
+</body>
+</html>
