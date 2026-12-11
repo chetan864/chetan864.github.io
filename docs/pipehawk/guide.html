@@ -49,7 +49,7 @@
 
   <main class="guide">
     <h1>PipeHawk user guide</h1>
-    <p class="meta">For PipeHawk 0.1.1 (free) and PipeHawk Pro 1.3. Last updated 11 December 2026.</p>
+    <p class="meta">For PipeHawk 0.1.2 (free) and PipeHawk Pro 1.3. Last updated 11 December 2026.</p>
 
     <nav class="toc" aria-label="Contents">
       <strong>Contents</strong>
@@ -151,6 +151,7 @@ default_args = {
     "on_success_callback": on_success,     # optional, Pro: marks incidents fixed
 }</pre>
     <p>Install <code>pipehawk</code> (and <code>pipehawk_pro</code>, if you have it) on every Airflow worker. The callback never raises an error, so it can't break your DAG. With Pro, it also records the incident and sends Slack or Teams alerts automatically.</p>
+    <p><b>Running dbt from Airflow?</b> If an Airflow task runs <code>dbt run</code>, <code>dbt build</code> or <code>dbt test</code>, PipeHawk spots dbt's output in the task log and explains the failed model or test by name, for example <i>dbt test failed: not_null_stg_orders_customer_id found 12 bad rows</i>.</p>
     <p><code>on_success</code> is optional. With Pro, it marks the task's open incident as fixed when the task next succeeds, so the dashboard can show time to fix. Without Pro, it does nothing.</p>
     <p>Note: <code>airflow dags test</code> on Airflow 3 doesn't pass the error to callbacks. Test with a real run instead.</p>
 
