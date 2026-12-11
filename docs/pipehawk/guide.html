@@ -48,7 +48,7 @@
 
   <main class="guide">
     <h1>PipeHawk user guide</h1>
-    <p class="meta">For PipeHawk 0.1 (free) and PipeHawk Pro 1.0. Last updated 11 December 2026.</p>
+    <p class="meta">For PipeHawk 0.1.1 (free) and PipeHawk Pro 1.1. Last updated 11 December 2026.</p>
 
     <nav class="toc" aria-label="Contents">
       <strong>Contents</strong>
@@ -59,7 +59,7 @@
         <li><a href="#airflow">Explain every Airflow failure automatically</a></li>
         <li><a href="#privacy">Hide personal data</a></li>
         <li><a href="#custom">Teach it your own errors</a></li>
-        <li><a href="#pro">Pro: history, notes and tickets</a></li>
+        <li><a href="#pro">Pro: history, dashboard and tickets</a></li>
         <li><a href="#alerts">Pro: Slack and Teams alerts</a></li>
         <li><a href="#enterprise">Enterprise: Jira, GitHub, PagerDuty and AI</a></li>
         <li><a href="#runbook">On-call runbook</a></li>
@@ -77,7 +77,7 @@ pipehawk --version</pre>
     <p>To see the causes PipeHawk recognises out of the box (28 of them), run <code>pipehawk patterns</code>.</p>
 
     <h3>Bought Pro? Activate it</h3>
-    <pre>pip install pipehawk_pro-1.0.0-py3-none-any.whl
+    <pre>pip install pipehawk_pro-1.1.0-py3-none-any.whl
 pipehawk activate PHK1.your-key-from-the-email
 pipehawk license</pre>
     <p>The key is checked on your machine, with no activation server. Keep it private, like a password.</p>
@@ -87,6 +87,8 @@ pipehawk license</pre>
 
     <h3>From a log file</h3>
     <pre>pipehawk explain task.log</pre>
+
+    <p>PipeHawk Pro's history names a plain log after its file. To use your own name, add <code>--name</code>: <code>pipehawk explain export.log --name nightly_export</code>.</p>
 
     <h3>From Airflow's log folder</h3>
     <p>Works with Airflow 2 and 3 log layouts. Without <code>--run</code>, it uses the newest run; without <code>--try</code>, the newest attempt.</p>
@@ -141,12 +143,14 @@ Type        credentials, confidence high</pre>
 
     <h2 id="airflow">4. Explain every Airflow failure automatically</h2>
     <p>Add PipeHawk as a failure callback. Every failed task then gets its explanation written into its own Airflow log, where the on-call person is already looking.</p>
-    <pre>from pipehawk import on_failure
+    <pre>from pipehawk import on_failure, on_success
 
 default_args = {
     "on_failure_callback": on_failure,
+    "on_success_callback": on_success,     # optional, Pro: marks incidents fixed
 }</pre>
     <p>Install <code>pipehawk</code> (and <code>pipehawk_pro</code>, if you have it) on every Airflow worker. The callback never raises an error, so it can't break your DAG. With Pro, it also records the incident and sends Slack or Teams alerts automatically.</p>
+    <p><code>on_success</code> is optional. With Pro, it marks the task's open incident as fixed when the task next succeeds, so the dashboard can show time to fix. Without Pro, it does nothing.</p>
     <p>Note: <code>airflow dags test</code> on Airflow 3 doesn't pass the error to callbacks. Test with a real run instead.</p>
 
     <h2 id="privacy">5. Hide personal data</h2>
@@ -169,7 +173,7 @@ default_args = {
 ]</pre>
     <p>Named groups in the regex, like <code>(?P&lt;day&gt;…)</code>, can be used in <code>cause</code>. Run <code>pipehawk patterns --help-custom</code> to see the format any time.</p>
 
-    <h2 id="pro">7. Pro: history, notes and tickets <span class="plan-tag">Pro</span></h2>
+    <h2 id="pro">7. Pro: history, dashboard and tickets <span class="plan-tag">Pro</span></h2>
     <h3>Blast radius</h3>
     <p>With Pro active, each explanation also lists what else is affected: downstream Airflow tasks, and downstream dbt models and exposures (dashboards).</p>
     <pre class="out">Blast radius:
@@ -179,8 +183,22 @@ default_args = {
     <p>Every explained failure is saved on your machine as a numbered incident. When the same task fails the same way again, PipeHawk says so, together with the fix you saved last time.</p>
     <pre>pipehawk history                    (latest incidents)
 pipehawk history --name orders      (only one task, model or DAG)</pre>
-    <pre class="out">#4     2026-12-11 14:36  not_null_stg_orders_customer_id          dbt test failed
-#3     2026-12-11 14:36  orders                                   Table or view does not exist</pre>
+    <pre class="out">#13    2026-12-11 10:17  not_null_stg_orders_customer_id          open               dbt test failed
+#12    2026-12-09 14:03  orders                                   open               Table or view does not exist
+#11    2026-12-08 15:05  spark_agg.rollup                         open               Out of memory
+#10    2026-12-07 12:41  crm_sync.push                            fixed in 42 min    Airflow connection is not defined</pre>
+
+    <h3>Fixed or still open</h3>
+    <p>An incident is marked fixed automatically when the task or model next succeeds:</p>
+    <ul>
+      <li><b>Airflow:</b> add <code>on_success_callback</code> (section 4).</li>
+      <li><b>dbt:</b> run <code>pipehawk explain --dbt</code> after the next dbt run, as you would after a failure. Models and tests that passed are marked fixed.</li>
+      <li><b>By hand</b>, for plain logs or anything else: <code>pipehawk fixed 12</code></li>
+    </ul>
+
+    <h3>Dashboard</h3>
+    <pre>pipehawk dashboard</pre>
+    <p>Opens one page in your browser with the last 7, 14 or 30 days: failures, how many were explained automatically, repeat failures, median time to fix, open incidents, failures per day, top causes, repeat offenders and recent incidents. It's a single offline file built from your local history: no server, and nothing leaves your machine. Run the command again to refresh it. Use <code>--out FILE</code> to save it somewhere else, or <code>--no-open</code> to only write the file.</p>
 
     <h3>Save what fixed it</h3>
     <pre>pipehawk note 3 "Upstream payments load was late; re-ran it, then dbt build"</pre>
@@ -230,6 +248,7 @@ pipehawk setup ai off</pre>
       <li><b>Check History</b> (Pro). If it says "seen before", try the saved fix first.</li>
       <li><b>Check the blast radius</b> (Pro). Tell the owners of affected models or dashboards that their data may be stale.</li>
       <li><b>Apply the fix</b>, then clear or re-run the task.</li>
+      <li><b>Check it's marked fixed:</b> automatic with <code>on_success_callback</code> or a dbt re-run; otherwise <code>pipehawk fixed &lt;id&gt;</code>.</li>
       <li><b>Save what worked:</b> <code>pipehawk note &lt;id&gt; "what you did"</code>. The next person gets it for free.</li>
       <li><b>Needs follow-up work?</b> <code>pipehawk ticket &lt;id&gt;</code> for a draft, or <code>--to jira</code> or <code>--to github</code> with Enterprise.</li>
       <li><b>Same unknown error twice?</b> Add a custom pattern (section 6) so PipeHawk recognises it from now on.</li>
@@ -243,6 +262,7 @@ pipehawk setup ai off</pre>
           <tr><td>No error found in this log</td><td>You picked a successful attempt or the wrong file. Use <code>--try N</code> for the failed attempt, or check the task's other log files.</td></tr>
           <tr><td>Airflow login failed</td><td>Check PIPEHAWK_AIRFLOW_USER and PIPEHAWK_AIRFLOW_PASSWORD (or PIPEHAWK_AIRFLOW_TOKEN), and that the URL is the Airflow web server.</td></tr>
           <tr><td>Callback adds nothing to the log</td><td>Check that pipehawk is installed on the <i>workers</i>, not only the scheduler. With <code>airflow dags test</code> on Airflow 3, test with a real run instead.</td></tr>
+          <tr><td>Dashboard shows "–" for time to fix</td><td>Nothing has been marked fixed yet. Add <code>on_success_callback</code>, explain the next dbt run, or use <code>pipehawk fixed ID</code>.</td></tr>
           <tr><td>No Blast radius or History section</td><td>Run <code>pipehawk license</code>. These need an active Pro licence, and for dbt, <code>manifest.json</code> in the target folder.</td></tr>
           <tr><td>pipehawk: error: the following arguments are required: key</td><td>Paste the key on the same line: <code>pipehawk activate PHK1....</code></td></tr>
           <tr><td>This licence key is not valid</td><td>Copy the whole key from the email again, starting with PHK1.</td></tr>
@@ -267,11 +287,14 @@ pipehawk setup ai off</pre>
           <tr><td>  --json</td><td>Output JSON</td></tr>
           <tr><td>  --mask</td><td>Hide personal data</td></tr>
           <tr><td>  --notify</td><td>Also send alerts (Pro)</td></tr>
+          <tr><td>  --name NAME</td><td>Name a plain log in the history</td></tr>
           <tr><td>pipehawk patterns [--help-custom]</td><td>List known causes; show the custom pattern format</td></tr>
           <tr><td>pipehawk activate KEY</td><td>Activate a Pro licence</td></tr>
           <tr><td>pipehawk license</td><td>Show the licence on this machine</td></tr>
           <tr><td>pipehawk history [--name N] [--limit N]</td><td>Past incidents (Pro)</td></tr>
           <tr><td>pipehawk note ID "text"</td><td>Save what fixed an incident (Pro)</td></tr>
+          <tr><td>pipehawk fixed ID</td><td>Mark an incident fixed by hand (Pro)</td></tr>
+          <tr><td>pipehawk dashboard [--out F] [--no-open]</td><td>Open the local dashboard (Pro)</td></tr>
           <tr><td>pipehawk ticket ID [--to draft|jira|github]</td><td>Ticket draft (Pro); Jira or GitHub issue (Enterprise)</td></tr>
           <tr><td>pipehawk setup slack|teams URL</td><td>Connect Slack or Teams (Pro)</td></tr>
           <tr><td>pipehawk setup privacy on|off</td><td>Masking for everything sent out (Pro)</td></tr>
