@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<title>Sample dashboard - PipeHawk Pro</title>
+<style>
+  :root { --ink:#14213d; --slate:#56657a; --rule:#d5dde6; --sky:#eef2f6; --amber:#e5a50a; --grey:#a7b2c1;
+          --bad:#9f2119; --badbg:#fbeceb; --good:#17633a; --goodbg:#e6f4ec; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--sky); color: var(--ink);
+         font: 15px/1.5 Inter, "Segoe UI", system-ui, -apple-system, sans-serif; }
+  .top { background: #fff; border-bottom: 1px solid var(--rule); }
+  .in { max-width: 1280px; margin: 0 auto; padding: 16px 32px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 19px; }
+  .pill { font-size: 13px; font-weight: 600; color: var(--slate); border: 1px solid var(--rule); border-radius: 999px; padding: 3px 10px; }
+  .muted { color: var(--slate); font-size: 13px; }
+  .seg { display: flex; border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; }
+  .seg button { font: 600 13px inherit; font-family: inherit; border: 0; padding: 9px 14px; min-height: 36px; background: #fff; color: var(--ink); cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .seg button:focus-visible { outline: 2px solid var(--amber); outline-offset: -2px; }
+  main.in { padding-top: 28px; padding-bottom: 48px; display: flex; flex-direction: column; gap: 22px; }
+  h1 { margin: 0; font-size: 28px; letter-spacing: -0.02em; }
+  h2 { margin: 0; font-size: 17px; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+  .card { background: #fff; border: 1px solid var(--rule); border-radius: 12px; padding: 18px 20px; }
+  .kpi .l { font-size: 13.5px; font-weight: 600; color: var(--slate); }
+  .kpi .v { font-size: 32px; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .row { display: flex; flex-wrap: wrap; gap: 14px; }
+  .wide { flex: 999 1 560px; min-width: 0; }
+  .narrow { flex: 1 1 340px; min-width: 0; }
+  .chart { display: flex; align-items: flex-end; gap: 6px; height: 190px; border-bottom: 1px solid var(--rule); margin-top: 16px; }
+  .col { flex: 1 1 0; min-width: 0; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; position: relative; }
+  .col .n { font-size: 11.5px; font-weight: 600; color: var(--slate); font-variant-numeric: tabular-nums; }
+  .col .b { width: 70%; max-width: 26px; background: var(--amber); border-radius: 4px 4px 0 0; }
+  .col:hover .b { background: #b7840a; }
+  .labels { display: flex; gap: 6px; margin-top: 6px; }
+  .labels span { flex: 1 1 0; min-width: 0; text-align: center; font-size: 11.5px; color: var(--slate); white-space: nowrap; overflow: hidden; }
+  .cause { margin-top: 14px; }
+  .cause .t { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; }
+  .cause .t b { font-variant-numeric: tabular-nums; }
+  .track { height: 8px; background: var(--sky); border-radius: 4px; margin-top: 6px; }
+  .fill { height: 8px; border-radius: 4px; background: var(--amber); }
+  .fill.grey { background: var(--grey); }
+  .tablecard { padding: 0; overflow: hidden; }
+  .tablecard h2 { padding: 18px 22px 12px; }
+  .scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 14px; }
+  th, td { padding: 11px 14px; border-bottom: 1px solid #e3e9f0; text-align: left; vertical-align: middle; }
+  thead th { font-size: 12.5px; font-weight: 600; color: var(--slate); background: #f7f9fb; }
+  tbody tr:last-child td { border-bottom: 0; }
+  td.num { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; font-size: 13px; padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
+  .chip.open { background: var(--badbg); color: var(--bad); }
+  .chip.ok { background: var(--goodbg); color: var(--good); }
+  .empty { padding: 18px 22px 22px; color: var(--slate); }
+  .ask { display: flex; flex-direction: column; gap: 12px; }
+  .askrow { display: flex; gap: 10px; flex-wrap: wrap; }
+  .askrow input { flex: 1 1 280px; min-width: 0; font: inherit; font-size: 16px; padding: 11px 14px; border: 1px solid var(--rule); border-radius: 8px; color: var(--ink); }
+  .askrow input:focus-visible { outline: 2px solid var(--amber); outline-offset: 1px; }
+  .btn { font: 700 15px inherit; font-family: inherit; background: var(--ink); color: #fff; border: 0; border-radius: 8px; padding: 11px 20px; min-height: 44px; cursor: pointer; }
+  .btn:focus-visible, .sug:focus-visible, .copy:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+  .sugs { display: flex; flex-wrap: wrap; gap: 8px; }
+  .sug { font: 600 13px inherit; font-family: inherit; background: #fff; color: var(--ink); border: 1px solid var(--rule); border-radius: 999px; padding: 7px 12px; min-height: 36px; cursor: pointer; }
+  .sug:hover { border-color: var(--ink); }
+  .answer:empty { display: none; }
+  .answer { border-top: 1px solid var(--rule); padding-top: 14px; display: flex; flex-direction: column; gap: 12px; }
+  .answer .lead { font-size: 16px; font-weight: 600; margin: 0; }
+  .hit { border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; background: #fbfcfd; }
+  .hit .h { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+  .hit .h b { font-size: 15px; }
+  .hit p { margin: 0; font-size: 14px; }
+  .hit ol { margin: 0; padding-left: 20px; font-size: 14px; }
+  .hit .lbl { font-size: 12.5px; font-weight: 700; color: var(--slate); }
+  .cmd { display: flex; align-items: center; gap: 8px; background: var(--sky); border: 1px solid var(--rule); border-radius: 6px; padding: 6px 6px 6px 10px; }
+  .cmd code { flex: 1 1 auto; min-width: 0; overflow-x: auto; white-space: nowrap; font: 13px ui-monospace, Menlo, Consolas, monospace; }
+  .copy { font: 600 12px inherit; font-family: inherit; background: #fff; border: 1px solid var(--rule); border-radius: 5px; padding: 5px 9px; cursor: pointer; color: var(--ink); }
+  footer { color: var(--slate); font-size: 13px; }
+  footer code { font-family: ui-monospace, Menlo, Consolas, monospace; }
+</style>
+</head>
+<body>
+<div class="top"><div class="in bar">
+  <div class="brand">
+    <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#14213d"/><path d="M6 20 L16 10 L26 20 L21 20 L16 15 L11 20Z" fill="#e5a50a"/></svg>
+    PipeHawk <span class="pill">Pro dashboard</span>
+  </div>
+  <div class="bar">
+    <span class="muted">Local only. Nothing leaves this computer.</span>
+    <div class="seg" role="group" aria-label="Time range">
+      <button type="button" data-r="7">7 days</button>
+      <button type="button" data-r="14">14 days</button>
+      <button type="button" data-r="30">30 days</button>
+    </div>
+  </div>
+</div></div>
+
+<main class="in">
+  <div class="card" style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;border-color:#e5a50a;background:#fff8e6">
+    <span><b>This is a sample with made-up data.</b> PipeHawk Pro builds this dashboard on your own computer with <code style="font-family:ui-monospace,Menlo,Consolas,monospace">pipehawk dashboard</code>. Try the Ask box below.</span>
+    <span style="display:flex;gap:16px;flex-wrap:wrap"><a href="guide.html#pro" style="color:#14213d;font-weight:600">User guide</a><a href="./#pricing" style="color:#14213d;font-weight:600">Pricing</a><a href="./" style="color:#14213d;font-weight:600">PipeHawk home</a></span>
+  </div>
+  <h1 id="title">Pipeline health</h1>
+  <section class="card ask" aria-labelledby="h-ask">
+    <h2 id="h-ask">Ask about your failures</h2>
+    <form class="askrow" id="askform" role="search">
+      <label for="q" class="muted" style="position:absolute;left:-9999px">Question</label>
+      <input id="q" type="search" autocomplete="off" placeholder="Try: why did load_orders fail?  ·  what's still open?  ·  what failed today?">
+      <button class="btn" type="submit">Ask</button>
+    </form>
+    <div class="sugs" id="sugs"></div>
+    <div class="answer" id="answer" aria-live="polite"></div>
+    <span class="muted">Answers come from your incident history on this computer. No AI, nothing is sent anywhere.</span>
+  </section>
+  <div class="kpis" id="kpis"></div>
+  <div class="row">
+    <section class="card wide" aria-labelledby="h-days"><div class="bar"><h2 id="h-days">Failures per day</h2><span class="muted" id="span"></span></div>
+      <div class="chart" id="chart" role="img"></div><div class="labels" id="labels" aria-hidden="true"></div></section>
+    <section class="card narrow" aria-labelledby="h-causes"><h2 id="h-causes">Top causes</h2><div id="causes"></div></section>
+  </div>
+  <div class="row">
+    <section class="card tablecard narrow" aria-labelledby="h-rep"><h2 id="h-rep">Repeat offenders</h2><div id="repeat"></div></section>
+    <section class="card tablecard wide" aria-labelledby="h-rec"><h2 id="h-rec">Recent incidents</h2><div id="recent"></div></section>
+  </div>
+  <footer id="foot"></footer>
+</main>
+
+<script>
+const D = {"incidents": [{"id": 13, "ts": "2026-12-11T12:40:31+00:00", "fixed": null, "by": null, "key": "dbt||not_null_stg_orders_customer_id", "where": "dbt \u203a not_null_stg_orders_customer_id", "pattern": "dbt_test_failed", "title": "dbt test failed", "known": true, "note": "", "source": "dbt", "dag": "", "task": "", "name": "not_null_stg_orders_customer_id", "run": "", "why": "The data check 'not_null_stg_orders_customer_id' found 3 bad row(s). The model built fine, but the data broke a rule.", "fix": ["See the bad rows: `dbt test --select not_null_stg_orders_customer_id --store-failures`, then query the stored table.", "Decide: fix the data upstream, or change the test if the rule is wrong.", "If you ran `dbt build`, models downstream were skipped; re-run them after the fix."]}, {"id": 12, "ts": "2026-12-09T16:26:31+00:00", "fixed": null, "by": null, "key": "dbt||orders", "where": "dbt \u203a orders", "pattern": "table_missing", "title": "Table or view does not exist", "known": true, "note": "", "source": "dbt", "dag": "", "task": "", "name": "orders", "run": "", "why": "The query reads 'raw.shop.payments', which does not exist (or this account cannot see it).", "fix": ["Check whether the upstream job that builds 'raw.shop.payments' ran and succeeded.", "Check the database/schema name: dev vs prod targets often differ.", "If the table was renamed or dropped, update the query."]}, {"id": 11, "ts": "2026-12-08T17:28:31+00:00", "fixed": null, "by": null, "key": "airflow|spark_agg|rollup", "where": "spark_agg \u203a rollup", "pattern": "out_of_memory", "title": "Out of memory", "known": true, "note": "", "source": "airflow", "dag": "spark_agg", "task": "rollup", "name": "rollup", "run": "r11", "why": "The task used more memory than the worker or container allows, so it was killed.", "fix": ["Process the data in smaller chunks, or push the work down to the database/Spark.", "Raise the memory limit (pod resources, executor memory, worker size).", "Check whether today's input is much bigger than usual."]}, {"id": 10, "ts": "2026-12-07T15:04:31+00:00", "fixed": "2026-12-07T15:46:31+00:00", "by": "success", "key": "airflow|crm_sync|push", "where": "crm_sync \u203a push", "pattern": "airflow_conn_missing", "title": "Airflow connection is not defined", "known": true, "note": "", "source": "airflow", "dag": "crm_sync", "task": "push", "name": "push", "run": "r10", "why": "The task asks for the Airflow connection 'snowflake_prod', but no connection with that id exists in this Airflow (or in its secrets backend).", "fix": ["Check the spelling of 'snowflake_prod' in the DAG code.", "Create it: Admin > Connections in the UI, or `airflow connections add snowflake_prod ...`.", "If you use a secrets backend (Vault, AWS Secrets Manager), check the secret exists there."]}, {"id": 9, "ts": "2026-12-06T11:54:31+00:00", "fixed": "2026-12-06T12:36:31+00:00", "by": "success", "key": "airflow|crm_sync|push", "where": "crm_sync \u203a push", "pattern": "airflow_conn_missing", "title": "Airflow connection is not defined", "known": true, "note": "", "source": "airflow", "dag": "crm_sync", "task": "push", "name": "push", "run": "r9", "why": "The task asks for the Airflow connection 'snowflake_prod', but no connection with that id exists in this Airflow (or in its secrets backend).", "fix": ["Check the spelling of 'snowflake_prod' in the DAG code.", "Create it: Admin > Connections in the UI, or `airflow connections add snowflake_prod ...`.", "If you use a secrets backend (Vault, AWS Secrets Manager), check the secret exists there."]}, {"id": 8, "ts": "2026-12-05T16:06:31+00:00", "fixed": "2026-12-05T16:34:31+00:00", "by": "success", "key": "airflow|ingest_api|pull", "where": "ingest_api \u203a pull", "pattern": "python_module_missing", "title": "Python package is not installed", "known": true, "note": "", "source": "airflow", "dag": "ingest_api", "task": "pull", "name": "pull", "run": "r8", "why": "The code imports 'paramiko', but that package is not installed where the task runs (the worker, the Docker image or the virtualenv).", "fix": ["Add the package to requirements.txt (or the Docker image) used by the workers.", "Redeploy the workers, then clear the task to re-run it.", "If it is your own module, check it is inside the dags/ or plugins/ folder."]}, {"id": 7, "ts": "2026-12-04T12:07:31+00:00", "fixed": "2026-12-04T12:16:31+00:00", "by": "success", "key": "airflow|ingest_api|pull", "where": "ingest_api \u203a pull", "pattern": "python_module_missing", "title": "Python package is not installed", "known": true, "note": "", "source": "airflow", "dag": "ingest_api", "task": "pull", "name": "pull", "run": "r7", "why": "The code imports 'paramiko', but that package is not installed where the task runs (the worker, the Docker image or the virtualenv).", "fix": ["Add the package to requirements.txt (or the Docker image) used by the workers.", "Redeploy the workers, then clear the task to re-run it.", "If it is your own module, check it is inside the dags/ or plugins/ folder."]}, {"id": 6, "ts": "2026-12-03T17:27:31+00:00", "fixed": "2026-12-03T17:36:31+00:00", "by": "success", "key": "airflow|finance|ledger", "where": "finance \u203a ledger", "pattern": "column_missing", "title": "Column does not exist (schema changed)", "known": true, "note": "", "source": "airflow", "dag": "finance", "task": "ledger", "name": "ledger", "run": "r6", "why": "The query uses column 'DISCOUNT_CODE', which is not in the table. The source schema most likely changed (column renamed, dropped or not yet added).", "fix": ["Compare the table's current columns with what the query expects.", "Ask the source team whether 'DISCOUNT_CODE' was renamed or removed.", "Update the model/query, or add a schema test so this is caught earlier."]}, {"id": 5, "ts": "2026-12-02T16:00:31+00:00", "fixed": "2026-12-02T16:18:31+00:00", "by": "success", "key": "airflow|ingest_api|pull", "where": "ingest_api \u203a pull", "pattern": "python_module_missing", "title": "Python package is not installed", "known": true, "note": "", "source": "airflow", "dag": "ingest_api", "task": "pull", "name": "pull", "run": "r5", "why": "The code imports 'paramiko', but that package is not installed where the task runs (the worker, the Docker image or the virtualenv).", "fix": ["Add the package to requirements.txt (or the Docker image) used by the workers.", "Redeploy the workers, then clear the task to re-run it.", "If it is your own module, check it is inside the dags/ or plugins/ folder."]}, {"id": 4, "ts": "2026-12-01T12:19:31+00:00", "fixed": "2026-12-01T13:14:31+00:00", "by": "success", "key": "airflow|finance|ledger", "where": "finance \u203a ledger", "pattern": "column_missing", "title": "Column does not exist (schema changed)", "known": true, "note": "", "source": "airflow", "dag": "finance", "task": "ledger", "name": "ledger", "run": "r4", "why": "The query uses column 'DISCOUNT_CODE', which is not in the table. The source schema most likely changed (column renamed, dropped or not yet added).", "fix": ["Compare the table's current columns with what the query expects.", "Ask the source team whether 'DISCOUNT_CODE' was renamed or removed.", "Update the model/query, or add a schema test so this is caught earlier."]}, {"id": 3, "ts": "2026-11-30T12:56:31+00:00", "fixed": null, "by": null, "key": "airflow|spark_agg|rollup", "where": "spark_agg \u203a rollup", "pattern": "out_of_memory", "title": "Out of memory", "known": true, "note": "", "source": "airflow", "dag": "spark_agg", "task": "rollup", "name": "rollup", "run": "r3", "why": "The task used more memory than the worker or container allows, so it was killed.", "fix": ["Process the data in smaller chunks, or push the work down to the database/Spark.", "Raise the memory limit (pod resources, executor memory, worker size).", "Check whether today's input is much bigger than usual."]}, {"id": 2, "ts": "2026-11-29T16:30:31+00:00", "fixed": "2026-11-29T16:58:31+00:00", "by": "success", "key": "airflow|sales_daily|load_orders", "where": "sales_daily \u203a load_orders", "pattern": "auth_failed", "title": "Login failed (wrong or expired credentials)", "known": true, "note": "", "source": "airflow", "dag": "sales_daily", "task": "load_orders", "name": "load_orders", "run": "r2", "why": "The system rejected the login for user 'etl_user'. The password, key or token in the connection is wrong, expired or was rotated.", "fix": ["Check the credentials in the Airflow connection (or dbt profile / env vars) used by this task.", "If secrets are rotated automatically, make sure the new value reached Airflow.", "Test the login outside Airflow, then clear the task to re-run it."]}, {"id": 1, "ts": "2026-11-28T12:01:31+00:00", "fixed": "2026-11-28T14:11:31+00:00", "by": "success", "key": "airflow|ingest_api|pull", "where": "ingest_api \u203a pull", "pattern": "python_module_missing", "title": "Python package is not installed", "known": true, "note": "", "source": "airflow", "dag": "ingest_api", "task": "pull", "name": "pull", "run": "r1", "why": "The code imports 'paramiko', but that package is not installed where the task runs (the worker, the Docker image or the virtualenv).", "fix": ["Add the package to requirements.txt (or the Docker image) used by the workers.", "Redeploy the workers, then clear the task to re-run it.", "If it is your own module, check it is inside the dags/ or plugins/ folder."]}], "generated": "12 Dec 2026, 00:12", "version": "1.2.0", "db": "~/.pipehawk/incidents.db", "licensee": "you@yourcompany.com", "plan": "pro", "anchor": "2026-12-11T12:40:31+00:00"};
+const DAY = 86400000;
+const $ = (id) => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = String(text); return e; };
+const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const SHIFT = Date.now() - Date.parse(D.anchor);
+const inc = D.incidents.map((r) => ({ ...r, t: Date.parse(r.ts) + SHIFT, f: r.fixed ? Date.parse(r.fixed) + SHIFT : null }));
+const now = Date.now();
+
+function dur(ms) {
+  const m = Math.max(0, Math.round(ms / 60000));
+  if (m < 60) return m + " min";
+  const h = Math.floor(m / 60), mm = m % 60;
+  if (h < 24) return mm ? h + " h " + mm + " min" : h + " h";
+  const d = Math.floor(h / 24), hh = h % 24;
+  return hh ? d + " d " + hh + " h" : d + " d";
+}
+function ago(t) {
+  const m = Math.round((now - t) / 60000);
+  if (m < 60) return m + " min ago";
+  if (m < 1440) return Math.round(m / 60) + " h ago";
+  const d = Math.round(m / 1440);
+  return d === 1 ? "Yesterday" : d + " days ago";
+}
+function median(xs) { if (!xs.length) return null; const s = [...xs].sort((a, b) => a - b); const k = s.length >> 1; return s.length % 2 ? s[k] : (s[k - 1] + s[k]) / 2; }
+function table(head, rows, widths, minWidth) {
+  const t = el("table"), th = el("thead"), tr = el("tr");
+  if (minWidth) t.style.minWidth = minWidth;
+  head.forEach((h, i) => { const c = el("th", i && head[i] === "Failures" ? "num" : "", h); c.scope = "col"; if (widths) c.style.width = widths[i]; tr.append(c); });
+  th.append(tr); t.append(th);
+  const tb = el("tbody"); rows.forEach((r) => tb.append(r)); t.append(tb);
+  const box = el("div", "scroll"); box.append(t); return box;
+}
+function chip(r) {
+  if (!r.f) return el("span", "chip open", "Open");
+  return el("span", "chip ok", r.by === "manual" ? "Marked fixed" : "Fixed in " + dur(r.f - r.t));
+}
+
+// open now: a task whose latest incident is not fixed (any age)
+const latest = new Map();
+inc.forEach((r) => { const p = latest.get(r.key); if (!p || r.t > p.t) latest.set(r.key, r); });
+const openNow = [...latest.values()].filter((r) => !r.f).length;
+// a repeat: the same task failed before with the same cause
+const repeatIds = new Set();
+const seen = new Map();
+[...inc].sort((a, b) => a.t - b.t).forEach((r) => { const k = r.key + "|" + r.pattern; if (seen.has(k)) repeatIds.add(r.id); seen.set(k, 1); });
+
+function render(range) {
+  document.querySelectorAll(".seg button").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.r === range)));
+  try { localStorage.setItem("pipehawk-range", String(range)); } catch (e) {}
+  const start = new Date(); start.setHours(0, 0, 0, 0); start.setTime(start.getTime() - (range - 1) * DAY);
+  const rs = inc.filter((r) => r.t >= start.getTime());
+  $("title").textContent = "Pipeline health, last " + range + " days";
+
+  const fixedTimes = rs.filter((r) => r.f && r.by !== "manual").map((r) => r.f - r.t);
+  const med = median(fixedTimes);
+  const known = rs.filter((r) => r.known).length;
+  const kpis = [
+    ["Failures", rs.length, "in the last " + range + " days"],
+    ["Explained automatically", rs.length ? known + " of " + rs.length : "0", rs.length ? Math.round(100 * known / rs.length) + "% matched a known cause" : "nothing to explain"],
+    ["Repeat failures", rs.filter((r) => repeatIds.has(r.id)).length, "same task, same cause as before"],
+    ["Median time to fix", med == null ? "–" : dur(med), med == null ? "needs on_success_callback or a dbt re-run" : "from failure to next success"],
+    ["Open now", openNow, "not yet followed by a success"],
+  ];
+  const k = $("kpis"); k.replaceChildren();
+  kpis.forEach(([l, v, n]) => { const c = el("div", "card kpi"); c.append(el("div", "l", l), el("div", "v", v), el("div", "muted", n)); k.append(c); });
+
+  const days = [];
+  for (let i = 0; i < range; i++) { const d = new Date(start.getTime() + i * DAY); days.push({ d, n: 0 }); }
+  rs.forEach((r) => { const i = Math.floor((new Date(r.t).setHours(0, 0, 0, 0) - start.getTime()) / DAY); if (days[i]) days[i].n++; });
+  const max = Math.max(1, ...days.map((x) => x.n));
+  const ch = $("chart"), lb = $("labels"); ch.replaceChildren(); lb.replaceChildren();
+  const fmt = (d) => d.getDate() + " " + MON[d.getMonth()];
+  $("span").textContent = fmt(days[0].d) + " to " + fmt(days[days.length - 1].d);
+  ch.setAttribute("aria-label", "Failures per day: " + days.map((x) => x.d.getDate() + " " + MON[x.d.getMonth()] + " " + x.n).join(", "));
+  days.forEach((x, i) => {
+    const c = el("div", "col"); c.title = x.d.getDate() + " " + MON[x.d.getMonth()] + ": " + x.n + " failure" + (x.n === 1 ? "" : "s");
+    const b = el("div", "b"); b.style.height = Math.round(140 * x.n / max) + "px";
+    c.append(el("span", "n", x.n || ""), b); ch.append(c);
+    // day numbers under the bars (every 5th day for 30 days); the dates are in the heading
+    const show = range <= 14 || i % 5 === (range - 1) % 5;
+    lb.append(el("span", "", show ? x.d.getDate() : ""));
+  });
+
+  const byCause = new Map();
+  rs.forEach((r) => byCause.set(r.title, (byCause.get(r.title) || 0) + 1));
+  const causes = [...byCause].sort((a, b) => b[1] - a[1]).slice(0, 6);
+  const cz = $("causes"); cz.replaceChildren();
+  if (!causes.length) cz.append(el("p", "muted", "No failures in this period."));
+  const cmax = causes.length ? causes[0][1] : 1;
+  causes.forEach(([name, n]) => {
+    const w = el("div", "cause"), t = el("div", "t"); t.append(el("span", "", name), el("b", "", n));
+    const tr = el("div", "track"), f = el("div", "fill" + (name === "Not recognised yet" ? " grey" : "")); f.style.width = Math.round(100 * n / cmax) + "%";
+    tr.append(f); w.append(t, tr); cz.append(w);
+  });
+
+  const byTask = new Map();
+  rs.forEach((r) => { const g = byTask.get(r.key) || { where: r.where, n: 0, causes: new Map() }; g.n++; g.causes.set(r.title, (g.causes.get(r.title) || 0) + 1); byTask.set(r.key, g); });
+  const rep = [...byTask.values()].filter((g) => g.n > 1).sort((a, b) => b.n - a.n).slice(0, 6);
+  const rz = $("repeat"); rz.replaceChildren();
+  if (!rep.length) rz.append(el("p", "empty", "No task failed more than once in this period."));
+  else rz.append(table(["Task or model", "Failures", "Usual cause"], rep.map((g) => {
+    const tr = el("tr"); const name = el("th", "", g.where); name.scope = "row"; name.style.fontWeight = "600";
+    const usual = [...g.causes].sort((a, b) => b[1] - a[1])[0][0];
+    tr.append(name, el("td", "num", g.n), el("td", "", usual)); return tr;
+  }), ["44%", "16%", "40%"]));
+
+  const rec = [...rs].sort((a, b) => b.t - a.t).slice(0, 10);
+  const cz2 = $("recent"); cz2.replaceChildren();
+  if (!rec.length) cz2.append(el("p", "empty", "No failures in this period. PipeHawk records one every time it explains a failure."));
+  else cz2.append(table(["#", "Task or model", "Cause", "Status", "When"], rec.map((r) => {
+    const tr = el("tr"); const s = el("td"); s.append(chip(r));
+    tr.append(el("td", "muted", r.id), Object.assign(el("td", "", r.where), { style: "font-weight:600" }), el("td", r.known ? "" : "muted", r.title), s, el("td", "muted", ago(r.t)));
+    return tr;
+  }), ["7%", "30%", "27%", "19%", "17%"], "640px"));
+}
+
+
+// ---------------------------------------------------------------- Ask box: offline, rule-based
+const STOP = new Set("why what when where which who how did does do is are was were the a an my our in on of for to from and or it its this that these those fail failed failing failure failures error errors task tasks model models job jobs dag dags show me list tell about any all still keep keeps happened happen pipeline pipelines incident incidents latest last recent please can you there".split(" "));
+const SUGS = ["What's still open?", "What failed today?", "What keeps failing?", "Unrecognised errors", "Slowest fixes", "help"];
+
+function cmdBox(text) {
+  const w = el("div", "cmd"), c = el("code", "", text), b = el("button", "copy", "Copy");
+  b.type = "button";
+  b.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(text); b.textContent = "Copied"; }
+    catch (e) { b.textContent = "Select and copy"; }
+    setTimeout(() => (b.textContent = "Copy"), 1600);
+  });
+  w.append(c, b); return w;
+}
+function q(s) { return /^[\w.:+-]+$/.test(s) ? s : '"' + s.replace(/"/g, "'") + '"'; }
+function commands(r) {
+  const out = [];
+  if (r.source === "airflow" && r.dag && r.task) {
+    out.push("pipehawk explain --airflow-logs ~/airflow/logs --dag " + q(r.dag) + " --task " + q(r.task) + (r.run ? " --run " + q(r.run) : ""));
+  } else if (r.source === "dbt") {
+    out.push("pipehawk explain --dbt path/to/your/dbt/project");
+  }
+  out.push("pipehawk history --name " + q(r.name || r.task || r.where));
+  out.push("pipehawk ticket " + r.id);
+  if (!r.f) out.push("pipehawk fixed " + r.id);
+  if (!r.note) out.push("pipehawk note " + r.id + ' "what fixed it"');
+  return out;
+}
+function hitCard(r, full) {
+  const c = el("div", "hit"), h = el("div", "h");
+  h.append(el("span", "muted", "#" + r.id), el("b", "", r.where), chip(r), el("span", "muted", ago(r.t)));
+  c.append(h, el("p", "", r.title));
+  if (full && r.why) { c.append(el("span", "lbl", "Why"), el("p", "", r.why)); }
+  if (full && r.fix && r.fix.length) {
+    const ol = el("ol"); r.fix.forEach((x) => ol.append(el("li", "", x)));
+    c.append(el("span", "lbl", "Fix"), ol);
+  }
+  if (r.note) c.append(el("span", "lbl", "What fixed it last time"), el("p", "", r.note));
+  if (full) { c.append(el("span", "lbl", "Dig deeper")); commands(r).forEach((x) => c.append(cmdBox(x))); }
+  return c;
+}
+function answer(lead, hits, full, extra) {
+  const a = $("answer"); a.replaceChildren(el("p", "lead", lead));
+  hits.forEach((r, i) => a.append(hitCard(r, full || i === 0)));
+  if (extra) a.append(extra);
+}
+function since(text) {
+  const d0 = new Date(); d0.setHours(0, 0, 0, 0);
+  if (/\btoday\b/.test(text)) return [d0.getTime(), "today"];
+  if (/\byesterday\b/.test(text)) return [d0.getTime() - DAY, "since yesterday"];
+  const n = text.match(/\b(?:last|past)\s+(\d{1,3})\s+days?\b/);
+  if (n) return [d0.getTime() - (+n[1] - 1) * DAY, "in the last " + n[1] + " days"];
+  if (/\b(this|last|past)\s+week\b|\bweek\b/.test(text)) return [d0.getTime() - 6 * DAY, "in the last 7 days"];
+  if (/\b(this|last|past)\s+month\b|\bmonth\b/.test(text)) return [d0.getTime() - 29 * DAY, "in the last 30 days"];
+  return [0, ""];
+}
+function ask(raw) {
+  const text = (raw || "").toLowerCase().trim();
+  $("q").value = raw || "";
+  if (!inc.length) return answer("Your history is empty. PipeHawk records an incident every time it explains a failure (pipehawk explain, or the Airflow callback).", [], false);
+  if (!text || /^(help|\?)$/.test(text)) {
+    const ul = el("ul");
+    ["why did load_orders fail?", "what's still open?", "what failed today? (or yesterday, this week, last 10 days)",
+     "what keeps failing?", "database login (any cause, task or model name)", "unrecognised errors", "slowest fixes", "#12 (one incident)"]
+      .forEach((x) => ul.append(el("li", "", x)));
+    const a = $("answer"); a.replaceChildren(el("p", "lead", "Ask in plain words. It searches task, model and DAG names, causes and your saved notes. Examples:"), ul);
+    return;
+  }
+  const idm = text.match(/(?:^|\s)#?(\d{1,7})\s*$/) || text.match(/#(\d{1,7})/) || text.match(/\bincident\s+(\d{1,7})\b/);
+  if (idm && (text.startsWith("#") || /incident/.test(text) || /^\d+$/.test(text))) {
+    const r = inc.find((x) => x.id === +idm[1]);
+    return r ? answer("Incident #" + r.id + ": " + r.title, [r], true) : answer("There is no incident #" + idm[1] + " in your history.", []);
+  }
+  const [from, when] = since(text);
+  let pool = inc.filter((r) => r.t >= from);
+  const wantOpen = /\b(open|unfixed|not fixed|still|broken|unresolved)\b/.test(text);
+  const wantFixed = !wantOpen && /\b(fixed|resolved|closed)\b/.test(text);
+  if (wantOpen) pool = pool.filter((r) => !r.f && latest.get(r.key) === r);
+  if (wantFixed) pool = pool.filter((r) => r.f);
+  if (/\b(unknown|unrecogni[sz]ed|not recogni[sz]ed|new errors?)\b/.test(text)) pool = pool.filter((r) => !r.known);
+
+  // words that name something: a task, model, DAG, cause or note
+  const words = (text.match(/[a-z0-9_.\-]{3,}/g) || []).filter((w) => !STOP.has(w) && !/^(today|yesterday|week|month|days?|open|fixed|resolved|unfixed|unknown|unrecogni[sz]ed|repeat\w*|often|most|slowest|longest|again|keeps?|time|fix|fixes|last|past|this)$/.test(w));
+  if (words.length) {
+    const score = (r) => {
+      const hay = [r.where, r.name, r.dag, r.task, r.title, r.pattern, r.why, r.note].join(" ").toLowerCase();
+      const ids = [r.name, r.dag, r.task].join(" ").toLowerCase();
+      return words.reduce((s, w) => s + (ids.includes(w) ? 3 : hay.includes(w) ? 1 : 0), 0);
+    };
+    const scored = pool.map((r) => [score(r), r]).filter(([s]) => s > 0);
+    const best = Math.max(0, ...scored.map(([s]) => s));
+    pool = scored.filter(([s]) => s === best).map(([, r]) => r);
+    if (!pool.length) {
+      const sug = el("div", "sugs"); SUGS.slice(0, 5).forEach((x) => sug.append(sugBtn(x)));
+      return answer("Nothing in your history matches “" + words.join(" ") + "”" + (when ? " " + when : "") + ". Check the task or model name, or try one of these:", [], false, sug);
+    }
+  }
+  pool.sort((a, b) => b.t - a.t);
+  const where = when ? " " + when : "";
+
+  if (/\b(slow\w*|longest|time to fix|took longest)\b/.test(text)) {
+    const fx = pool.filter((r) => r.f && r.by !== "manual").sort((a, b) => (b.f - b.t) - (a.f - a.t)).slice(0, 5);
+    return fx.length ? answer("Slowest fixes" + where + ": " + fx.map((r) => r.where + " (" + dur(r.f - r.t) + ")").join(", ") + ".", fx, false)
+                     : answer("No timed fixes yet" + where + ". Add on_success_callback, explain the next dbt run, or use pipehawk fixed.", []);
+  }
+  if (/\b(repeat\w*|keeps?|again|often|most|frequent\w*|recurring)\b/.test(text)) {
+    const g = new Map(); pool.forEach((r) => { const x = g.get(r.key) || []; x.push(r); g.set(r.key, x); });
+    const top = [...g.values()].filter((x) => x.length > 1).sort((a, b) => b.length - a.length).slice(0, 5);
+    if (!top.length) return answer("Nothing failed more than once" + where + ".", []);
+    return answer("Failing most often" + where + ": " + top.map((x) => x[0].where + " (" + x.length + "×)").join(", ") + ". Latest of each below.", top.map((x) => x[0]), false);
+  }
+  if (!pool.length) {
+    return answer(wantOpen ? "Nothing is open" + where + ". Every task's latest failure has been followed by a success." :
+                  "No failures" + where + ".", []);
+  }
+  const names = new Set(pool.map((r) => r.key));
+  let lead;
+  if (words.length && names.size === 1) {
+    const r = pool[0];
+    const causes = new Set(pool.map((x) => x.title));
+    lead = r.where + " failed " + pool.length + " time" + (pool.length === 1 ? "" : "s") + where + ". Latest: " + r.title +
+           (causes.size > 1 ? " (" + causes.size + " different causes)" : "") + (r.f ? ", now fixed." : ", still open.");
+  } else if (wantOpen) {
+    lead = pool.length + " task" + (pool.length === 1 ? " is" : "s are") + " still open" + where + ":";
+  } else if (wantFixed) {
+    lead = pool.length + " failure" + (pool.length === 1 ? " was" : "s were") + " fixed" + where + (pool.length > 5 ? ". Latest 5:" : ":");
+  } else {
+    lead = pool.length + " failure" + (pool.length === 1 ? "" : "s") + where + (words.length ? " matching “" + words.join(" ") + "”" : "") + (pool.length > 5 ? ". Latest 5:" : ":");
+  }
+  answer(lead, pool.slice(0, 5), false);
+}
+function sugBtn(x) { const b = el("button", "sug", x); b.type = "button"; b.addEventListener("click", () => ask(x)); return b; }
+SUGS.forEach((x) => $("sugs").append(sugBtn(x)));
+$("askform").addEventListener("submit", (e) => { e.preventDefault(); ask($("q").value); });
+
+$("foot").textContent = "Sample data. On your computer, pipehawk dashboard builds this page from your own incident history.";
+document.querySelectorAll(".seg button").forEach((b) => b.addEventListener("click", () => render(+b.dataset.r)));
+let start = 14;
+try { start = +localStorage.getItem("pipehawk-range") || 14; } catch (e) {}
+render([7, 14, 30].includes(start) ? start : 14);
+</script>
+</body>
+</html>

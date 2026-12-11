@@ -41,6 +41,7 @@
       PipeHawk
     </a>
     <nav>
+      <a href="dashboard-demo.html">Sample dashboard</a>
       <a href="./#pricing">Pricing</a>
       <a href="https://github.com/chetan864/pipehawk">GitHub</a>
     </nav>
@@ -48,7 +49,7 @@
 
   <main class="guide">
     <h1>PipeHawk user guide</h1>
-    <p class="meta">For PipeHawk 0.1.1 (free) and PipeHawk Pro 1.1. Last updated 11 December 2026.</p>
+    <p class="meta">For PipeHawk 0.1.1 (free) and PipeHawk Pro 1.2. Last updated 11 December 2026.</p>
 
     <nav class="toc" aria-label="Contents">
       <strong>Contents</strong>
@@ -77,7 +78,7 @@ pipehawk --version</pre>
     <p>To see the causes PipeHawk recognises out of the box (28 of them), run <code>pipehawk patterns</code>.</p>
 
     <h3>Bought Pro? Activate it</h3>
-    <pre>pip install pipehawk_pro-1.1.0-py3-none-any.whl
+    <pre>pip install pipehawk_pro-1.2.0-py3-none-any.whl
 pipehawk activate PHK1.your-key-from-the-email
 pipehawk license</pre>
     <p>The key is checked on your machine, with no activation server. Keep it private, like a password.</p>
@@ -199,6 +200,16 @@ pipehawk history --name orders      (only one task, model or DAG)</pre>
     <h3>Dashboard</h3>
     <pre>pipehawk dashboard</pre>
     <p>Opens one page in your browser with the last 7, 14 or 30 days: failures, how many were explained automatically, repeat failures, median time to fix, open incidents, failures per day, top causes, repeat offenders and recent incidents. It's a single offline file built from your local history: no server, and nothing leaves your machine. Run the command again to refresh it. Use <code>--out FILE</code> to save it somewhere else, or <code>--no-open</code> to only write the file.</p>
+
+    <h3>Ask box</h3>
+    <p>At the top of the dashboard, type a question in plain words. It answers from your own incident history, with no AI and nothing sent anywhere. For example:</p>
+    <ul>
+      <li><i>why did load_orders fail?</i> shows the cause, the fix steps, what fixed it last time, and the commands to dig deeper, ready to copy</li>
+      <li><i>what's still open?</i>, <i>what failed today?</i>, <i>what keeps failing?</i>, <i>slowest fixes</i></li>
+      <li>any task, model, DAG or cause, such as <i>database login</i> or <i>rollup last 10 days</i></li>
+      <li><i>#12</i> for one incident, and <i>help</i> for more examples</li>
+    </ul>
+    <p><a href="dashboard-demo.html">Try it on a sample dashboard</a></p>
 
     <h3>Save what fixed it</h3>
     <pre>pipehawk note 3 "Upstream payments load was late; re-ran it, then dbt build"</pre>
