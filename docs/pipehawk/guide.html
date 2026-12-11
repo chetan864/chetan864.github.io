@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>User guide - PipeHawk</title>
+<meta name="description" content="How to install PipeHawk, explain Airflow and dbt failures, read the output, and use the Pro and Enterprise features.">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="pipehawk.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2314213d'/%3E%3Cpath d='M6 20 L16 10 L26 20 L21 20 L16 15 L11 20Z' fill='%23e5a50a'/%3E%3C/svg%3E">
+<style>
+  .guide { padding: 24px 0 64px; }
+  .guide h1 { font-size: 40px; letter-spacing: -0.03em; margin: 16px 0 6px; }
+  .guide .meta { color: var(--slate); margin: 0 0 28px; }
+  .guide h2 { font-size: 26px; margin: 48px 0 10px; padding-top: 24px; border-top: 1px solid var(--rule); }
+  .guide h3 { font-size: 18px; margin: 26px 0 8px; }
+  .guide p, .guide li { color: #2b3950; }
+  .guide pre { margin: 10px 0 16px; white-space: pre; }
+  .guide pre.out { background: #fff; border-left: 3px solid var(--amber); }
+  .guide code { font: 0.92em var(--mono); background: var(--paper); border: 1px solid var(--rule); border-radius: 4px; padding: 0 4px; }
+  .guide pre code { border: 0; padding: 0; background: none; }
+  .toc { background: var(--paper); border: 1px solid var(--rule); border-radius: 12px; padding: 18px 22px; }
+  .toc ol { margin: 6px 0 0; padding-left: 20px; columns: 2; column-gap: 32px; }
+  .toc li { margin: 4px 0; break-inside: avoid; }
+  .plan-tag { font-size: 12.5px; font-weight: 700; border: 1px solid var(--rule); border-radius: 999px; padding: 2px 9px; margin-left: 8px; vertical-align: 3px; color: var(--slate); }
+  .ref { width: 100%; border-collapse: separate; border-spacing: 0; background: var(--paper); border: 1px solid var(--rule); border-radius: 10px; overflow: clip; font-size: 15px; }
+  .ref th, .ref td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  .ref thead th { background: #f7f9fb; font-size: 13.5px; color: var(--slate); }
+  .ref tbody tr:last-child td { border-bottom: 0; }
+  .ref td:first-child { font-family: var(--mono); font-size: 13.5px; }
+  .ref.cmds td:first-child { white-space: nowrap; }
+  .tablebox { overflow-x: auto; margin: 12px 0 20px; }
+  @media (max-width: 700px) { .toc ol { columns: 1; } .guide h1 { font-size: 32px; } }
+</style>
+</head>
+<body>
+<div class="wrap narrow" style="max-width: 860px">
+  <header class="bar">
+    <a class="brand" href="./">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#14213d"/><path d="M6 20 L16 10 L26 20 L21 20 L16 15 L11 20Z" fill="#e5a50a"/></svg>
+      PipeHawk
+    </a>
+    <nav>
+      <a href="./#pricing">Pricing</a>
+      <a href="https://github.com/chetan864/pipehawk">GitHub</a>
+    </nav>
+  </header>
+
+  <main class="guide">
+    <h1>PipeHawk user guide</h1>
+    <p class="meta">For PipeHawk 0.1 (free) and PipeHawk Pro 1.0. Last updated 11 December 2026.</p>
+
+    <nav class="toc" aria-label="Contents">
+      <strong>Contents</strong>
+      <ol>
+        <li><a href="#start">Get started in 5 minutes</a></li>
+        <li><a href="#explain">Explain a failure</a></li>
+        <li><a href="#read">Read the output</a></li>
+        <li><a href="#airflow">Explain every Airflow failure automatically</a></li>
+        <li><a href="#privacy">Hide personal data</a></li>
+        <li><a href="#custom">Teach it your own errors</a></li>
+        <li><a href="#pro">Pro: history, notes and tickets</a></li>
+        <li><a href="#alerts">Pro: Slack and Teams alerts</a></li>
+        <li><a href="#enterprise">Enterprise: Jira, GitHub, PagerDuty and AI</a></li>
+        <li><a href="#runbook">On-call runbook</a></li>
+        <li><a href="#trouble">Troubleshooting</a></li>
+        <li><a href="#commands">Command reference</a></li>
+      </ol>
+    </nav>
+
+    <h2 id="start">1. Get started in 5 minutes</h2>
+    <p>PipeHawk needs Python 3.9 or newer. Install it on the machine where your logs are, such as an Airflow worker, your laptop or a CI runner.</p>
+    <pre>pip install pipehawk
+pipehawk --version</pre>
+    <p>Try it straight away with a sample error. This works on Windows, macOS and Linux:</p>
+    <pre>echo ERROR - psycopg2.OperationalError: FATAL: password authentication failed for user "etl" | pipehawk explain -</pre>
+    <p>To see the causes PipeHawk recognises out of the box (28 of them), run <code>pipehawk patterns</code>.</p>
+
+    <h3>Bought Pro? Activate it</h3>
+    <pre>pip install pipehawk_pro-1.0.0-py3-none-any.whl
+pipehawk activate PHK1.your-key-from-the-email
+pipehawk license</pre>
+    <p>The key is checked on your machine, with no activation server. Keep it private, like a password.</p>
+
+    <h2 id="explain">2. Explain a failure</h2>
+    <p>Point PipeHawk at the failure the way you already work. Use whichever source you have.</p>
+
+    <h3>From a log file</h3>
+    <pre>pipehawk explain task.log</pre>
+
+    <h3>From Airflow's log folder</h3>
+    <p>Works with Airflow 2 and 3 log layouts. Without <code>--run</code>, it uses the newest run; without <code>--try</code>, the newest attempt.</p>
+    <pre>pipehawk explain --airflow-logs ~/airflow/logs --dag sales_daily --task load_orders</pre>
+
+    <h3>From the Airflow REST API</h3>
+    <p>Use this when the logs live on another machine. PipeHawk finds every failed task in the latest failed run. Credentials are read from environment variables, never from the command line.</p>
+    <pre>set PIPEHAWK_AIRFLOW_USER=admin          (macOS/Linux: export PIPEHAWK_AIRFLOW_USER=admin)
+set PIPEHAWK_AIRFLOW_PASSWORD=...        (or PIPEHAWK_AIRFLOW_TOKEN)
+pipehawk explain --airflow-url https://airflow.mycompany.com --dag sales_daily</pre>
+    <p>Use <code>https://</code> for any Airflow that isn't on your own machine, so the password isn't sent in plain text. PipeHawk warns you if you don't.</p>
+
+    <h3>From a dbt run</h3>
+    <p>Run it after <code>dbt run</code>, <code>dbt build</code> or <code>dbt test</code>. It reads <code>target/run_results.json</code> and <code>manifest.json</code>.</p>
+    <pre>pipehawk explain --dbt ./my_dbt_project
+pipehawk explain --dbt ./my_dbt_project --include-warn     (also explain warnings)</pre>
+
+    <h3>For other tools</h3>
+    <pre>pipehawk explain task.log --json</pre>
+    <p>Prints the same explanation as JSON, for scripts and dashboards. The exit code is 0 when every failure matched a known cause and 1 when at least one did not, so CI jobs can act on it.</p>
+
+    <h2 id="read">3. Read the output</h2>
+    <p>Here is a real explanation of a failed Airflow task:</p>
+    <pre class="out">PipeHawk  airflow_pg_auth.log
+-----------------------------
+What        Login failed (wrong or expired credentials)
+Why         The system rejected the login for user 'etl_user'. The password, key or token in
+            the connection is wrong, expired or was rotated.
+Fix         1. Check the credentials in the Airflow connection (or dbt profile / env vars)
+            used by this task.
+            2. If secrets are rotated automatically, make sure the new value reached
+            Airflow.
+            3. Test the login outside Airflow, then clear the task to re-run it.
+Evidence    line 14: psycopg2.OperationalError: connection to server at "pg-prod.internal"
+            (10.0.4.12), port 5432 failed: FATAL:  password authentication failed for user
+            "etl_user"
+Type        credentials, confidence high</pre>
+    <div class="tablebox">
+      <table class="ref">
+        <thead><tr><th style="width: 22%">Line</th><th style="width: 78%">What it tells you</th></tr></thead>
+        <tbody>
+          <tr><td>What</td><td>The kind of failure, in plain English.</td></tr>
+          <tr><td>Why</td><td>The cause, with the real names from your log filled in (user, table, package, connection).</td></tr>
+          <tr><td>Fix</td><td>Steps to try, in order.</td></tr>
+          <tr><td>Evidence</td><td>The exact log line it matched, so you can check its reasoning.</td></tr>
+          <tr><td>Type</td><td>The category, and <b>confidence</b>: high means a known cause matched; low means it's showing the most likely error line.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>When PipeHawk doesn't recognise an error, it says so (<i>Error in the task code</i>, confidence low) and points at the line to look at, instead of guessing. When a log has no error at all, it says <i>No error found in this log</i>: you probably picked a successful attempt.</p>
+    <p>For dbt, each failed model or test gets its own explanation, followed by a one-line summary of the run, such as <code>dbt run: 1 error, 1 fail, 2 skipped, 1 success.</code></p>
+
+    <h2 id="airflow">4. Explain every Airflow failure automatically</h2>
+    <p>Add PipeHawk as a failure callback. Every failed task then gets its explanation written into its own Airflow log, where the on-call person is already looking.</p>
+    <pre>from pipehawk import on_failure
+
+default_args = {
+    "on_failure_callback": on_failure,
+}</pre>
+    <p>Install <code>pipehawk</code> (and <code>pipehawk_pro</code>, if you have it) on every Airflow worker. The callback never raises an error, so it can't break your DAG. With Pro, it also records the incident and sends Slack or Teams alerts automatically.</p>
+    <p>Note: <code>airflow dags test</code> on Airflow 3 doesn't pass the error to callbacks. Test with a real run instead.</p>
+
+    <h2 id="privacy">5. Hide personal data</h2>
+    <pre>pipehawk explain task.log --mask</pre>
+    <p><code>--mask</code> hides email addresses, phone numbers, card numbers, PAN, Aadhaar and US SSNs in the output. Card and Aadhaar numbers are checked with their check digits, so ordinary IDs aren't hidden by mistake.</p>
+    <p>With Pro, masking is <b>on by default</b> for everything sent out (Slack, Teams, tickets, AI). Change it with <code>pipehawk setup privacy on</code> or <code>off</code>.</p>
+
+    <h2 id="custom">6. Teach it your own errors</h2>
+    <p>Create <code>~/.pipehawk/patterns.json</code> (on Windows: <code>C:\Users\you\.pipehawk\patterns.json</code>). Your patterns are checked before the built-in ones.</p>
+    <pre>[
+  {
+    "id": "vendor_feed_late",
+    "category": "upstream",
+    "title": "Vendor feed not delivered",
+    "regexes": ["NoSuchKey.*vendor/(?P&lt;day&gt;\\d{8})"],
+    "cause": "The vendor file for {day} has not arrived.",
+    "fix": ["Check the vendor SFTP drop", "Re-run after the file lands"],
+    "priority": 95
+  }
+]</pre>
+    <p>Named groups in the regex, like <code>(?P&lt;day&gt;…)</code>, can be used in <code>cause</code>. Run <code>pipehawk patterns --help-custom</code> to see the format any time.</p>
+
+    <h2 id="pro">7. Pro: history, notes and tickets <span class="plan-tag">Pro</span></h2>
+    <h3>Blast radius</h3>
+    <p>With Pro active, each explanation also lists what else is affected: downstream Airflow tasks, and downstream dbt models and exposures (dashboards).</p>
+    <pre class="out">Blast radius:
+  - 2 model(s) downstream are now stale or skipped: revenue, customer_ltv</pre>
+
+    <h3>Incident history</h3>
+    <p>Every explained failure is saved on your machine as a numbered incident. When the same task fails the same way again, PipeHawk says so, together with the fix you saved last time.</p>
+    <pre>pipehawk history                    (latest incidents)
+pipehawk history --name orders      (only one task, model or DAG)</pre>
+    <pre class="out">#4     2026-12-11 14:36  not_null_stg_orders_customer_id          dbt test failed
+#3     2026-12-11 14:36  orders                                   Table or view does not exist</pre>
+
+    <h3>Save what fixed it</h3>
+    <pre>pipehawk note 3 "Upstream payments load was late; re-ran it, then dbt build"</pre>
+    <p>Next time incident #3's cause happens on that task, the explanation shows this note under <b>History</b>.</p>
+
+    <h3>Ticket draft</h3>
+    <pre>pipehawk ticket 3</pre>
+    <p>Prints a ready-to-paste ticket in Markdown (what happened, why, fix, evidence), with personal data masked.</p>
+
+    <h2 id="alerts">8. Pro: Slack and Teams alerts <span class="plan-tag">Pro</span></h2>
+    <ol>
+      <li>Create an incoming webhook in Slack or Microsoft Teams for your on-call channel.</li>
+      <li>Connect it:
+        <pre>pipehawk setup slack https://hooks.slack.com/services/...
+pipehawk setup teams https://...webhook.office.com/...</pre></li>
+      <li>Send a test message: <code>pipehawk test-notify</code></li>
+    </ol>
+    <p>Alerts are sent automatically by the Airflow callback. From the command line, add <code>--notify</code>: <code>pipehawk explain --dbt . --notify</code>. To turn one off, run its setup command without a URL, such as <code>pipehawk setup slack</code>. Webhook URLs must start with <code>https://</code>.</p>
+
+    <h2 id="enterprise">9. Enterprise: Jira, GitHub, PagerDuty and AI <span class="plan-tag">Enterprise</span></h2>
+    <p>Secrets always go in environment variables, never in PipeHawk's settings file.</p>
+    <h3>Jira</h3>
+    <pre>pipehawk setup jira --url https://mycompany.atlassian.net --email me@mycompany.com --project DATA
+set PIPEHAWK_JIRA_TOKEN=your-jira-api-token
+pipehawk ticket 3 --to jira</pre>
+    <h3>GitHub issues</h3>
+    <pre>pipehawk setup github --repo myorg/data-pipelines
+set PIPEHAWK_GITHUB_TOKEN=your-github-token
+pipehawk ticket 3 --to github</pre>
+    <h3>Create a ticket for every failure automatically</h3>
+    <pre>pipehawk setup auto-ticket jira      (or github, or off)</pre>
+    <h3>PagerDuty</h3>
+    <pre>pipehawk setup pagerduty
+set PIPEHAWK_PAGERDUTY_KEY=your-events-v2-integration-key</pre>
+    <h3>AI explanations (optional, off by default)</h3>
+    <p>For errors PipeHawk doesn't recognise, it can ask an AI model you choose, using your own API key. Secrets are removed and personal data is masked before anything is sent, and only a trimmed part of the log is sent. The answer is labelled <i>(AI guess)</i>.</p>
+    <pre>pipehawk setup ai on --provider anthropic --model your-model-name
+set ANTHROPIC_API_KEY=your-key            (OPENAI_API_KEY for --provider openai)
+pipehawk setup ai off</pre>
+    <p>Add <code>--all-errors</code> to also ask about errors PipeHawk already recognises. If TokenHawk is installed, the cost of each AI call is recorded there under the tag <code>pipehawk</code>.</p>
+
+    <h2 id="runbook">10. On-call runbook</h2>
+    <p>A simple routine for whoever is on call when a pipeline fails.</p>
+    <ol>
+      <li><b>Read the explanation.</b> It's in the failed task's Airflow log, or in Slack or Teams with Pro. No callback yet? Run <code>pipehawk explain</code> with your log, Airflow or dbt source.</li>
+      <li><b>Check the evidence line.</b> Does it match what you see? If confidence is low, start from that line in the full log.</li>
+      <li><b>Check History</b> (Pro). If it says "seen before", try the saved fix first.</li>
+      <li><b>Check the blast radius</b> (Pro). Tell the owners of affected models or dashboards that their data may be stale.</li>
+      <li><b>Apply the fix</b>, then clear or re-run the task.</li>
+      <li><b>Save what worked:</b> <code>pipehawk note &lt;id&gt; "what you did"</code>. The next person gets it for free.</li>
+      <li><b>Needs follow-up work?</b> <code>pipehawk ticket &lt;id&gt;</code> for a draft, or <code>--to jira</code> or <code>--to github</code> with Enterprise.</li>
+      <li><b>Same unknown error twice?</b> Add a custom pattern (section 6) so PipeHawk recognises it from now on.</li>
+    </ol>
+
+    <h2 id="trouble">11. Troubleshooting</h2>
+    <div class="tablebox">
+      <table class="ref">
+        <thead><tr><th style="width: 36%">You see</th><th style="width: 64%">What to do</th></tr></thead>
+        <tbody>
+          <tr><td>No error found in this log</td><td>You picked a successful attempt or the wrong file. Use <code>--try N</code> for the failed attempt, or check the task's other log files.</td></tr>
+          <tr><td>Airflow login failed</td><td>Check PIPEHAWK_AIRFLOW_USER and PIPEHAWK_AIRFLOW_PASSWORD (or PIPEHAWK_AIRFLOW_TOKEN), and that the URL is the Airflow web server.</td></tr>
+          <tr><td>Callback adds nothing to the log</td><td>Check that pipehawk is installed on the <i>workers</i>, not only the scheduler. With <code>airflow dags test</code> on Airflow 3, test with a real run instead.</td></tr>
+          <tr><td>No Blast radius or History section</td><td>Run <code>pipehawk license</code>. These need an active Pro licence, and for dbt, <code>manifest.json</code> in the target folder.</td></tr>
+          <tr><td>pipehawk: error: the following arguments are required: key</td><td>Paste the key on the same line: <code>pipehawk activate PHK1....</code></td></tr>
+          <tr><td>This licence key is not valid</td><td>Copy the whole key from the email again, starting with PHK1.</td></tr>
+          <tr><td>That doesn't look like a PipeHawk Pro key</td><td>You pasted a TokenHawk key (THK1) or only part of the key. PipeHawk keys start with PHK1.</td></tr>
+          <tr><td>Slack or Teams message not arriving</td><td>Run <code>pipehawk test-notify</code>; it prints the error from Slack or Teams. Check the webhook URL starts with https://.</td></tr>
+          <tr><td>'pipehawk' is not recognized (Windows)</td><td>Python's Scripts folder isn't on your PATH. Use <code>py -m pipehawk.cli</code> in its place, or reinstall Python with "Add to PATH" ticked.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Still stuck? Email <a href="mailto:chetan.vs9202@gmail.com">chetan.vs9202@gmail.com</a> with the command you ran and the output. Remove passwords and keys first.</p>
+
+    <h2 id="commands">12. Command reference</h2>
+    <div class="tablebox">
+      <table class="ref cmds">
+        <thead><tr><th style="width: 40%">Command</th><th style="width: 60%">What it does</th></tr></thead>
+        <tbody>
+          <tr><td>pipehawk explain LOG</td><td>Explain a log file, or <code>-</code> to read from a pipe</td></tr>
+          <tr><td>  --airflow-logs DIR --dag D --task T</td><td>Explain from Airflow's log folder</td></tr>
+          <tr><td>  --airflow-url URL --dag D</td><td>Explain every failed task in the latest failed run, via the REST API</td></tr>
+          <tr><td>  --run RUN --try N</td><td>Pick a specific run or attempt</td></tr>
+          <tr><td>  --dbt PATH [--include-warn]</td><td>Explain a dbt run</td></tr>
+          <tr><td>  --json</td><td>Output JSON</td></tr>
+          <tr><td>  --mask</td><td>Hide personal data</td></tr>
+          <tr><td>  --notify</td><td>Also send alerts (Pro)</td></tr>
+          <tr><td>pipehawk patterns [--help-custom]</td><td>List known causes; show the custom pattern format</td></tr>
+          <tr><td>pipehawk activate KEY</td><td>Activate a Pro licence</td></tr>
+          <tr><td>pipehawk license</td><td>Show the licence on this machine</td></tr>
+          <tr><td>pipehawk history [--name N] [--limit N]</td><td>Past incidents (Pro)</td></tr>
+          <tr><td>pipehawk note ID "text"</td><td>Save what fixed an incident (Pro)</td></tr>
+          <tr><td>pipehawk ticket ID [--to draft|jira|github]</td><td>Ticket draft (Pro); Jira or GitHub issue (Enterprise)</td></tr>
+          <tr><td>pipehawk setup slack|teams URL</td><td>Connect Slack or Teams (Pro)</td></tr>
+          <tr><td>pipehawk setup privacy on|off</td><td>Masking for everything sent out (Pro)</td></tr>
+          <tr><td>pipehawk setup jira|github|pagerduty|auto-ticket|ai</td><td>Enterprise connections</td></tr>
+          <tr><td>pipehawk test-notify</td><td>Send a test alert (Pro)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Every command has <code>--help</code>, for example <code>pipehawk explain --help</code>.</p>
+  </main>
+
+  <footer>
+    <div class="links">
+      <a href="./">Home</a>
+      <a href="terms.html">Terms</a>
+      <a href="refund.html">Refund policy</a>
+      <a href="../privacy.html">Privacy</a>
+      <a href="mailto:chetan.vs9202@gmail.com">Contact</a>
+    </div>
+    PipeHawk is made by Chetan Kakkireni, Hyderabad, India. Orders are processed by our online reseller Paddle.com, the Merchant of Record for all orders.
+  </footer>
+</div>
+</body>
+</html>
