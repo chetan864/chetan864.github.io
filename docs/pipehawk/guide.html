@@ -57,7 +57,7 @@
         <li><a href="#start">Get started in 5 minutes</a></li>
         <li><a href="#explain">Explain a failure</a></li>
         <li><a href="#read">Read the output</a></li>
-        <li><a href="#airflow">Explain every Airflow failure automatically</a></li>
+        <li><a href="#airflow">Explain failures automatically: dbt and Airflow</a></li>
         <li><a href="#privacy">Hide personal data</a></li>
         <li><a href="#custom">Teach it your own errors</a></li>
         <li><a href="#pro">Pro: history, dashboard and tickets</a></li>
@@ -142,7 +142,20 @@ Type        credentials, confidence high</pre>
     <p>When PipeHawk doesn't recognise an error, it says so (<i>Error in the task code</i>, confidence low) and points at the line to look at, instead of guessing. When a log has no error at all, it says <i>No error found in this log</i>: you probably picked a successful attempt.</p>
     <p>For dbt, each failed model or test gets its own explanation, followed by a one-line summary of the run, such as <code>dbt run: 1 error, 1 fail, 2 skipped, 1 success.</code></p>
 
-    <h2 id="airflow">4. Explain every Airflow failure automatically</h2>
+    <h2 id="airflow">4. Explain failures automatically: dbt and Airflow</h2>
+
+    <h3>dbt on its own (by hand, cron or CI)</h3>
+    <p>No Airflow needed. PipeHawk reads the files every dbt run writes (<code>target/run_results.json</code> and <code>target/manifest.json</code>), so add one line after your dbt command. It only runs when dbt fails:</p>
+    <pre>dbt build || pipehawk explain --dbt .
+dbt build || pipehawk explain --dbt . --notify      (Pro: also send to Slack or Teams)</pre>
+    <p>In GitHub Actions or GitLab CI, put the same line in the step that runs dbt. With Pro, run <code>pipehawk explain --dbt .</code> after a <i>successful</i> run too: models and tests that now pass are marked fixed, which feeds time to fix in the dashboard.</p>
+    <pre># a CI step that explains failures and records fixes (Pro)
+dbt build; status=$?
+pipehawk explain --dbt . --notify
+exit $status</pre>
+    <p><b>dbt Cloud:</b> PipeHawk doesn't connect to dbt Cloud directly yet. Download a run's artifacts (<code>run_results.json</code> and <code>manifest.json</code>) into one folder and run <code>pipehawk explain --dbt that-folder</code>.</p>
+
+    <h3>Airflow</h3>
     <p>Add PipeHawk as a failure callback. Every failed task then gets its explanation written into its own Airflow log, where the on-call person is already looking.</p>
     <pre>from pipehawk import on_failure, on_success
 

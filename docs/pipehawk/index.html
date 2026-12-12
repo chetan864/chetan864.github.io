@@ -37,7 +37,12 @@
         <p class="small">Free and open source (MIT). Python 3.9+. Runs on your machine. No AI needed.</p>
       </div>
 
-      <figure class="explain" aria-label="Example output of pipehawk explain">
+      <div class="demo">
+      <div class="switch" role="group" aria-label="Example">
+        <button type="button" data-show="ex-airflow" aria-pressed="true">Airflow</button>
+        <button type="button" data-show="ex-dbt" aria-pressed="false">dbt</button>
+      </div>
+      <figure class="explain" id="ex-airflow" aria-label="Example: a failed Airflow task explained">
         <div class="cmd">$ <b>pipehawk explain --dag sales_daily</b></div>
         <div class="head"><span class="tag">Failed</span><span class="where">sales_daily › load_orders</span></div>
         <h2>Database login failed</h2>
@@ -48,6 +53,18 @@
         </dl>
         <div class="seen"><b>Seen before:</b> incident #12, 3 days ago, same cause.</div>
       </figure>
+      <figure class="explain" id="ex-dbt" hidden aria-label="Example: a failed dbt test explained">
+        <div class="cmd">$ <b>pipehawk explain --dbt .</b></div>
+        <div class="head"><span class="tag">Failed</span><span class="where">dbt › not_null_stg_orders_customer_id</span></div>
+        <h2>dbt test failed</h2>
+        <dl>
+          <dt>Why</dt><dd>The check found 12 rows with no <code>customer_id</code>. The model built fine, but the data broke a rule.</dd>
+          <dt>Fix</dt><dd>See the bad rows with <code>dbt test --select … --store-failures</code>, then fix the data upstream.</dd>
+          <dt>Affects</dt><dd>2 downstream models: revenue, customer_ltv</dd>
+        </dl>
+        <div class="seen"><b>Works with or without Airflow:</b> reads dbt's own run results.</div>
+      </figure>
+      </div>
     </div>
 
     <section id="how">
@@ -61,18 +78,21 @@
         </li>
         <li>
           <h3>Explain a failure</h3>
-          <p>From a log file, Airflow's log folder, the Airflow REST API (2 and 3), or dbt's run results.</p>
-          <pre>pipehawk explain task.log
-pipehawk explain --dbt target/</pre>
+          <p>From dbt's run results, an Airflow log file or log folder, or the Airflow REST API (2 and 3).</p>
+          <pre>pipehawk explain --dbt .
+pipehawk explain task.log</pre>
         </li>
         <li>
           <h3>Or explain it automatically</h3>
-          <p>Add one callback and every failed task gets its explanation written into its own Airflow log.</p>
-          <pre>from pipehawk import on_failure
+          <p><b>dbt</b>, by hand or in CI: one line after your dbt command. <b>Airflow</b>: one callback, and every failed task gets its explanation in its own log, including dbt tasks run from Airflow.</p>
+          <pre># dbt: in CI, cron or by hand
+dbt build ||
+  pipehawk explain --dbt .
 
+# Airflow
+from pipehawk import on_failure
 default_args = {
-    "on_failure_callback": on_failure,
-}</pre>
+  "on_failure_callback": on_failure}</pre>
         </li>
       </ol>
 
@@ -158,7 +178,7 @@ default_args = {
       </details>
       <details>
         <summary>Which tools does it support?</summary>
-        <p>Apache Airflow 2 and 3, including self-hosted Airflow, and dbt Core (from target/run_results.json and manifest.json). Support for other schedulers will be added based on what customers ask for.</p>
+        <p>dbt Core, on its own or run from Airflow (it reads target/run_results.json and manifest.json), and Apache Airflow 2 and 3, including self-hosted Airflow. For dbt Cloud, download a run's artifacts and point PipeHawk at them. Support for other schedulers will be added based on what customers ask for.</p>
       </details>
       <details>
         <summary>How accurate are the explanations?</summary>
@@ -201,6 +221,13 @@ const PADDLE = {
 };
 </script>
 <script>
+document.querySelectorAll(".switch button").forEach((b) => b.addEventListener("click", () => {
+  document.querySelectorAll(".switch button").forEach((x) => {
+    const on = x === b;
+    x.setAttribute("aria-pressed", String(on));
+    document.getElementById(x.dataset.show).hidden = !on;
+  });
+}));
 document.getElementById("copy").addEventListener("click", async (e) => {
   try { await navigator.clipboard.writeText(document.getElementById("cmd").textContent); e.target.textContent = "Copied"; }
   catch { e.target.textContent = "Select and copy"; }

@@ -14,3 +14,12 @@
 .explain .seen b { color: var(--ink); }
 .explain code { font: 14px var(--mono); }
 .soon { font-size: 14px; color: var(--slate); }
+
+/* Airflow / dbt example switch */
+.demo { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.switch { display: inline-flex; align-self: flex-start; border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; background: var(--paper); }
+.switch button { font: 600 14px var(--sans, inherit); font-family: inherit; border: 0; background: transparent; color: var(--ink); padding: 8px 16px; min-height: 40px; cursor: pointer; }
+.switch button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.switch button:focus-visible { outline: 2px solid var(--amber); outline-offset: -2px; }
+.steps li { min-width: 0; }
+.steps pre { overflow-x: auto; max-width: 100%; }
