@@ -288,6 +288,14 @@ dl.gl dd{margin:4px 0 0;color:var(--soft);font-size:15px}
 .wctl button.solid{background:var(--black);color:#fff;border-color:var(--black)}
 .wctl .pos{margin-left:auto;font-size:14px;color:var(--soft)}
 .walk .sub2{font-size:14px;color:var(--soft);margin-top:12px}
+/* source tracking */
+.st{background:var(--bg)}
+.st .lede{margin-top:14px}
+.stfig{margin:28px 0 0;border:2px solid var(--line);border-radius:10px;overflow:hidden;background:#fbfbf8}
+.stfig img{display:block;width:100%;height:auto}
+.stfig figcaption{padding:12px 16px;font-size:15px;color:#46524c;background:#fbfbf8;border-top:2px solid var(--line)}
+.stfig figcaption b{color:#0b0f0d}
+.st .sub2{font-size:14px;color:var(--soft);margin-top:14px}
 </style>
 </head>
 <body>
@@ -301,6 +309,7 @@ dl.gl dd{margin:4px 0 0;color:var(--soft);font-size:15px}
     <div class="links">
       <a href="#watch">Demo</a>
       <a href="#walkthrough">Walkthrough</a>
+      <a href="#source-tracking">Why it changed</a>
       <a href="#how">How it works</a>
       <a href="#regions">Regions</a>
       <a href="#guide">Guide</a>
@@ -438,6 +447,22 @@ dl.gl dd{margin:4px 0 0;color:var(--soft);font-size:15px}
         <p class="sub2">Real AnswerHawk 0.5.0 output, run on 15 December 2026 against the two simulated models in its built-in demo, trimmed to fit. It has since run on real answers from Claude Opus, on 16 December 2026, but not yet on a bank's own model.</p>
       </div>
     </div>
+  </div>
+</section>
+
+<section class="st band" id="source-tracking">
+  <div class="in">
+    <h2>Why did an answer change? Read it like an ETL pipeline</h2>
+    <p class="lede">When an answer changes, AnswerHawk traces it back: did the model change, did a source document change, both, or neither? First the idea, then where to see it in the output.</p>
+    <figure class="stfig">
+      <img src="img/source-tracking-etl-view.png" width="1920" height="1080" loading="lazy" alt="Source tracking as an ETL pipeline. Source: the rate sheet changed from Rates Dec 2026 at 7.10% p.a. to Rates Jan 2027 at 7.25% p.a.; the FAQ v7 stayed the same. Transformation: the model reads the question and the sources it names and writes an answer. Target: fd-rate figure 7.1% old and 7.25% new, status CHANGED; block-card similarity 0.22, status REVIEW. If the target differs, AnswerHawk traces back: source hash changed means cause a source, same model and sources means cause neither, model changed means cause the model.">
+      <figcaption><b>1. The idea.</b> Sources are the input tables, the model is the transformation, the checked answer is the target. AnswerHawk compares the old and new targets and traces any difference back to its sources.</figcaption>
+    </figure>
+    <figure class="stfig">
+      <img src="img/source-tracking-output.png" width="1920" height="1080" loading="lazy" alt="AnswerHawk 0.7.0 terminal output with five marks. 1: the source lines, faq FAQ v7 same on both sides. 2: rate_sheet Rates Dec 2026 to Rates Jan 2027, changed. 3: under fd-rate CHANGED, Cause: a source changed, not the model: rate_sheet. 4: under block-card REVIEW, Cause: neither, same model and same sources, so the model is not repeatable. 5: the report.html and result.json paths in the answerhawk-report folder.">
+      <figcaption><b>2. Where to see it.</b> The source lines sit at the top of the terminal output, and each changed answer has a Cause line. report.html and result.json in the answerhawk-report folder show the same.</figcaption>
+    </figure>
+    <p class="sub2">Real files and output from AnswerHawk 0.7.0, <a href="https://github.com/chetan864/answerhawk-core/tree/main/examples/source-tracking">examples/source-tracking</a>, shortened. Try it with <code>answerhawk compare parity.yml</code> in that folder. <a href="img/answerhawk-source-tracking-slides.pptx">Download both slides (PowerPoint)</a>.</p>
   </div>
 </section>
 
