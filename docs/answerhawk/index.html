@@ -435,7 +435,7 @@ dl.gl dd{margin:4px 0 0;color:var(--soft);font-size:15px}
           <button id="wcopy" type="button">Copy this step's commands</button>
           <span class="pos" id="wpos"></span>
         </div>
-        <p class="sub2">Real AnswerHawk 0.5.0 output, run on 15 December 2026 against the two simulated models in its built-in demo, trimmed to fit. No real bank model has been tested yet.</p>
+        <p class="sub2">Real AnswerHawk 0.5.0 output, run on 15 December 2026 against the two simulated models in its built-in demo, trimmed to fit. It has since run on real answers from Claude Opus, on 16 December 2026, but not yet on a bank's own model.</p>
       </div>
     </div>
   </div>
@@ -603,7 +603,7 @@ answerhawk audit verify answerhawk-audit.jsonl</pre></div>
       <div class="items">
         <div class="it"><h3>Do our questions or answers leave our network?</h3><p>No. They go only to the models you configure. An alert, if you turn it on, carries the verdict and counts, never answer text or personal data.</p></div>
         <div class="it"><h3>Which models does it work with?</h3><p>Anything with an OpenAI-compatible API, Ollama, a command you run, or saved answers you replay. That covers most hosted and self-hosted models.</p></div>
-        <div class="it"><h3>Has it been run on a real bank's model?</h3><p>Not yet. It has been tested against simulated models only. We are looking for a first bank to run it on their own questions.</p></div>
+        <div class="it"><h3>Has it been run on a real bank's model?</h3><p>Not yet. On 16 December 2026 it ran on real answers from Claude Opus, in the parity check and the Pro gateway, and no attack question got through. It has not yet run on a bank's own model or on a local model through Ollama. We are looking for a first bank to run it on their own questions.</p></div>
         <div class="it"><h3>Does it prove we comply with RBI, SR 26-2 or the EU AI Act?</h3><p>No. It produces evidence for your own review. The regulator map shows where that evidence fits a document's themes. It is a mapping aid, not legal advice.</p></div>
         <div class="it"><h3>How does auto region work?</h3><p>It reads the machine's time zone, then its language setting. If neither names a country it supports, it runs global mode, which applies every country's checks.</p></div>
         <div class="it"><h3>Can we trust the Hindi or Arabic attacks?</h3><p>Use them as a start. Only the English ones have been reviewed; the rest are marked as not checked by a native speaker, so have a colleague read them.</p></div>
@@ -709,7 +709,7 @@ answerhawk audit verify answerhawk-audit.jsonl</pre></div>
   <div class="in">
     <div>
       <h2>Early access, and honest about it</h2>
-      <p class="lede" style="color:var(--ink);margin-top:16px">AnswerHawk v0.5 is built and covered by automated tests. It has been tested against simulated models only, and has not yet run against a production model or live bank traffic.</p>
+      <p class="lede" style="color:var(--ink);margin-top:16px">AnswerHawk v0.5 is built and covered by automated tests. On 16 December 2026 it ran on real answers from Claude Opus, in both the parity check and the Pro gateway, and none of the 13 attack questions got through. It has not yet run on a local model through Ollama, on a bank's own model or on live bank traffic.</p>
       <ul>
         <li>We're looking for a first bank or NBFC to run it on their own questions, on their own machines.</li>
         <li>It produces evidence for your own review. It makes no claim that a bank meets any regulation.</li>
