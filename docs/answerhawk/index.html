@@ -296,6 +296,18 @@ dl.gl dd{margin:4px 0 0;color:var(--soft);font-size:15px}
 .stfig figcaption{padding:12px 16px;font-size:15px;color:#46524c;background:#fbfbf8;border-top:2px solid var(--line)}
 .stfig figcaption b{color:#0b0f0d}
 .st .sub2{font-size:14px;color:var(--soft);margin-top:14px}
+/* dashboard */
+.dash{background:#fbfbf8}
+.dash .lede{margin-top:14px}
+.dash .dgrid{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:28px;margin-top:28px;align-items:start}
+.dash .dgrid .stfig{margin:0}
+.dash h3{font-size:19px;margin:0 0 8px}
+.dash ul{margin:0 0 18px;padding-left:20px}
+.dash li{margin:6px 0}
+.dash .try{background:#0a1a13;border:2px solid #1f3a2e;border-radius:8px;padding:12px 16px;margin:8px 0 6px}
+.dash .try pre{color:#c9f0dd;font-size:14px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
+.dash .sub2{font-size:14px;color:var(--soft);margin-top:14px}
+@media (max-width:860px){.dash .dgrid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -310,6 +322,7 @@ dl.gl dd{margin:4px 0 0;color:var(--soft);font-size:15px}
       <a href="#watch">Demo</a>
       <a href="#walkthrough">Walkthrough</a>
       <a href="#source-tracking">Why it changed</a>
+      <a href="#dashboard">Dashboard</a>
       <a href="#how">How it works</a>
       <a href="#regions">Regions</a>
       <a href="#guide">Guide</a>
@@ -463,6 +476,39 @@ dl.gl dd{margin:4px 0 0;color:var(--soft);font-size:15px}
       <figcaption><b>2. Where to see it.</b> The source lines sit at the top of the terminal output, and each changed answer has a Cause line. report.html and result.json in the answerhawk-report folder show the same.</figcaption>
     </figure>
     <p class="sub2">Real files and output from AnswerHawk 0.7.0, <a href="https://github.com/chetan864/answerhawk-core/tree/main/examples/source-tracking">examples/source-tracking</a>, shortened. Try it with <code>answerhawk compare parity.yml</code> in that folder. <a href="img/answerhawk-source-tracking-slides.pptx">Download both slides (PowerPoint)</a>.</p>
+  </div>
+</section>
+
+<section class="dash band" id="dashboard">
+  <div class="in">
+    <h2>One dashboard for every check, with an Ask box</h2>
+    <p class="lede">AnswerHawk Pro 0.8.0 makes a dashboard on your own computer: every check, which answers changed and why, security findings, golden sign-off and the gateway audit log on one page. It is a single file that makes no network calls, so nothing leaves the bank.</p>
+    <div class="dgrid">
+      <figure class="stfig">
+        <img src="img/answerhawk-dashboard.png" width="1920" height="1866" loading="lazy" alt="AnswerHawk dashboard with demo data. Top row: 1 of 2 checks ready to switch, 12 of 18 answers proven the same or better, 6 answers still open, 2 security findings, 0 approved differences. Checks table: example-bank-model-upgrade DRIFT, 3 of 9 proven; example-bank-faq-retest MATCH, 9 of 9. Answers to look at: fd-rate, fd-early, kyc-docs and upi-limit CHANGED, with what changed. Ask AnswerHawk box: the question why did example-bank-model-upgrade drift? is answered from the page, listing each changed answer, with a ready-to-copy answerhawk chat command. Golden sign-off 3 of 3, and the live gateway audit log with hash chain intact.">
+        <figcaption><b>Demo data.</b> The built-in Example Bank demo, with the AI chat turned on so the Ask box also shows the <code>answerhawk chat</code> command. <a href="demo/dashboard.html">Open the demo dashboard</a> and try the Ask box yourself.</figcaption>
+      </figure>
+      <div>
+        <h3>The Ask box: answers from rules, no AI</h3>
+        <ul>
+          <li>Ask "Can we switch to the new model?", "What changed?", "Any security findings?" or a question id.</li>
+          <li>It answers from the results on the page. Nothing is sent anywhere.</li>
+        </ul>
+        <h3>AI chat: off unless you turn it on</h3>
+        <ul>
+          <li>Run <code>answerhawk chat</code> in your terminal, with one question or as a conversation.</li>
+          <li>Use a local model through Ollama, or your own OpenAI or Anthropic key, kept in an environment variable. Remote models need an explicit opt-in.</li>
+          <li>It sends only a short summary of the results, with personal data masked. <code>--show-context</code> shows exactly what would be sent.</li>
+          <li>Questions that try to change its instructions are refused. Every answer is labelled "AI suggestion, unverified", and replies that suggest deleting files, approving changes or opening unknown links are held back.</li>
+          <li>Every question and answer goes in a hash-chained log.</li>
+        </ul>
+        <h3>Try it</h3>
+        <p>Included with every AnswerHawk licence (Pilot, Pro, Team and Enterprise). With Pro 0.8.0 and your licence installed:</p>
+        <div class="try"><pre>answerhawk dashboard --demo answerhawk-demo</pre></div>
+        <p>Then open <code>answerhawk-demo/answerhawk-dashboard/dashboard.html</code> in your browser.</p>
+      </div>
+    </div>
+    <p class="sub2">The dashboard and Ask box come from AnswerHawk Pro 0.8.0, built and tested on 16 December 2026. The AI chat has so far been tested only with a stand-in test model, not yet with a real one.</p>
   </div>
 </section>
 
