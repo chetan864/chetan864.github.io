@@ -123,7 +123,11 @@
   $("sample").addEventListener("click", () => { box.value = SAMPLES[set.value].join("\n"); count(); run(); });
   $("clear").addEventListener("click", () => { box.value = ""; count(); $("out").hidden = true; last = []; box.focus(); });
   $("csv").addEventListener("click", csv);
-  set.addEventListener("change", () => { if (!$("out").hidden && box.value.trim()) run(); });
+  set.addEventListener("change", () => {
+    const isSample = Object.values(SAMPLES).some((list) => list.join("\n") === box.value);
+    if (isSample) { box.value = SAMPLES[set.value].join("\n"); count(); }
+    if (!$("out").hidden && box.value.trim()) run();
+  });
   box.addEventListener("input", count);
   box.addEventListener("keydown", (e) => { if ((e.ctrlKey || e.metaKey) && e.key === "Enter") run(); });
   count();
