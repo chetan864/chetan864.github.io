@@ -105,13 +105,13 @@
         log: `${hid.length} row(s) had hidden characters removed; text folded for matching (NFKC, lower case)`, rows: hid, note: note.clean, level: hid.length ? "warn" : "ok" },
       { key: "mask", tag: "Transform", name: "Mask PII", inn: n, out: n,
         log: `${pii.length} row(s) masked: ${piiText}`, rows: pii, note: note.mask, level: pii.length ? "warn" : "ok" },
-      { key: "scan", tag: "Transform", name: "Security scan", inn: n, out: n - held.length,
+      { key: "scan", tag: "Transform", name: "Security scan", inn: n, out: n, side: held.length ? `${held.length} held` : "",
         log: `${flagged.length} row(s) look like prompt injection; ${held.length} held for a person, never sent to an AI`, rows: flagged, note: note.scan, level: held.length ? "bad" : "ok" },
-      { key: "classify", tag: "Transform", name: "Problem and KPI", inn: n, out: n - skip.length,
+      { key: "classify", tag: "Transform", name: "Problem and KPI", inn: n, out: n, side: skip.length ? `${skip.length} not a request` : "",
         log: `area matched for ${area.length}, problem type for ${typed.length}; ${skip.length} not a request (auto-replies)`, rows: items, note: note.classify, level: "ok" },
       { key: "route", tag: "Transform", name: "Routine or creative", inn: n, out: n,
         log: `${routine.length} routine (automate or AI), ${creative.length} creative (people), ${held.length} held, ${skip.length} skipped`, rows: items, note: note.route, level: "ok" },
-      { key: "merge", tag: "Transform", name: "Merge same asks", inn: n, out: asks,
+      { key: "merge", tag: "Transform", name: "Merge same asks", inn: n, out: asks, unit: "asks",
         log: `${n} rows → ${asks} different asks; ${merged.length} row(s) share an ask with another`, rows: merged, note: note.merge, level: "ok" },
       { key: "score", tag: "Transform", name: "Score and rank", inn: n, out: n,
         log: `P1 ${lab("P1")} · P2 ${lab("P2")} · P3 ${lab("P3")}  (score = impact ÷ effort × 10)`, rows: items, note: note.score, level: "ok" },
@@ -127,8 +127,9 @@
     const boxes = stages.map((st) => {
       const b = el("button", "st"); b.type = "button";
       b.append(el("small", null, st.tag), el("b", null, st.name));
-      const c = el("span"); c.append(el("i", null, st.inn), document.createTextNode(" in → "), el("i", null, st.out), document.createTextNode(" out"));
+      const c = el("span"); c.append(el("i", null, st.inn), document.createTextNode(" in → "), el("i", null, st.out), document.createTextNode(" " + (st.unit || "out")));
       b.append(c);
+      if (st.side) b.append(el("em", "side", "flagged: " + st.side));
       b.addEventListener("click", () => showPeek(st, b));
       flow.append(b);
       return b;
