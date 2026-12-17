@@ -48,8 +48,8 @@ html{scroll-padding-top:130px}
 
 <section id="install">
 <h2>1. Install</h2>
-<p>TriageHawk is in early access and isn't on PyPI yet. Early access users get the package file, then install it with pip:</p>
-<div class="cmd"><pre><code>pip install triagehawk-0.4.0-py3-none-any.whl</code></pre><button class="copy" type="button">Copy</button></div>
+<p>Install TriageHawk from PyPI with pip:</p>
+<div class="cmd"><pre><code>pip install triagehawk</code></pre><button class="copy" type="button">Copy</button></div>
 <p>It has no other dependencies, works on Windows, macOS and Linux, and needs no internet once installed.</p>
 </section>
 
@@ -134,7 +134,7 @@ html{scroll-padding-top:130px}
 <h3>See the trend</h3>
 <p>History is a Pro feature, so it needs a licence key: start the free 14-day trial, then run <code>triagehawk license install the-key-you-got</code>. Without a key the report is still written. Each run with <code>--history</code> adds to the store. Re-running the same export replaces its rows, so nothing is counted twice.</p>
 <div class="cmd"><pre><code>triagehawk history team.duckdb --by month</code></pre><button class="copy" type="button">Copy</button></div>
-<p>Open <code>history.html</code>: decision zones, priority and lane per period, the share of P1 work and the top asks of each period. Use <code>--by week</code>, <code>month</code> or <code>quarter</code>. A <code>.duckdb</code> name needs <code>pip install "triagehawk-pro[duckdb]"</code>; a <code>.db</code> name uses Python's built-in sqlite.</p>
+<p>Open <code>history.html</code>: decision zones, priority and lane per period, the share of P1 work and the top asks of each period. Use <code>--by week</code>, <code>month</code> or <code>quarter</code>. A <code>.duckdb</code> name needs <code>pip install duckdb</code>; a <code>.db</code> name uses Python's built-in sqlite.</p>
 <p class="tip">Exit codes: 0 means done, 2 means done with security flags to read, 4 means a setup error. The message names the field to fix.</p>
 </section>
 
