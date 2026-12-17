@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Try TriageHawk: paste requests, get a build list</title>
+<meta name="description" content="Paste up to 200 customer requests and TriageHawk ranks them in your browser: a problem, a KPI, routine or creative, and a priority for each. No install, no sign-up, nothing sent anywhere.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../site.css">
+<style>
+.hero{background:var(--co);color:#fff;padding-bottom:clamp(28px,4vw,48px)}
+.hero .lede{color:#e1e8ff}.hero .lede b{color:#fff}
+.safe{display:inline-flex;gap:8px;align-items:center;margin-top:16px;background:#0d2266;color:#d3dcfb;border-radius:99px;padding:6px 14px;font-size:14px}
+.tool{display:grid;gap:12px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.row label{font-weight:700}
+select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:8px}
+select{min-height:44px;padding:0 10px}
+textarea{width:100%;min-height:280px;padding:12px 14px;font-size:15px;line-height:1.5;resize:vertical}
+button.btn{font:inherit;font-weight:700;cursor:pointer;background:transparent;color:var(--ink)}
+button.btn.solid{background:var(--black);color:#fff}
+.hint{font-size:14px;color:var(--soft)}
+.err{color:#c4123a;font-weight:700}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:20px}
+.tile{border:2px solid var(--line);border-radius:8px;padding:12px 14px;background:var(--card)}
+.tile b{display:block;font-size:30px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.tile span{font-size:14px;color:var(--soft)}
+h2.s{font-size:clamp(24px,3vw,32px);margin-top:36px}
+.sub{color:var(--soft);margin-top:6px;max-width:70ch}
+ol.next{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:10px}
+ol.next li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;border:2px solid var(--line);border-radius:8px;padding:12px 14px;background:var(--card);align-items:start}
+.lab{font-size:12px;font-weight:800;padding:2px 8px;border-radius:4px;margin-top:3px;white-space:nowrap}
+.P1{background:#c4123a;color:#fff}.P2{background:#ffd76a;color:#3a2a00}.P3{background:#dfe3ec;color:#2b3146}.H{background:#0a0f1f;color:#ffd6e0}.S{background:#eef0f5;color:#5a6078}
+.sc{font-weight:800;font-variant-numeric:tabular-nums}
+.meta{grid-column:2/4;display:flex;gap:6px;flex-wrap:wrap}
+.chip{font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--pale);color:light-dark(#163a9e,#a9bbff)}
+.chip.r{background:var(--pink);color:light-dark(#7a0f27,#ffd6e0)}
+.chip.g{background:light-dark(#d9f5e7,#0d3324);color:light-dark(#00603e,#9fe3c2)}
+.groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:14px}
+.group{border:2px solid var(--line);border-radius:8px;padding:12px 14px;background:var(--card)}
+.group h3{font-size:16px}.group p{font-size:14px;color:var(--soft);margin-top:4px}
+.group ul{margin:8px 0 0;padding-left:18px;font-size:14px}
+.tbl{overflow-x:auto;margin-top:14px;border:2px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid light-dark(#e6e9f2,#22305a)}
+th{background:var(--black);color:#fff;position:sticky;top:0}
+td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+details summary{cursor:pointer;color:var(--soft);font-size:13px}
+details ul{margin:4px 0 0;padding-left:18px;font-size:13px;color:var(--soft)}
+.cta{background:var(--black);color:#fff;border-radius:10px;padding:clamp(20px,3vw,32px);margin-top:36px;display:grid;gap:12px}
+.cta p{color:#b8c3e6;max-width:64ch}
+.cta .row{margin-top:4px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<nav><div class="in">
+<a class="logo" href="../index.html"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="6" fill="#1f4fd1"/><rect x="6" y="7" width="16" height="3" rx="1.5" fill="#ffd6e0"/><rect x="6" y="12.5" width="11" height="3" rx="1.5" fill="#fff"/><rect x="6" y="18" width="6" height="3" rx="1.5" fill="#fff"/></svg>TriageHawk</a>
+<div class="links"><a href="../index.html#how">How it works</a><a href="try.html" aria-current="page">Try it</a><a href="../index.html#pricing">Pricing</a><a href="../how-to.html">How-to</a><a href="../index.html#trial">Free trial</a></div>
+</div></nav>
+
+<header class="hero band"><div class="in">
+<h1>Paste your requests. Get a build list.</h1>
+<p class="lede"><b>Paste customer requests, one per line, up to 200.</b> TriageHawk gives each one a problem, a KPI, routine or creative, and a priority, then groups the same ask from different people and tells you what to build next.</p>
+<p class="safe">Runs in your browser. Nothing you paste is sent anywhere, and no AI is used.</p>
+</div></header>
+
+<main class="band"><div class="in">
+<div class="tool">
+<div class="row">
+<label for="set">Your kind of work</label>
+<select id="set"><option value="software">Software product</option><option value="research">Research and STEM</option></select>
+<button class="btn" id="sample" type="button">Load sample requests</button>
+<button class="btn" id="clear" type="button">Clear</button>
+</div>
+<label for="box" class="hint">One request per line. If your paste has blank lines between requests, each block counts as one request.</label>
+<textarea id="box" spellcheck="false" placeholder="Login is broken for all users since this morning&#10;Please add SSO login with Okta&#10;Can you resend last month's invoice?"></textarea>
+<div class="row"><button class="btn solid" id="go" type="button">Rank my requests</button><span class="hint" id="count">0 requests</span><span class="err" id="err" role="alert"></span></div>
+</div>
+
+<section id="out" hidden aria-live="polite">
+<div class="tiles" id="tiles"></div>
+<p class="hint" id="took"></p>
+
+<h2 class="s">Build next</h2>
+<p class="sub">Work for engineers, best first. Each different ask appears once, with how many people asked for it.</p>
+<ol class="next" id="next"></ol>
+<p class="hint" id="nonext" hidden>Nothing here is ready to build yet. Check the groups below.</p>
+
+<h2 class="s">The rest, sorted for you</h2>
+<div class="groups" id="groups"></div>
+
+<h2 class="s">Every request, ranked</h2>
+<p class="sub">Open "Why" on any row to see the rules that decided it. Phone numbers, emails, card, PAN and Aadhaar numbers are masked.</p>
+<div class="row" style="margin-top:12px"><button class="btn" id="csv" type="button">Download as CSV</button></div>
+<div class="tbl"><table><thead><tr><th>#</th><th>Priority</th><th>Problem</th><th>KPI to move</th><th>Route</th><th>Asked by</th></tr></thead><tbody id="rows"></tbody></table></div>
+
+<div class="cta">
+<h2>Keep history and see trends</h2>
+<p>This page forgets everything when you close it. TriageHawk on your own machine keeps every run, so you can see what changed over 7, 30 and 90 days and which asks keep coming back.</p>
+<div class="row"><a class="btn pk" href="../index.html#trial">Save history and trends with a 14-day free trial</a><span class="hint" style="color:#b8c3e6">No card needed.</span></div>
+</div>
+</section>
+
+<p class="hint" style="margin-top:28px">The sample requests are made up. The ranking uses the same rules as TriageHawk itself, so a real run on your machine gives the same result. Scores are rule-based estimates, not a promise.</p>
+</div></main>
+
+<footer class="band"><div class="in">
+<span class="logo">TriageHawk</span>
+<span>Part of the Hawk tools, with AnswerHawk, PipeHawk, ParityHawk and TokenHawk.</span>
+<span>TriageHawk isn't affiliated with Cursor or Y Combinator.</span>
+<a href="../how-to.html">How-to guide</a><a href="../terms.html">Terms</a><a href="../refund.html">Refunds</a><a href="../privacy.html">Privacy</a>
+</div></footer>
+<script src="try-rules.js"></script>
+<script src="try-engine.js"></script>
+<script src="try-samples.js"></script>
+<script src="try.js"></script>
+</body>
+</html>
