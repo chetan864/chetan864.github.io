@@ -54,6 +54,28 @@ details ul{margin:4px 0 0;padding-left:18px;font-size:13px;color:var(--soft)}
 .cta{background:var(--black);color:#fff;border-radius:10px;padding:clamp(20px,3vw,32px);margin-top:36px;display:grid;gap:12px}
 .cta p{color:#b8c3e6;max-width:64ch}
 .cta .row{margin-top:4px}
+.flow{display:flex;gap:0;overflow-x:auto;margin-top:14px;padding-bottom:6px}
+.st{flex:1 0 118px;display:grid;gap:2px;text-align:left;font:inherit;cursor:pointer;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:8px;padding:10px 12px;position:relative;opacity:.45;transition:opacity .2s,background .2s}
+.st+.st{margin-left:22px}
+.st+.st::before{content:"";position:absolute;left:-22px;top:50%;width:22px;height:2px;background:var(--line)}
+.st+.st::after{content:"";position:absolute;left:-8px;top:calc(50% - 5px);border:6px solid transparent;border-left-color:var(--line);border-right:0}
+.st.on{opacity:1}
+.st.run{background:#ffd6e0;color:#0a0f1f}
+.st.sel{outline:3px solid var(--co);outline-offset:2px}
+.st small{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--soft)}
+.st.run small{color:#3b0a18}
+.st b{font-size:15px;line-height:1.2}
+.st span{font-size:13px;font-variant-numeric:tabular-nums;color:var(--soft)}
+.st.run span{color:#3b0a18}
+.st i{font-style:normal;font-weight:800;color:var(--ink)}
+.st.run i{color:#0a0f1f}
+pre.log{background:#0a0f1f;color:#cdd8ff;border-radius:8px;padding:12px 14px;font-size:13px;line-height:1.6;margin-top:12px;min-height:3em;white-space:pre-wrap}
+pre.log .ok{color:#9fe3c2}pre.log .warn{color:#ffd76a}pre.log .bad{color:#ffb3c4}
+.peek{border:2px solid var(--line);border-radius:8px;padding:12px 14px;margin-top:12px;background:var(--card)}
+.peek h3{font-size:16px}.peek p{font-size:14px;color:var(--soft);margin-top:4px}
+.peek table{margin-top:8px}
+ol.trail{margin:6px 0 0;padding-left:20px;font-size:13px;color:var(--soft)}
+ol.trail b{color:var(--ink)}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -64,7 +86,7 @@ details ul{margin:4px 0 0;padding-left:18px;font-size:13px;color:var(--soft)}
 </div></nav>
 
 <header class="hero band"><div class="in">
-<h1>Paste your requests. Get a build list.</h1>
+<h1>Paste your requests. Watch the pipeline. Get a build list.</h1>
 <p class="lede"><b>Paste customer requests, one per line, up to 200.</b> TriageHawk gives each one a problem, a KPI, routine or creative, and a priority, then groups the same ask from different people and tells you what to build next.</p>
 <p class="safe">Runs in your browser. Nothing you paste is sent anywhere, and no AI is used.</p>
 </div></header>
@@ -82,6 +104,14 @@ details ul{margin:4px 0 0;padding-left:18px;font-size:13px;color:var(--soft)}
 <div class="row"><button class="btn solid" id="go" type="button">Rank my requests</button><span class="hint" id="count">0 requests</span><span class="err" id="err" role="alert"></span></div>
 </div>
 
+<section id="pipe" hidden>
+<h2 class="s">The pipeline</h2>
+<p class="sub">Your paste runs through the same stages as TriageHawk on your machine: extract the rows, transform them step by step, load the ranked table. Click a stage to see the rows it touched.</p>
+<div class="flow" id="flow"></div>
+<pre class="log" id="log" aria-live="polite"></pre>
+<div class="peek" id="peek" hidden></div>
+</section>
+
 <section id="out" hidden aria-live="polite">
 <div class="tiles" id="tiles"></div>
 <p class="hint" id="took"></p>
@@ -95,7 +125,7 @@ details ul{margin:4px 0 0;padding-left:18px;font-size:13px;color:var(--soft)}
 <div class="groups" id="groups"></div>
 
 <h2 class="s">Every request, ranked</h2>
-<p class="sub">Open "Why" on any row to see the rules that decided it. Phone numbers, emails, card, PAN and Aadhaar numbers are masked.</p>
+<p class="sub">Open "Trail" on any row to follow it from the pasted line to its rank, with the rule behind each step. Phone numbers, emails, card, PAN and Aadhaar numbers are masked.</p>
 <div class="row" style="margin-top:12px"><button class="btn" id="csv" type="button">Download as CSV</button></div>
 <div class="tbl"><table><thead><tr><th>#</th><th>Priority</th><th>Problem</th><th>KPI to move</th><th>Route</th><th>Asked by</th></tr></thead><tbody id="rows"></tbody></table></div>
 
