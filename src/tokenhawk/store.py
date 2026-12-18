@@ -23,6 +23,7 @@ CREATE INDEX IF NOT EXISTS calls_ts ON calls(ts);
 
 def connect() -> sqlite3.Connection:
     con = sqlite3.connect(home() / "usage.db")
+    con.execute("PRAGMA secure_delete = ON")  # deleted rows are overwritten, not left in free pages
     con.executescript(_SCHEMA)
     cols = {r[1] for r in con.execute("PRAGMA table_info(calls)")}
     if "customer" not in cols:  # databases created before 0.3.0
@@ -39,6 +40,52 @@ def record(u: Usage, cost: Optional[float], tag: Optional[str] = None, ts: Optio
             (ts or time.time(), u.provider, u.model, tag, customer, u.input_tokens, u.cached_tokens,
              u.cache_write_tokens, u.output_tokens, cost),
         )
+        days = retention_days()
+        if days:  # only when you set a retention period: tokenhawk retention --days N
+            con.execute("DELETE FROM calls WHERE ts < ?", (time.time() - days * 86400,))
+
+
+def retention_days() -> Optional[float]:
+    """The retention period in days from config.json, or None (keep everything, the default)."""
+    import json
+    f = home() / "config.json"
+    try:
+        days = json.loads(f.read_text()).get("retention_days") if f.exists() else None
+    except (OSError, ValueError):
+        return None
+    return float(days) if isinstance(days, (int, float)) and days > 0 else None
+
+
+def matching(before: Optional[float] = None, customer: Optional[str] = None) -> tuple[int, Optional[float], Optional[float]]:
+    """(rows, oldest ts, newest ts) of the calls a purge with these filters would delete."""
+    sql, args = _where(before, customer)
+    with connect() as con:
+        return con.execute(f"SELECT COUNT(*), MIN(ts), MAX(ts) FROM calls{sql}", args).fetchone()
+
+
+def purge(before: Optional[float] = None, customer: Optional[str] = None) -> int:
+    """Delete recorded calls older than `before` (epoch seconds) and/or for one customer.
+    With neither, every call is deleted. The file is then compacted so nothing is left behind."""
+    sql, args = _where(before, customer)
+    con = connect()
+    try:
+        with con:
+            n = con.execute(f"DELETE FROM calls{sql}", args).rowcount
+        con.execute("VACUUM")
+    finally:
+        con.close()
+    return n
+
+
+def _where(before: Optional[float], customer: Optional[str]) -> tuple[str, list]:
+    parts, args = [], []
+    if before is not None:
+        parts.append("ts < ?")
+        args.append(before)
+    if customer is not None:
+        parts.append("customer = ?")
+        args.append(customer)
+    return (" WHERE " + " AND ".join(parts) if parts else ""), args
 
 
 def period_start(period: str) -> float:

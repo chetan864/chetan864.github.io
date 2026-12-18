@@ -4,6 +4,8 @@ from __future__ import annotations
 import argparse
 import csv
 import sys
+import time
+from datetime import datetime
 
 from . import budget, store
 from .pricing import find_price, load_prices
@@ -54,6 +56,63 @@ def cmd_export(a) -> int:
     w.writerow(["time", "provider", "model", "tag", "input_tokens", "cached_tokens",
                 "cache_write_tokens", "output_tokens", "cost_usd", "customer"])
     w.writerows(store.rows(store.period_start(a.period)))
+    return 0
+
+
+def cmd_retention(a) -> int:
+    if a.off:
+        budget.set_retention(None)
+        print("Retention off: every recorded call is kept until you run tokenhawk purge.")
+        return 0
+    if a.days is not None:
+        try:
+            budget.set_retention(a.days)
+        except ValueError as e:
+            print(f"tokenhawk: {e}", file=sys.stderr)
+            return 1
+        n, _, _ = store.matching(time.time() - a.days * 86400)
+        print(f"Retention set: calls older than {a.days:g} days are deleted as new calls are recorded.")
+        if n:
+            print(f"{n} call(s) are already older than that. Delete them now with: "
+                  f"tokenhawk purge --older-than {a.days:g} --yes")
+        return 0
+    days = store.retention_days()
+    print(f"Retention: {days:g} days." if days else
+          "Retention off: every recorded call is kept. Set one with: tokenhawk retention --days 90")
+    return 0
+
+
+def cmd_purge(a) -> int:
+    days = a.older_than
+    if days is None and a.customer is None and not a.all:
+        days = store.retention_days()
+        if not days:
+            print("Say what to delete: --older-than DAYS, --customer NAME, or --all "
+                  "(or set a retention period first with tokenhawk retention --days N).", file=sys.stderr)
+            return 1
+    if days is not None and days < 0:
+        print("tokenhawk: --older-than must be 0 or more days", file=sys.stderr)
+        return 1
+    before = None if days is None else time.time() - days * 86400
+    n, first, last = store.matching(before, a.customer)
+    what = []
+    if days is not None:
+        what.append(f"older than {days:g} days")
+    if a.customer is not None:
+        what.append(f"for customer {a.customer!r}")
+    label = " ".join(what) or "(all of them)"
+    if not n:
+        print(f"Nothing to delete: no recorded calls {label}.")
+        return 0
+    span = ""
+    if first is not None:
+        fmt = lambda t: datetime.fromtimestamp(t).strftime("%Y-%m-%d")  # noqa: E731
+        span = f", from {fmt(first)} to {fmt(last)}"
+    if not a.yes:
+        print(f"Would delete {n} recorded call(s) {label}{span}. Nothing was deleted. Add --yes to delete them.")
+        return 0
+    deleted = store.purge(before, a.customer)
+    print(f"Deleted {deleted} recorded call(s) {label}{span}.")
     return 0
 
 
@@ -178,6 +237,18 @@ def main(argv=None) -> int:
     e = sub.add_parser("export", help="CSV of every call to stdout")
     e.add_argument("period", nargs="?", default="month", choices=periods)
     e.set_defaults(fn=cmd_export)
+
+    rt = sub.add_parser("retention", help="show or set how long recorded calls are kept (default: forever)")
+    rt.add_argument("--days", type=float, help="keep calls for this many days, then delete them")
+    rt.add_argument("--off", action="store_true", help="keep every call (the default)")
+    rt.set_defaults(fn=cmd_retention)
+
+    pg = sub.add_parser("purge", help="delete recorded calls (shows what it would delete unless you add --yes)")
+    pg.add_argument("--older-than", type=float, metavar="DAYS", help="calls older than this many days")
+    pg.add_argument("--customer", help="only this customer's calls (for a deletion request)")
+    pg.add_argument("--all", action="store_true", help="every recorded call")
+    pg.add_argument("--yes", action="store_true", help="really delete (without it, nothing is deleted)")
+    pg.set_defaults(fn=cmd_purge)
 
     p = sub.add_parser("prices", help="list prices, or --check a model name")
     p.add_argument("--check")

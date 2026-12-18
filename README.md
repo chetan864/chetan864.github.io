@@ -96,6 +96,21 @@ tokenhawk budget --action block                          # raise BudgetExceeded 
 
 `tokenhawk report` exits with code 2 when a budget is over, so CI pipelines can fail on it.
 
+## Retention and deletion (new in 0.5.0)
+
+TokenHawk keeps every recorded call until you say otherwise. Nothing is deleted on its own.
+
+```bash
+tokenhawk retention --days 90                    # from now on, calls older than 90 days are deleted as new ones arrive
+tokenhawk retention --off                        # back to keeping everything (the default)
+tokenhawk purge --older-than 90                  # shows what would go; nothing is deleted yet
+tokenhawk purge --older-than 90 --yes            # deletes them
+tokenhawk purge --customer acme-corp --yes       # every call tagged with one customer, e.g. for a deletion request
+tokenhawk purge --all --yes                      # every recorded call
+```
+
+A purge needs `--yes`; without it, TokenHawk only says what it would delete. Deleted rows are overwritten in the database file (SQLite `secure_delete`), and `purge` compacts the file afterwards. Your budget and price settings are kept. TokenHawk stores token counts, cost, model, tag and customer label, never prompt or response text.
+
 ## Stop runaway agents
 
 An agent stuck in a loop can burn through API credits before anyone notices. Two guards stop it before the next call is sent:
@@ -163,7 +178,7 @@ The bundled prices are USD per 1M tokens, taken from the official OpenAI, Anthro
 
 `tokenhawk prices --check gpt-5.4-mini` shows which price a model name resolves to.
 
-## Not in v0.4
+## Not in v0.5
 
 - Anthropic's `messages.stream()` helper and OpenAI's `.parse()` (use `stream=True` / `create`, or `tokenhawk.track`)
 - Batch API, fast mode and data-residency multipliers

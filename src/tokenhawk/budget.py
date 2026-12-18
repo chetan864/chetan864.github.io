@@ -67,3 +67,16 @@ def check_after_call() -> None:
     for period, spent, limit in over():
         warnings.warn(f"tokenhawk: {period} spend ${spent:.4f} is over the ${limit:.2f} limit", BudgetWarning,
                       stacklevel=3)
+
+
+def set_retention(days: Optional[float]) -> dict:
+    """Keep recorded calls for this many days (None or 0: keep everything, the default)."""
+    cfg = get()
+    if days:
+        if days < 1:
+            raise ValueError("retention must be at least 1 day")
+        cfg["retention_days"] = days
+    else:
+        cfg.pop("retention_days", None)
+    _file().write_text(json.dumps(cfg, indent=2))
+    return cfg

@@ -21,7 +21,7 @@ def spend(period: str = "month", customer=None) -> float:
     from . import store
     return store.spent(store.period_start(period), customer=customer)
 
-__version__ = "0.4.2"
+__version__ = "0.5.0"
 __all__ = ["patch", "unpatch", "track", "record_usage", "check_budget", "tag", "spend", "hooks", "set_budget", "cost_usd", "find_price",
            "Usage", "BudgetExceeded", "BudgetWarning", "run_budget", "set_loop_guard", "RunBudgetExceeded",
            "LoopDetected", "RunawayStopped", "chaos_test", "chaos_suite", "ChaosResult"]
