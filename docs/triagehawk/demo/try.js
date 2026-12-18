@@ -61,7 +61,7 @@
     const facts = requests.map((text, i) => {
       const [, hidden] = E.clean(text);
       const masked = E.maskPii(text)[0];
-      const kinds = [...masked.matchAll(/\[(\w+) masked\]/g)].map((m) => m[1]);
+      const kinds = [...masked.matchAll(/\[(\w+) masked\]/g)].map((m) => m[1].replace(/_/g, " "));
       const bullet = /^\s*(?:[-*•·]|\d{1,3}[.)])\s+/u.test(raw.split(/\r?\n/)[(lineOf(i) || 1) - 1] || "");
       return { line: lineOf(i), hidden, pii: kinds, scan: E.scanInput(text), bullet };
     });

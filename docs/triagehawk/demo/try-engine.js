@@ -66,19 +66,21 @@
 
   const isBlocking = (findings) => findings.some((f) => f.severity === "high");
 
-  const PII = [
-    ["email", /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g],
-    ["card", /\b(?:\d[ -]?){13,19}\b/g],
-    ["aadhaar", /\b\d{4}[ -]?\d{4}[ -]?\d{4}\b/g],
-    ["pan", /\b[A-Z]{5}\d{4}[A-Z]\b/g],
-    ["ssn", /\b\d{3}-\d{2}-\d{4}\b/g],
-    ["phone", /(?<![\p{L}\p{N}_])(?:\+?\d{1,3}[ -]?)?(?:\(?\d{2,5}\)?[ -]?)?\d{3,5}[ -]?\d{4,5}(?![\p{L}\p{N}_])/gu],
-  ];
+  // TriageHawk 0.5 masking, made from its Python patterns by tools/build_try_rules.py: emails, phones,
+  // cards, the national IDs of every region (GLOBAL, the default) and health data (PHI).
+  // A group named k (a label like "MRN:" or "Patient:") is kept and only what follows is masked.
+  let PII = null;  // built on first use, so the script order does not matter
+  const piiList = () => PII || (PII = (root.TH_PII || []).map(([kind, src]) => [kind, new RegExp(src, "gu")]));
 
   function maskPii(text) {
     let out = text || "", total = 0;
-    for (const [kind, rx] of PII) {
-      out = out.replace(rx, () => { total += 1; return `[${kind} masked]`; });
+    for (const [kind, rx] of piiList()) {
+      out = out.replace(rx, (...a) => {
+        total += 1;
+        const g = a[a.length - 1];
+        const k = g && typeof g === "object" ? g.k || "" : "";
+        return `${k}[${kind} masked]`;
+      });
     }
     return [out, total];
   }
