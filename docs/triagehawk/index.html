@@ -148,7 +148,7 @@
 <body>
 <nav><div class="in">
 <a class="logo" href="index.html"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="6" fill="#1f4fd1"/><rect x="6" y="7" width="16" height="3" rx="1.5" fill="#ffd6e0"/><rect x="6" y="12.5" width="11" height="3" rx="1.5" fill="#fff"/><rect x="6" y="18" width="6" height="3" rx="1.5" fill="#fff"/></svg>TriageHawk</a>
-<div class="links"><a href="#how">How it works</a><a href="#journey">Using it</a><a href="demo/try.html">Try it</a><a href="#demo">Demo</a><a href="#output">Decisions</a><a href="#pricing">Pricing</a><a href="#new">New in 0.5</a><a href="#features">Features</a><a href="#labs">Labs</a><a href="#security">Security</a><a href="how-to.html">How-to</a><a href="#early">Early access</a></div>
+<div class="links"><a href="#how">How it works</a><a href="#journey">Using it</a><a href="demo/try.html">Try it</a><a href="#demo">Demo</a><a href="#output">Decisions</a><a href="#pricing">Pricing</a><a href="#new">New in 0.6</a><a href="#features">Features</a><a href="#labs">Labs</a><a href="#security">Security</a><a href="how-to.html">How-to</a><a href="#early">Early access</a></div>
 </div></nav>
 
 <header class="hero band"><div class="in">
@@ -156,7 +156,7 @@
 <h1>TriageHawk: the Cursor for product managers</h1>
 <p class="lede"><b>Every customer request gets a problem and a number before anyone works on it.</b> TriageHawk reads requests from mail, LinkedIn and call notes, gives each one a KPI, sends routine work to a script or AI, and ranks the rest so your team builds the right thing next.</p>
 <div class="cta"><a class="btn pk" href="demo/try.html">Paste your requests and try it</a><a class="btn" href="#demo">See the demo dashboard</a></div>
-<p class="note">Runs offline on your own machine. Rules first; AI only if you switch it on, and the AI never sets a priority.</p>
+<p class="note">Runs offline on your own machine. Rules first; AI only if you switch it on. By default the AI only suggests a priority, and the rules set it.</p>
 </div>
 <div class="q" role="img" aria-label="Four sample requests ranked by TriageHawk, from P1 down to one held as a possible attack">
 <header><span>Triage queue</span><span>4 of 30 sample requests</span></header>
@@ -253,7 +253,21 @@
 </div></section>
 
 <section class="feat band" id="new"><div class="in">
-<h2>New in 0.5: see why, keep names private</h2>
+<h2>New in 0.6: requests from Slack, Jira, Confluence and SAP</h2>
+<p class="lede">Bring customer requests in from the tools your team already uses, and let your own AI model suggest a priority if you want one. Both are in the free core, and both stay off until you switch them on.</p>
+<div class="change"><b>Getting 0.6.</b> Run <code>pip install -U triagehawk</code>, then <code>triagehawk --version</code>. If it still shows 0.5, install from the source with <code>pip install git+https://github.com/chetan864/triagehawk-core</code>.</div>
+<div class="grid">
+<div class="f"><h3>Four intake add-ons</h3><p>Slack messages, Jira issues, Confluence pages and comments, and SAP Cloud for Customer service tickets. <code>triagehawk intake</code> turns them into one requests file for you to check, then you run TriageHawk as usual.</p></div>
+<div class="f"><h3>Off until you switch them on</h3><p>Each add-on starts off in <code>addons.json</code> and has its own allow and deny lists: channels, users, projects, spaces, labels or customers. Deny wins, and a typo in the file stops the run instead of letting everything in.</p></div>
+<div class="f"><h3>Works from files, offline</h3><p>It reads each tool's export or saved webhook deliveries from your own machine. The add-ons make no network calls, and every run adds a line to <code>addons-log.jsonl</code> saying what was kept or dropped, and why.</p></div>
+<div class="f"><h3>Checked before it is read</h3><p>Slack and Atlassian webhook signatures are checked, Slack's with its 5-minute replay window. Retries count once, secrets come only from environment variables, and reporter emails are never copied.</p></div>
+<div class="f"><h3>Every item through the guard</h3><p>Jira and Confluence formatting becomes plain text, and every item goes through the same injection guard as any other request.</p></div>
+<div class="f"><h3>AI-set priority, opt-in</h3><p><code>--ai-priority</code> shows your model's P1, P2 or P3 as "unverified" beside the rules' label. <code>--ai-priority-mode apply</code> lets it move a label one step at most, never for held, safety or regulated requests. The model sees a masked facts sheet, not the request text or customer name, and every decision is logged without request text.</p></div>
+</div>
+</div></section>
+
+<section class="feat band" id="new05"><div class="in">
+<h2>In 0.5: see why, keep names private</h2>
 <p class="lede">Every row now shows how it got its rank, and customer details stay out of the files you share. Install or upgrade with <code>pip install -U triagehawk</code>.</p>
 <div class="change"><b>Changed from 0.4: names are hidden by default.</b> Customers show as stand-ins such as "Customer 3fa2c1", and the full request text is kept out of report.html, triage.json and triage.csv (a SHA-256 fingerprint stays so rows still match). Add <code>--show-pii</code> to keep real names and text, as 0.4 did.</div>
 <div class="grid">
@@ -376,12 +390,12 @@
 <h2>Early access, and honest about it</h2>
 <p class="lede">TriageHawk is new. Here is where it stands today.</p>
 <ul class="facts">
-<li><b>Version</b><span>0.5.0, with 302 automated tests</span></li>
-<li><b>Works today</b><span>Rules-only triage, the dashboard and the full report, fully offline</span></li>
-<li><b>Install</b><span>On PyPI: pip install triagehawk. Pro comes with your licence email and installs with the [duckdb,encrypt] extras</span></li>
-<li><b>Not yet</b><span>The AI option and Pro AI chat have not been run against a real model</span></li>
+<li><b>Version</b><span>0.6.0, with 307 automated tests</span></li>
+<li><b>Works today</b><span>Rules-only triage, the dashboard and the full report, and intake from Slack, Jira, Confluence and SAP exports, fully offline</span></li>
+<li><b>Install</b><span>On PyPI: pip install triagehawk (see "Getting 0.6" above if PyPI still shows 0.5). Pro comes with your licence email and installs with the [duckdb,encrypt] extras</span></li>
+<li><b>Not yet</b><span>The AI option, AI-set priority and Pro AI chat have not been run against a real model. The intake add-ons are tested on sample exports, not yet on a live workspace</span></li>
 <li><b>Free core</b><span>Free and MIT-licensed. It never checks a licence and never phones home</span></li>
-<li><b>Pro</b><span>History, trends, the audit log, AI chat and your own data key need a licence key (trial or paid). Planned next: read requests from your inbox and send ranked features to your issue tracker</span></li>
+<li><b>Pro</b><span>History, trends, the audit log, AI chat and your own data key need a licence key (trial or paid). Planned next: Teams and email intake, and sending ranked features to your issue tracker</span></li>
 </ul>
 </div>
 <div class="ask">
