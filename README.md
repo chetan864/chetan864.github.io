@@ -10,6 +10,8 @@ Everything stays on your machine. TokenHawk has no account and no server, and it
 pip install tokenhawk        # or: pip install -e .  from this folder
 ```
 
+**GPT-6.3 Astra:** calls to OpenAI's `gpt-6.3-astra` are priced out of the box ($8 in, $0.40 cached, $40 out per 1M tokens, and the higher rate above 272K input tokens), from OpenAI's pricing page on Dec 18, 2026.
+
 ## Use (2 lines)
 
 ```python

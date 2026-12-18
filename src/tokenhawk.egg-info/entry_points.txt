@@ -1,0 +1,2 @@
+[console_scripts]
+tokenhawk = tokenhawk.cli:main

@@ -250,3 +250,14 @@ def test_check_budget_blocks():
     tokenhawk.record_usage("openai", "gpt-4o", 1_000_000, 0)
     with pytest.raises(tokenhawk.BudgetExceeded):
         tokenhawk.check_budget()
+
+
+def test_gpt_6_3_astra_price_and_long_tier():
+    # OpenAI pricing page, Dec 2026: $8 in, $0.40 cached, $40 out; above 272K input the whole request is $16 / $0.80 / $60
+    assert find_price("gpt-6.3-astra")["input"] == 8.0
+    assert find_price("openai/gpt-6.3-astra") is not None
+    assert cost_usd(Usage("openai", "gpt-6.3-astra", 1_000_000 - 200_000, 0, 0, 0)) is not None
+    short = Usage("openai", "gpt-6.3-astra", 200_000, 72_000, 0, 10_000)
+    assert cost_usd(short) == pytest.approx((200_000 * 8 + 72_000 * 0.4 + 10_000 * 40) / 1e6)
+    long = Usage("openai", "gpt-6.3-astra", 200_001, 72_000, 0, 10_000)
+    assert cost_usd(long) == pytest.approx((200_001 * 16 + 72_000 * 0.8 + 10_000 * 60) / 1e6)
