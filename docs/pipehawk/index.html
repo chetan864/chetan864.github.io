@@ -8,6 +8,15 @@
 <link rel="stylesheet" href="../style.css">
 <link rel="stylesheet" href="pipehawk.css">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2314213d'/%3E%3Cpath d='M6 20 L16 10 L26 20 L21 20 L16 15 L11 20Z' fill='%23e5a50a'/%3E%3C/svg%3E">
+<style>
+.uc-sec .uc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;margin-top:18px}
+.uc-sec .uc-card{border:1px solid color-mix(in srgb,currentColor 22%,transparent);border-radius:12px;padding:18px 18px 14px;display:flex;flex-direction:column;gap:8px}
+.uc-sec .uc-card h3{margin:0;font-size:1.08rem;line-height:1.3}
+.uc-sec .uc-card p{margin:0;line-height:1.5}
+.uc-sec .uc-tag{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;opacity:.7}
+.uc-sec .uc-src{font-size:.85rem;opacity:.8;margin-top:auto;padding-top:6px}
+.uc-sec .uc-note{font-size:.92rem;opacity:.85;margin-top:6px}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -18,6 +27,7 @@
     </a>
     <nav>
       <a class="opt" href="#how">How it works</a>
+      <a class="opt" href="#use-cases">Use cases</a>
       <a href="guide.html">Guide</a>
       <a class="opt" href="dashboard-demo.html">Dashboard</a>
       <a href="#pricing">Pricing</a>
@@ -112,7 +122,36 @@ default_args = {
       </div>
     </section>
 
-    <section id="pricing">
+    <!-- use cases: real, public problems with sources; not customer stories -->
+<section id="use-cases" class="uc-sec">
+<h2>Use cases: the problems PipeHawk is built for</h2>
+<p class="uc-note">Real, public problems PipeHawk is built for, each with its source. These are not customer stories: none of the people or companies named here uses PipeHawk. Sources read on 18 December 2026.</p>
+<div class="uc-grid">
+<article class="uc-card">
+<p class="uc-tag">Cryptic errors</p>
+<h3>"Task exited with return code Negsignal.SIGKILL"</h3>
+<p><b>The problem.</b> AWS documents this message, and a run of SIGTERM lines, for Airflow tasks on its managed service (MWAA). The log says the task was killed, not why.</p>
+<p><b>How PipeHawk helps.</b> PipeHawk reads the log and names the likely cause, such as the task running out of memory or a worker that stopped sending heartbeats, with the steps to check and the downstream tasks it affects.</p>
+<p class="uc-src">Source: <a href="https://repost.aws/knowledge-center/mwaa-sigterm-sigkill-errors" rel="noopener">AWS re:Post Knowledge Center</a>.</p>
+</article>
+<article class="uc-card">
+<p class="uc-tag">Login failures</p>
+<h3>Password logins are being switched off</h3>
+<p><b>The problem.</b> Snowflake is blocking password sign-ins for service users, the accounts pipelines log in with, on a rolling basis from August 2026. Pipelines still using a password will fail at login.</p>
+<p><b>How PipeHawk helps.</b> PipeHawk recognises rejected logins and expired tokens and says which connection to fix and how to re-run the task. If your warehouse words the error differently, add it to your own rules in a small JSON file.</p>
+<p class="uc-src">Source: <a href="https://docs.snowflake.com/en/user-guide/security-mfa-rollout" rel="noopener">Snowflake documentation, "Planning for the deprecation of single-factor password sign-ins"</a>.</p>
+</article>
+<article class="uc-card">
+<p class="uc-tag">Firefighting</p>
+<h3>About 9 hours to fix a data issue once found</h3>
+<p><b>The problem.</b> In a Wakefield Research survey of 300 data professionals for Monte Carlo, respondents spent 40% of their time checking data quality, and about half said an issue takes nine hours on average to resolve once found.</p>
+<p><b>How PipeHawk helps.</b> One callback in Airflow, or one line after <code>dbt build</code>, writes the cause, the fix and what else is affected into the failed task's own log. For a dbt test it says how many rows broke the rule.</p>
+<p class="uc-src">Source: <a href="https://www.businesswire.com/news/home/20220809005223/en" rel="noopener">Business Wire</a>, 9 August 2022.</p>
+</article>
+</div>
+</section>
+
+<section id="pricing">
       <h2>Pricing</h2>
       <p>The free version explains failures. Pro adds what on-call teams need next: what else breaks, whether it has happened before, and a message in Slack or Teams.</p>
       <div class="plans">
