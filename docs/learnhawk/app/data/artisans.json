@@ -1,0 +1,219 @@
+{
+ "id": "artisans",
+ "title": "Artisans",
+ "audience": "Weavers, potters, craftspeople and makers",
+ "description": "Pricing, product photos and selling online, in simple English. Voice and picture lessons come next.",
+ "version": "1.0.0",
+ "owner": "LearnHawk",
+ "language": "en",
+ "lessons": [
+  {
+   "id": "pricing",
+   "title": "Pricing your work",
+   "minutes": 5,
+   "questions": [
+    {
+     "id": "q1",
+     "q": "Your price for a handmade piece should cover:",
+     "options": [
+      "Only the materials",
+      "Whatever the neighbour charges",
+      "Only your time",
+      "Materials, your time, other costs and a profit"
+     ],
+     "answer": 3,
+     "why": "Add the cost of materials, the hours you worked, a share of costs like electricity and transport, and then your profit."
+    },
+    {
+     "id": "q2",
+     "q": "A saree takes 20 hours. You want ₹100 for each hour. What is your labour cost?",
+     "options": [
+      "₹20,000",
+      "₹2,000",
+      "₹200",
+      "₹1,000"
+     ],
+     "answer": 1,
+     "why": "20 hours × ₹100 = ₹2,000. Add materials and other costs on top of this."
+    },
+    {
+     "id": "q3",
+     "q": "A wholesaler offers less per piece than a direct buyer. Why might you still say yes?",
+     "options": [
+      "There is never a reason",
+      "They buy many pieces at once and pay for a steady flow",
+      "They always pay more later",
+      "It is the law"
+     ],
+     "answer": 1,
+     "why": "Lower price per piece can still work if the order is large and regular. Check that the price is still above your cost."
+    },
+    {
+     "id": "q4",
+     "q": "A buyer wants a price below your cost. What happens if you agree?",
+     "options": [
+      "The government pays the difference",
+      "You lose money on every piece",
+      "You make more profit",
+      "Nothing changes"
+     ],
+     "answer": 1,
+     "why": "Selling below cost means each sale takes money out of your pocket. Offer a smaller or simpler design instead."
+    },
+    {
+     "id": "q5",
+     "q": "Yarn prices went up. What should you do?",
+     "options": [
+      "Stop selling",
+      "Work out your cost again, update your price and tell regular buyers early",
+      "Keep the old price forever",
+      "Use worse yarn without telling anyone"
+     ],
+     "answer": 1,
+     "why": "Recalculate, then explain the change to regular buyers ahead of time. Most understand when you are honest and early."
+    }
+   ],
+   "scope": "common"
+  },
+  {
+   "id": "photos",
+   "title": "Product photos with a phone",
+   "minutes": 5,
+   "questions": [
+    {
+     "id": "q1",
+     "q": "Which light is best for product photos?",
+     "options": [
+      "Soft daylight near a window",
+      "A tube light at night",
+      "Direct midday sun",
+      "The phone's flash only"
+     ],
+     "answer": 0,
+     "why": "Soft daylight shows true colours without hard shadows. Avoid harsh sun and flash, which change colours."
+    },
+    {
+     "id": "q2",
+     "q": "What background should you use?",
+     "options": [
+      "Other products",
+      "A crowded market",
+      "A plain background that does not distract",
+      "A busy, colourful wall"
+     ],
+     "answer": 2,
+     "why": "A plain cloth or wall keeps the buyer's eye on your work."
+    },
+    {
+     "id": "q3",
+     "q": "How many photos should a listing have?",
+     "options": [
+      "Only one",
+      "None, words are enough",
+      "Fifty of the same angle",
+      "Several: front, back, close-up of detail, and in use"
+     ],
+     "answer": 3,
+     "why": "Different angles and a close-up of the weave or carving answer buyers' questions before they ask."
+    },
+    {
+     "id": "q4",
+     "q": "How can a photo show the size of a piece?",
+     "options": [
+      "Place it next to a common object, and write the measurements",
+      "Zoom in as close as possible",
+      "Use a filter",
+      "Size does not matter online"
+     ],
+     "answer": 0,
+     "why": "A hand, a cup or a ruler in the picture, plus the size in centimetres, stops returns from wrong expectations."
+    },
+    {
+     "id": "q5",
+     "q": "Before you post a photo, what should you check?",
+     "options": [
+      "That it has the strongest filter",
+      "That it is dark and moody",
+      "Nothing",
+      "Clean lens, sharp focus and true colours"
+     ],
+     "answer": 3,
+     "why": "Wipe the lens, tap to focus, and avoid filters that change colours, because buyers expect the piece to look the same."
+    }
+   ],
+   "scope": "common"
+  },
+  {
+   "id": "selling_online",
+   "title": "Selling online",
+   "minutes": 5,
+   "questions": [
+    {
+     "id": "q1",
+     "q": "What does a GI (Geographical Indication) tag, such as the one for Pochampally Ikat, mean?",
+     "options": [
+      "It is made in a factory",
+      "It is tax-free",
+      "It is cheaper",
+      "The product comes from a specific place and has qualities linked to it"
+     ],
+     "answer": 3,
+     "why": "A GI tag protects a regional craft's name. Only products from that place, made the traditional way, should use it."
+    },
+    {
+     "id": "q2",
+     "q": "What should a good online listing include?",
+     "options": [
+      "Material, size, colour, care instructions and delivery time",
+      "Only the price",
+      "Only a photo",
+      "Your home address"
+     ],
+     "answer": 0,
+     "why": "Clear details help buyers decide and cut down returns and questions."
+    },
+    {
+     "id": "q3",
+     "q": "How should you pack a fragile craft item?",
+     "options": [
+      "In newspaper only",
+      "With padding all around, in a strong box, and take a photo of the packed parcel",
+      "In a thin plastic bag",
+      "Without any packing"
+     ],
+     "answer": 1,
+     "why": "Good padding protects the piece. A photo of the packed parcel helps if the courier damages it."
+    },
+    {
+     "id": "q4",
+     "q": "A buyer says they will send money but asks for your UPI PIN. What is true?",
+     "options": [
+      "You must share the PIN to receive money",
+      "Sharing the PIN is safe with buyers",
+      "The PIN is the same as your phone number",
+      "You never need your PIN to receive money; never share it"
+     ],
+     "answer": 3,
+     "why": "Your UPI PIN is only for sending money. Anyone asking for it to 'send' you money is trying to cheat you."
+    },
+    {
+     "id": "q5",
+     "q": "Why write a return policy before you start selling?",
+     "options": [
+      "Buyers know the rules and disputes are easier to settle",
+      "It is not useful",
+      "So you never accept returns",
+      "It replaces photos"
+     ],
+     "answer": 0,
+     "why": "A short, clear policy (how many days, which items, who pays postage) builds trust and avoids arguments."
+    }
+   ],
+   "scope": "local"
+  }
+ ],
+ "sources": [
+  "Geographical Indications Registry public list",
+  "LearnHawk's own lessons"
+ ]
+}

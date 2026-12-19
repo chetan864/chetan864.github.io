@@ -1,0 +1,227 @@
+{
+ "id": "architecture",
+ "title": "Learn architecture",
+ "audience": "Anyone who builds or plans software and data systems",
+ "description": "How systems are put together, lego-block style, from basics to advanced.",
+ "version": "1.0.0",
+ "owner": "LearnHawk",
+ "language": "en",
+ "levels": [
+  "basics",
+  "intermediate",
+  "advanced"
+ ],
+ "section": "architecture",
+ "sources": [
+  "LearnHawk's own lessons"
+ ],
+ "lessons": [
+  {
+   "id": "arch_basics",
+   "title": "Architecture basics",
+   "minutes": 5,
+   "level": "basics",
+   "questions": [
+    {
+     "id": "q1",
+     "q": "What is software architecture?",
+     "options": [
+      "The colour of the app",
+      "The programming language only",
+      "The office building",
+      "How a system is split into parts and how those parts talk to each other"
+     ],
+     "answer": 3,
+     "why": "Good architecture makes a system easy to change, test and grow, like lego blocks."
+    },
+    {
+     "id": "q2",
+     "q": "A monolith is:",
+     "options": [
+      "A type of server rack",
+      "One application deployed as a single unit",
+      "Many small services deployed separately",
+      "A database only"
+     ],
+     "answer": 1,
+     "why": "Monoliths are simple to start with. Microservices split the app into services that deploy on their own."
+    },
+    {
+     "id": "q3",
+     "q": "What is an API?",
+     "options": [
+      "A kind of database table",
+      "A password manager",
+      "An agreed way for one program to ask another for data or actions",
+      "A design for a web page"
+     ],
+     "answer": 2,
+     "why": "An API is a contract: as long as it stays the same, each side can change its insides freely."
+    },
+    {
+     "id": "q4",
+     "q": "Why add a cache?",
+     "options": [
+      "To make data permanent",
+      "To encrypt data",
+      "To slow down users",
+      "To keep frequent answers close by so they come back faster"
+     ],
+     "answer": 3,
+     "why": "A cache saves repeat work. The hard part is keeping it fresh when the data changes."
+    },
+    {
+     "id": "q5",
+     "q": "In client-server design, the client is:",
+     "options": [
+      "The person paying",
+      "A backup copy",
+      "The app or browser that asks; the server is the system that answers",
+      "Always a database"
+     ],
+     "answer": 2,
+     "why": "A phone app (client) calls a server, which does the work and returns results."
+    }
+   ],
+   "scope": "common"
+  },
+  {
+   "id": "arch_scaling",
+   "title": "Designing for scale",
+   "minutes": 5,
+   "level": "intermediate",
+   "questions": [
+    {
+     "id": "q1",
+     "q": "What does a load balancer do?",
+     "options": [
+      "Balances a budget",
+      "Spreads incoming requests across several servers",
+      "Stores files",
+      "Writes code"
+     ],
+     "answer": 1,
+     "why": "It lets you add servers as traffic grows and keeps serving if one server fails."
+    },
+    {
+     "id": "q2",
+     "q": "Why put a message queue between a web app and a slow job like sending invoices?",
+     "options": [
+      "To hide errors forever",
+      "The app can reply at once while workers process the queue at their own pace",
+      "Queues make jobs slower on purpose",
+      "Queues remove the need for servers"
+     ],
+     "answer": 1,
+     "why": "Queues decouple the parts and absorb traffic spikes."
+    },
+    {
+     "id": "q3",
+     "q": "Read replicas of a database help with:",
+     "options": [
+      "Changing the schema",
+      "Spreading heavy read traffic, while writes go to the primary",
+      "Writing twice as fast",
+      "Removing backups"
+     ],
+     "answer": 1,
+     "why": "Replicas can lag slightly behind, so reads that must be fresh still go to the primary."
+    },
+    {
+     "id": "q4",
+     "q": "The CAP theorem says that during a network partition a distributed store must choose between:",
+     "options": [
+      "Code and APIs",
+      "Caching and paging",
+      "Consistency and availability",
+      "Cost and performance"
+     ],
+     "answer": 2,
+     "why": "When parts can't talk, either refuse some requests (consistent) or answer with possibly stale data (available)."
+    },
+    {
+     "id": "q5",
+     "q": "A payment API receives the same 'pay' request twice after a network retry. What prevents a double charge?",
+     "options": [
+      "A bigger database",
+      "Asking the user to wait",
+      "An idempotency key, so the second request returns the first result",
+      "A faster network"
+     ],
+     "answer": 2,
+     "why": "The server remembers each key and does the action only once."
+    }
+   ],
+   "scope": "common"
+  },
+  {
+   "id": "arch_advanced",
+   "title": "Advanced architecture patterns",
+   "minutes": 5,
+   "level": "advanced",
+   "questions": [
+    {
+     "id": "q1",
+     "q": "What does loose coupling mean?",
+     "options": [
+      "Parts never communicate",
+      "Parts talk through small, stable interfaces, so one can change or be swapped without breaking others",
+      "Parts share all their code",
+      "Every part calls every other part directly"
+     ],
+     "answer": 1,
+     "why": "LearnHawk itself works this way: blocks plug into ports and announce events instead of calling each other."
+    },
+    {
+     "id": "q2",
+     "q": "In event-driven architecture, services:",
+     "options": [
+      "Publish events like 'order placed', and any interested service reacts",
+      "Call each other in a fixed chain only",
+      "Share one global variable",
+      "Run on one machine"
+     ],
+     "answer": 0,
+     "why": "Producers don't need to know who listens, which makes it easy to add new consumers."
+    },
+    {
+     "id": "q3",
+     "q": "What does a circuit breaker do?",
+     "options": [
+      "Stops calling a failing service for a while so failures don't pile up",
+      "Turns off the power",
+      "Deletes the service",
+      "Speeds up a healthy service"
+     ],
+     "answer": 0,
+     "why": "After errors cross a limit it 'opens', fails fast, then tries again later. This stops one fault spreading."
+    },
+    {
+     "id": "q4",
+     "q": "In a medallion lakehouse, bronze, silver and gold layers hold:",
+     "options": [
+      "Three copies of the same data",
+      "Three price tiers",
+      "Images, video and audio",
+      "Raw data, cleaned data, and business-ready tables"
+     ],
+     "answer": 3,
+     "why": "Each layer adds quality and structure, so problems can be traced and reprocessed from raw."
+    },
+    {
+     "id": "q5",
+     "q": "Observability usually rests on which three signals?",
+     "options": [
+      "Logs, metrics and traces",
+      "Colours, fonts and icons",
+      "Users, prices and ads",
+      "Tests, docs and tickets"
+     ],
+     "answer": 0,
+     "why": "Metrics show something is wrong, traces show where across services, logs show the detail."
+    }
+   ],
+   "scope": "common"
+  }
+ ]
+}

@@ -1,0 +1,41 @@
+{
+ "id": "expert_practice_in",
+ "title": "Expert practice: Indian paperwork",
+ "scope": "local",
+ "checked": "2026-12-19",
+ "disclaimer": "Practice only, with made-up data. Nothing here is filed, claimed or applied for, and it is not tax, legal or insurance advice. Rules change: check the official portal or an expert before you file.",
+ "cases": [
+  {"id": "gstr3b_kirana", "skill": "gstr3b", "title": "GSTR-3B for a made-up kirana shop", "track": "business_owners",
+   "story": "A made-up shop in Telangana files GSTR-3B monthly. In March it sold goods worth ₹1,00,000 inside the state, all taxed at 18% (CGST 9% + SGST 9%). It bought stock with eligible input tax credit of ₹4,000 CGST and ₹4,000 SGST. This is a simplified case: no interest, late fee or other supplies.",
+   "tasks": [
+    {"id": "t1", "ask": "Which table of GSTR-3B holds taxable outward supplies?", "type": "choice", "options": ["3.1(a)", "4", "6", "3.2"], "answer": 0, "why": "Taxable outward supplies go in table 3.1(a).", "source": "gst_gstr3b"},
+    {"id": "t2", "ask": "What is the total output tax (CGST + SGST) on the sales, in rupees?", "type": "number", "answer": 18000, "why": "18% of ₹1,00,000 is ₹18,000: ₹9,000 CGST and ₹9,000 SGST.", "source": "gst_gstr3b"},
+    {"id": "t3", "ask": "Which table holds eligible input tax credit?", "type": "choice", "options": ["4", "3.1(a)", "5", "6"], "answer": 0, "why": "Eligible and ineligible ITC are declared in table 4.", "source": "gst_gstr3b"},
+    {"id": "t4", "ask": "After using the ₹8,000 input tax credit, how much tax is paid in cash, in rupees?", "type": "number", "answer": 10000, "why": "₹18,000 output tax minus ₹8,000 ITC leaves ₹10,000 (simplified).", "source": "gst_gstr3b"},
+    {"id": "t5", "ask": "By when is a monthly GSTR-3B for March due?", "type": "choice", "options": ["20 April", "31 March", "30 June", "Any time"], "answer": 0, "why": "Monthly filers file by the 20th of the next month, unless the government extends it.", "source": "gst_gstr3b"}
+   ]},
+  {"id": "cashless_claim", "skill": "cashless_claims", "title": "A made-up cashless hospital claim", "track": "homemakers",
+   "story": "A made-up family member is admitted to a network hospital of their health insurer for a planned surgery. The family wants the hospital bill paid directly by the insurer.",
+   "tasks": [
+    {"id": "t1", "ask": "Which kind of claim pays the hospital directly?", "type": "choice", "options": ["Cashless", "Reimbursement", "Personal loan", "Cash on delivery"], "answer": 0, "why": "Cashless claims are settled between the insurer and a network hospital; reimbursement means you pay first and claim later.", "source": "irdai_2024"},
+    {"id": "t2", "ask": "Within how many hours should the insurer decide the cashless request, by IRDAI's 2024 circular?", "type": "number", "answer": 1, "why": "The 2024 master circular asks for a decision within one hour.", "source": "irdai_2024"},
+    {"id": "t3", "ask": "Within how many hours of the hospital's request should final discharge authorisation come?", "type": "number", "answer": 3, "why": "Final authorisation at discharge should come within three hours of the hospital's request.", "source": "irdai_2024"},
+    {"id": "t4", "ask": "Where should the family look for the list of network hospitals?", "type": "choice", "options": ["The insurer must display it", "Only a newspaper", "Nowhere, it is secret", "A social media post"], "answer": 0, "why": "Insurers must prominently display their empanelled hospitals and claim procedures.", "source": "irdai_2024"},
+    {"id": "t5", "ask": "If the insurance ombudsman rules for the family, within how many days must the insurer carry it out?", "type": "number", "answer": 30, "why": "Insurers must implement ombudsman awards within 30 days or pay a penalty for each day of delay.", "source": "irdai_2024"}
+   ]},
+  {"id": "pm_kisan_check", "skill": "pm_kisan", "title": "A made-up PM-KISAN benefit check", "track": "artisans",
+   "story": "A made-up farming family owns a small piece of cultivable land and asks what PM-KISAN gives them.",
+   "tasks": [
+    {"id": "t1", "ask": "How much does PM-KISAN pay in a year, in rupees?", "type": "number", "answer": 6000, "why": "₹6,000 a year.", "source": "pib_pmkisan_2025"},
+    {"id": "t2", "ask": "In how many equal instalments?", "type": "number", "answer": 3, "why": "Three equal instalments.", "source": "pib_pmkisan_2025"},
+    {"id": "t3", "ask": "How much is each instalment, in rupees?", "type": "number", "answer": 2000, "why": "₹6,000 split into three is ₹2,000.", "source": "pib_pmkisan_2025"},
+    {"id": "t4", "ask": "Where is the money paid?", "type": "choice", "options": ["An Aadhaar-seeded bank account, by direct benefit transfer", "In cash at the village office", "As a cheque by post", "To a UPI ID anyone gives"], "answer": 0, "why": "Payments go to Aadhaar-seeded bank accounts through DBT.", "source": "pib_pmkisan_2025"},
+    {"id": "t5", "ask": "What is the main eligibility test?", "type": "choice", "options": ["Owning cultivable land", "Owning a car", "Having a college degree", "Living in a city"], "answer": 0, "why": "Cultivable landholding is the primary criterion, with some exclusions for higher income.", "source": "pib_pmkisan_2025"}
+   ]}
+ ],
+ "sources": {
+  "gst_gstr3b": {"name": "GST portal tutorial, FAQs on Form GSTR-3B", "url": "https://tutorial.gst.gov.in/userguide/returns/GSTR3B.htm", "date": "undated"},
+  "irdai_2024": {"name": "ThePrint, IRDAI master circular: cashless claims within an hour", "url": "https://theprint.in/economy/cashless-claims-within-an-hour-and-discharge-from-hospital-in-3-hours-says-irdais-master-circular/2107998", "date": "2024-05-30"},
+  "pib_pmkisan_2025": {"name": "PIB, PM-KISAN reply in Lok Sabha", "url": "https://pib.gov.in/PressReleasePage.aspx?PRID=2146932", "date": "2025-07-22"}
+ }
+}

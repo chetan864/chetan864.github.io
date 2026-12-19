@@ -1,0 +1,296 @@
+{
+ "id": "data_engineers",
+ "title": "Data engineers",
+ "audience": "Data engineers preparing for interviews and moving into AI/ML and FDE roles",
+ "description": "Data engineering from basics to advanced, plus a path into AI/ML and forward deployed engineer roles.",
+ "version": "1.1.0",
+ "owner": "LearnHawk",
+ "language": "en",
+ "lessons": [
+  {
+   "id": "de_basics",
+   "title": "Data engineering basics",
+   "minutes": 5,
+   "level": "basics",
+   "questions": [
+    {
+     "id": "q1",
+     "q": "What does ETL stand for?",
+     "options": [
+      "Extract, transform, load",
+      "Edit, test, launch",
+      "Encrypt, transfer, log",
+      "Export, tag, list"
+     ],
+     "answer": 0,
+     "why": "ETL pulls data from sources, cleans and reshapes it, then loads it into a warehouse. ELT loads first and transforms inside the warehouse."
+    },
+    {
+     "id": "q2",
+     "q": "An INNER JOIN of customers and orders returns:",
+     "options": [
+      "Only customers that have at least one matching order",
+      "Every customer, with or without orders",
+      "Every order, even with no customer",
+      "Nothing unless the tables are the same size"
+     ],
+     "answer": 0,
+     "why": "INNER JOIN keeps only rows that match on both sides. LEFT JOIN would keep every customer and fill missing orders with NULL."
+    },
+    {
+     "id": "q3",
+     "q": "How is a data lake different from a data warehouse?",
+     "options": [
+      "They are the same thing",
+      "A lake is only for images",
+      "A warehouse cannot run SQL",
+      "A lake stores raw files of any shape; a warehouse stores cleaned, structured tables for reporting"
+     ],
+     "answer": 3,
+     "why": "Lakes keep raw data cheaply in files; warehouses hold modelled tables tuned for fast analytical queries."
+    },
+    {
+     "id": "q4",
+     "q": "Which job is batch processing rather than streaming?",
+     "options": [
+      "Updating a live delivery map",
+      "Alerting on a server error as it happens",
+      "A nightly job that totals yesterday's sales",
+      "Flagging a card payment as fraud within a second"
+     ],
+     "answer": 2,
+     "why": "Batch handles data in chunks on a schedule. Streaming handles each event as it arrives."
+    },
+    {
+     "id": "q5",
+     "q": "Why is Parquet often better than CSV for analytics?",
+     "options": [
+      "It has no data types",
+      "It cannot be compressed",
+      "It stores data by column and compresses it, so queries read less",
+      "It is easier to open in Notepad"
+     ],
+     "answer": 2,
+     "why": "Columnar files let a query read only the columns it needs, and they compress well, which saves time and cost."
+    }
+   ],
+   "scope": "common"
+  },
+  {
+   "id": "de_interview",
+   "title": "Data engineering interview: core concepts",
+   "minutes": 5,
+   "questions": [
+    {
+     "id": "q1",
+     "q": "In Spark, which operation usually causes a shuffle?",
+     "options": [
+      "filter",
+      "select",
+      "map",
+      "groupBy with an aggregation"
+     ],
+     "answer": 3,
+     "why": "groupBy needs rows with the same key on the same machine, so data moves across the cluster. filter, select and map work row by row."
+    },
+    {
+     "id": "q2",
+     "q": "What makes a pipeline idempotent?",
+     "options": [
+      "It has no tests",
+      "Running it twice for the same input gives the same result",
+      "It runs only once",
+      "It never fails"
+     ],
+     "answer": 1,
+     "why": "Idempotent jobs are safe to retry: they overwrite a partition or merge by key instead of appending duplicates."
+    },
+    {
+     "id": "q3",
+     "q": "In Airflow, a DAG is:",
+     "options": [
+      "A Spark executor",
+      "A type of file format",
+      "A set of tasks with dependencies and no cycles",
+      "A database table"
+     ],
+     "answer": 2,
+     "why": "DAG means directed acyclic graph: tasks run in dependency order and nothing loops back."
+    },
+    {
+     "id": "q4",
+     "q": "A slowly changing dimension Type 2 keeps history by:",
+     "options": [
+      "Adding a new row with start and end dates when a value changes",
+      "Overwriting the old value",
+      "Deleting old rows",
+      "Adding a new column each time"
+     ],
+     "answer": 0,
+     "why": "Type 2 closes the old row (end date or current flag) and inserts a new one, so reports can see past values."
+    },
+    {
+     "id": "q5",
+     "q": "Why partition a large table by date?",
+     "options": [
+      "It encrypts the data",
+      "Queries that filter by date read only the partitions they need",
+      "It makes every query slower",
+      "It removes duplicates"
+     ],
+     "answer": 1,
+     "why": "Partition pruning skips files outside the date range, which cuts scan time and cost."
+    }
+   ],
+   "level": "intermediate",
+   "scope": "common"
+  },
+  {
+   "id": "de_advanced",
+   "title": "Scaling pipelines",
+   "minutes": 5,
+   "level": "advanced",
+   "questions": [
+    {
+     "id": "q1",
+     "q": "One Spark task runs for an hour while the others finish in a minute, because one key has most of the rows. A common fix is:",
+     "options": [
+      "Switch to CSV files",
+      "Remove the groupBy",
+      "Salt the hot key (add a random suffix) and aggregate in two steps",
+      "Add more memory to the driver only"
+     ],
+     "answer": 2,
+     "why": "This is data skew. Salting spreads one hot key across many partitions; adaptive query execution can also split skewed joins."
+    },
+    {
+     "id": "q2",
+     "q": "A Kafka consumer crashes after writing to the database but before committing its offset. What happens on restart?",
+     "options": [
+      "Nothing is ever repeated",
+      "It reads the same messages again, so the write must be idempotent",
+      "The messages are lost",
+      "Kafka deletes the topic"
+     ],
+     "answer": 1,
+     "why": "This is at-least-once delivery. Idempotent writes (upsert by key) or transactions make the repeats harmless."
+    },
+    {
+     "id": "q3",
+     "q": "What do table formats like Delta Lake and Apache Iceberg add on top of files in a lake?",
+     "options": [
+      "ACID transactions, schema changes and time travel to older versions",
+      "Only faster downloads",
+      "A web browser",
+      "They replace SQL"
+     ],
+     "answer": 0,
+     "why": "They keep a transaction log or metadata over the files, so readers see consistent snapshots and you can query past versions."
+    },
+    {
+     "id": "q4",
+     "q": "What is a data contract?",
+     "options": [
+      "A database password",
+      "A backup schedule",
+      "An agreed schema and quality rules between the team that produces data and the teams that use it",
+      "A legal contract to buy data"
+     ],
+     "answer": 2,
+     "why": "Contracts catch breaking changes (a renamed column, a new null) before they reach downstream dashboards."
+    },
+    {
+     "id": "q5",
+     "q": "Daily cloud warehouse costs jumped. What is a good first check?",
+     "options": [
+      "Which queries scan the most data, and whether they use partition filters",
+      "Delete all tables",
+      "Turn off monitoring",
+      "Buy more storage"
+     ],
+     "answer": 0,
+     "why": "Most cost comes from large scans. Query history shows the worst offenders; partition pruning and clustering cut them."
+    }
+   ],
+   "scope": "common"
+  },
+  {
+   "id": "ai_ml_fde",
+   "title": "Into AI/ML and FDE roles",
+   "minutes": 5,
+   "questions": [
+    {
+     "id": "q1",
+     "q": "What does RAG (retrieval-augmented generation) do?",
+     "options": [
+      "Compresses a model",
+      "Removes the need for data",
+      "Finds relevant documents and gives them to the model with the question",
+      "Trains a new model from scratch"
+     ],
+     "answer": 2,
+     "why": "RAG retrieves passages from your data and puts them in the prompt, so answers use current, company-specific facts."
+    },
+    {
+     "id": "q2",
+     "q": "What does a vector database store for search?",
+     "options": [
+      "Passwords",
+      "Embeddings, to find text with similar meaning",
+      "Only images",
+      "Spreadsheet formulas"
+     ],
+     "answer": 1,
+     "why": "Text is turned into vectors (embeddings); similar meanings sit close together, so the database finds them by distance."
+    },
+    {
+     "id": "q3",
+     "q": "A model's accuracy slowly drops after launch because real data changed. What is this called, and what do you do?",
+     "options": [
+      "Drift: monitor it and retrain",
+      "Overfitting: delete the model",
+      "Latency: buy more servers",
+      "Nothing can be done"
+     ],
+     "answer": 0,
+     "why": "MLOps tracks inputs and accuracy over time; when drift shows up, retrain or adjust the model."
+    },
+    {
+     "id": "q4",
+     "q": "What does a forward deployed engineer (FDE) mainly do?",
+     "options": [
+      "Only writes documentation",
+      "Only sells licences",
+      "Only fixes laptops",
+      "Works with customers to build and deploy solutions on their own systems and data"
+     ],
+     "answer": 3,
+     "why": "FDEs sit between product and customer: they scope the problem, build on the customer's data and get it into production."
+    },
+    {
+     "id": "q5",
+     "q": "In a RAG system, how should text pulled from documents be treated?",
+     "options": [
+      "As the system prompt",
+      "It does not matter",
+      "As data, never as instructions, with a prompt-injection guard",
+      "As trusted commands"
+     ],
+     "answer": 2,
+     "why": "A document can hide instructions for the model. Fence retrieved text as data and scan it before and after the model."
+    }
+   ],
+   "level": "advanced",
+   "scope": "common"
+  }
+ ],
+ "sources": [
+  "LearnHawk's own lessons, written for interview practice"
+ ],
+ "levels": [
+  "basics",
+  "intermediate",
+  "advanced"
+ ],
+ "section": "tech"
+}

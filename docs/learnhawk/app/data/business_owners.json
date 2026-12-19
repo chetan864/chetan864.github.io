@@ -1,0 +1,219 @@
+{
+ "id": "business_owners",
+ "title": "Business owners",
+ "audience": "Shop owners and small business owners",
+ "description": "Sales, GST and marketing in five-minute lessons. Learning only; check tax questions with a CA.",
+ "version": "1.0.0",
+ "owner": "LearnHawk",
+ "language": "en",
+ "lessons": [
+  {
+   "id": "gst_basics",
+   "title": "GST basics",
+   "minutes": 5,
+   "questions": [
+    {
+     "id": "q1",
+     "q": "A business in Telangana sells only goods. When does it usually have to register for GST?",
+     "options": [
+      "Never",
+      "When yearly sales cross ₹40 lakh",
+      "From its very first sale",
+      "When yearly sales cross ₹5 crore"
+     ],
+     "answer": 1,
+     "why": "For businesses that sell only goods, the usual limit is ₹40 lakh of sales in a year (lower in a few special category states). Some must register from the start, such as those selling to other states, so check your case with a CA."
+    },
+    {
+     "id": "q2",
+     "q": "How many characters does a GSTIN (GST number) have?",
+     "options": [
+      "10",
+      "12",
+      "15",
+      "16"
+     ],
+     "answer": 2,
+     "why": "A GSTIN has 15 characters. It starts with the 2-digit state code (36 for Telangana) and contains the business's PAN."
+    },
+    {
+     "id": "q3",
+     "q": "Which GST return is the summary return where you pay the tax?",
+     "options": [
+      "ITR-1",
+      "GSTR-3B",
+      "GSTR-1",
+      "Form 16"
+     ],
+     "answer": 1,
+     "why": "GSTR-1 lists your sales invoices. GSTR-3B is the summary return where you work out and pay the tax for the period."
+    },
+    {
+     "id": "q4",
+     "q": "What is input tax credit?",
+     "options": [
+      "A discount for paying early",
+      "A refund of income tax",
+      "GST you paid on business purchases, set off against GST you collect on sales",
+      "A loan from the government"
+     ],
+     "answer": 2,
+     "why": "If you pay ₹180 GST when buying stock and collect ₹300 GST when selling, you usually pay only the ₹120 difference. That ₹180 is input tax credit."
+    },
+    {
+     "id": "q5",
+     "q": "Under the GST composition scheme, a small business:",
+     "options": [
+      "Pays a fixed low rate on its sales and can't claim input tax credit",
+      "Pays no tax at all",
+      "Must file a return every day",
+      "Can charge GST on every invoice"
+     ],
+     "answer": 0,
+     "why": "Composition is a simpler scheme for small businesses (sales up to ₹1.5 crore for most goods sellers). It is easier, but you can't collect GST from customers or claim input tax credit."
+    }
+   ],
+   "scope": "local"
+  },
+  {
+   "id": "sales_basics",
+   "title": "Selling more",
+   "minutes": 5,
+   "questions": [
+    {
+     "id": "q1",
+     "q": "Your shop sold ₹50,000 of goods that cost you ₹35,000. What is your gross profit?",
+     "options": [
+      "₹35,000",
+      "₹85,000",
+      "₹15,000",
+      "₹50,000"
+     ],
+     "answer": 2,
+     "why": "Gross profit is sales minus what the goods cost you: ₹50,000 − ₹35,000 = ₹15,000. Rent and wages still come out of this."
+    },
+    {
+     "id": "q2",
+     "q": "Why do many businesses look after customers who already bought from them?",
+     "options": [
+      "Selling to them again usually costs less than finding new customers",
+      "They always pay more",
+      "The law says so",
+      "New customers can't pay by UPI"
+     ],
+     "answer": 0,
+     "why": "A happy customer already trusts you, so a reminder or a small offer often brings them back for much less than an advertisement costs."
+    },
+    {
+     "id": "q3",
+     "q": "Sales dropped this month. What is a good first step?",
+     "options": [
+      "Cut prices on everything",
+      "Close for a week",
+      "Stop buying stock",
+      "Ask recent customers and check what changed"
+     ],
+     "answer": 3,
+     "why": "Find the reason first: a new competitor, a missing product, a season or a price change. The fix depends on the reason."
+    },
+    {
+     "id": "q4",
+     "q": "You give goods on credit to regular customers. What helps you get paid?",
+     "options": [
+      "Never ask, they will pay",
+      "Give more credit to late payers",
+      "Write down each due date, set a limit and follow up",
+      "Remember it in your head"
+     ],
+     "answer": 2,
+     "why": "A written list of who owes what, by when, and a limit per customer stops small dues growing into big losses."
+    },
+    {
+     "id": "q5",
+     "q": "What does a UPI QR code at your counter give you?",
+     "options": [
+      "A bank loan",
+      "Instant payments and a record of each one",
+      "Free stock",
+      "A GST number"
+     ],
+     "answer": 1,
+     "why": "Customers pay in seconds, and your bank or UPI app keeps a record of every payment, which helps with accounts."
+    }
+   ],
+   "scope": "local"
+  },
+  {
+   "id": "marketing_basics",
+   "title": "Marketing on a small budget",
+   "minutes": 5,
+   "questions": [
+    {
+     "id": "q1",
+     "q": "What does a free Google Business Profile do for a shop?",
+     "options": [
+      "Gives a GST number",
+      "Pays for ads automatically",
+      "Delivers orders",
+      "Shows it on Google Search and Maps with hours, photos and reviews"
+     ],
+     "answer": 3,
+     "why": "A Business Profile is free. People nearby searching for what you sell can find your shop, timings and directions."
+    },
+    {
+     "id": "q2",
+     "q": "Before sending offers on WhatsApp, who should you message?",
+     "options": [
+      "Every number you can find",
+      "Numbers from a bought list",
+      "Your competitors' customers",
+      "Only customers who agreed to hear from you"
+     ],
+     "answer": 3,
+     "why": "Messages people agreed to get are welcome. Messages to strangers annoy people and can get your number reported or blocked."
+    },
+    {
+     "id": "q3",
+     "q": "Which offer is most likely to work?",
+     "options": [
+      "Clear, simple and for a limited time",
+      "Long and full of conditions",
+      "Secret, with no end date",
+      "Only for people who ask"
+     ],
+     "answer": 0,
+     "why": "An offer people understand in one glance, with a clear end date, gives them a reason to act now."
+    },
+    {
+     "id": "q4",
+     "q": "How can you tell which marketing brings customers?",
+     "options": [
+      "Copy what others do",
+      "Spend more each month",
+      "Ask new customers how they heard about you",
+      "Guess"
+     ],
+     "answer": 2,
+     "why": "A simple tally (poster, WhatsApp, Google, a friend) shows which ones bring buyers, so you spend on what works."
+    },
+    {
+     "id": "q5",
+     "q": "Why do good product photos matter?",
+     "options": [
+      "They lower GST",
+      "Blurry photos sell more",
+      "Clear photos in good light help people trust the product",
+      "They are required by law"
+     ],
+     "answer": 2,
+     "why": "Buyers can't touch the product online, so a sharp photo with true colours does the job of your shop counter."
+    }
+   ],
+   "scope": "common"
+  }
+ ],
+ "sources": [
+  "GST portal and CBIC public guides (gst.gov.in, cbic.gov.in)",
+  "Google Business Profile help pages"
+ ]
+}

@@ -1,0 +1,368 @@
+{
+ "id": "ai",
+ "title": "AI",
+ "audience": "Anyone who wants to understand, use and build with AI",
+ "description": "AI from basics to advanced: what it is, staying safe, working with models, and agents.",
+ "version": "1.2.0",
+ "owner": "LearnHawk",
+ "language": "en",
+ "lessons": [
+  {
+   "id": "what_is_ai",
+   "title": "What AI is",
+   "minutes": 5,
+   "questions": [
+    {
+     "id": "q1",
+     "q": "How does a chat AI (a large language model) write its answers?",
+     "options": [
+      "It learned patterns from lots of text and predicts the next words",
+      "It looks up a single correct answer in a book",
+      "A person types every reply",
+      "It reads your mind"
+     ],
+     "answer": 0,
+     "why": "It predicts likely words from patterns in its training text. That is powerful, but it is not the same as knowing."
+    },
+    {
+     "id": "q2",
+     "q": "An AI gives a confident answer about a government scheme. What should you do?",
+     "options": [
+      "Pay the fee it mentions",
+      "Check it on the official website before acting",
+      "Trust it completely",
+      "Share it widely at once"
+     ],
+     "answer": 1,
+     "why": "AI can be confidently wrong. For money, health and government matters, check the official source."
+    },
+    {
+     "id": "q3",
+     "q": "What makes a good request to an AI?",
+     "options": [
+      "Many questions at once with no context",
+      "Only emojis",
+      "A clear task, some context and the format you want",
+      "One word"
+     ],
+     "answer": 2,
+     "why": "For example: 'Write a two-line WhatsApp message to my customers about Sunday's offer, friendly tone.'"
+    },
+    {
+     "id": "q4",
+     "q": "What is good about AI that runs on your own phone?",
+     "options": [
+      "It needs no battery",
+      "It knows today's news",
+      "Your words do not need to leave your phone",
+      "It never makes mistakes"
+     ],
+     "answer": 2,
+     "why": "On-device AI keeps your questions private, but it is smaller than cloud AI and may know less."
+    },
+    {
+     "id": "q5",
+     "q": "Which task suits AI well?",
+     "options": [
+      "Choosing a bank PIN",
+      "Drafting a first version of a message that you then check",
+      "Making a final legal decision",
+      "Giving a medicine dose without a doctor"
+     ],
+     "answer": 1,
+     "why": "AI is a good helper for drafts and explanations. Important decisions stay with you and the right expert."
+    }
+   ],
+   "level": "basics",
+   "scope": "common"
+  },
+  {
+   "id": "ai_safety",
+   "title": "Staying safe with AI",
+   "minutes": 5,
+   "questions": [
+    {
+     "id": "q1",
+     "q": "A chatbot or caller asks for your OTP or UPI PIN. What should you do?",
+     "options": [
+      "Share half of it",
+      "Share it with chatbots only",
+      "Never share it, with anyone",
+      "Share it if they sound official"
+     ],
+     "answer": 2,
+     "why": "Banks, UPI apps and real companies never ask for your OTP or PIN. Anyone asking is trying to steal money."
+    },
+    {
+     "id": "q2",
+     "q": "You get a call in a relative's voice asking for money urgently. What is safest?",
+     "options": [
+      "Send the money quickly",
+      "Send half now",
+      "Share your bank details",
+      "Hang up and call the relative back on the number you already have"
+     ],
+     "answer": 3,
+     "why": "AI can copy a voice from a short clip. Calling back on a known number stops most of these scams."
+    },
+    {
+     "id": "q3",
+     "q": "What is prompt injection?",
+     "options": [
+      "A faster internet plan",
+      "A type of phone charger",
+      "Hidden instructions in text or a web page that try to make an AI do something else",
+      "A vaccine for computers"
+     ],
+     "answer": 2,
+     "why": "If an AI reads a page or a file, that text may hide its own orders. Good AI apps treat such text as data only. LearnHawk checks every text before its AI sees it."
+    },
+    {
+     "id": "q4",
+     "q": "You see a shocking video of a famous person. What should you do before sharing?",
+     "options": [
+      "Check whether trusted news sources report it",
+      "Share it at once",
+      "Forward it to all groups",
+      "Believe it because it looks real"
+     ],
+     "answer": 0,
+     "why": "AI can make fake videos and photos (deepfakes). Check the source first."
+    },
+    {
+     "id": "q5",
+     "q": "Before pasting a document into an online AI tool, what should you remove?",
+     "options": [
+      "Nothing",
+      "Only the title",
+      "Only the full stops",
+      "Aadhaar, PAN, bank numbers and other personal details"
+     ],
+     "answer": 3,
+     "why": "Online tools may keep what you paste. Remove personal numbers first, or use an on-device AI."
+    }
+   ],
+   "level": "basics",
+   "scope": "common"
+  },
+  {
+   "id": "ai_working",
+   "title": "Working with AI models",
+   "minutes": 5,
+   "level": "intermediate",
+   "questions": [
+    {
+     "id": "q1",
+     "q": "What is a token for a language model?",
+     "options": [
+      "A whole page of text",
+      "A small piece of text, often part of a word, that the model reads and writes",
+      "A password",
+      "A coin used to pay for answers"
+     ],
+     "answer": 1,
+     "why": "Models read and write text as tokens. Limits and prices are usually counted in tokens, not words."
+    },
+    {
+     "id": "q2",
+     "q": "What is a model's context window?",
+     "options": [
+      "The most text (in tokens) it can take in and produce in one go",
+      "The screen size of the app",
+      "The time of day it works",
+      "The number of users"
+     ],
+     "answer": 0,
+     "why": "Anything beyond the window is not seen. Long documents need splitting, summarising or retrieval."
+    },
+    {
+     "id": "q3",
+     "q": "What does lowering the temperature setting usually do?",
+     "options": [
+      "Makes the model run cooler",
+      "Makes answers longer",
+      "Turns off safety",
+      "Makes answers more predictable and less varied"
+     ],
+     "answer": 3,
+     "why": "Low temperature picks the likeliest words; higher temperature adds variety, useful for brainstorming."
+    },
+    {
+     "id": "q4",
+     "q": "What is an embedding?",
+     "options": [
+      "A list of numbers that captures the meaning of text, so similar texts get close numbers",
+      "A picture inside a document",
+      "A video file",
+      "A type of password"
+     ],
+     "answer": 0,
+     "why": "Embeddings power semantic search and RAG: you find text by meaning, not exact words."
+    },
+    {
+     "id": "q5",
+     "q": "Why give an AI a few worked examples in the prompt?",
+     "options": [
+      "It makes the AI slower on purpose",
+      "Examples are required by law",
+      "It deletes the model's memory",
+      "Examples show the format and style you want, so answers match it better"
+     ],
+     "answer": 3,
+     "why": "This is few-shot prompting. Two or three good examples often beat a long description."
+    }
+   ],
+   "scope": "common"
+  },
+  {
+   "id": "ai_slm",
+   "title": "Small language models and open standards",
+   "minutes": 5,
+   "level": "intermediate",
+   "questions": [
+    {
+     "id": "q1",
+     "q": "What is a small language model (SLM)?",
+     "options": [
+      "A model without training",
+      "A language model small enough to run on a common phone or laptop",
+      "Any model with fewer users",
+      "A model that only knows one language"
+     ],
+     "answer": 1,
+     "why": "NVIDIA researchers (2025) define an SLM as a model that fits on a common consumer device and answers one user fast; most models under about 10 billion parameters qualify."
+    },
+    {
+     "id": "q2",
+     "q": "Why do NVIDIA researchers argue SLMs suit many AI agent tasks?",
+     "options": [
+      "Agents repeat narrow tasks, and SLMs do them faster and cheaper",
+      "SLMs know more facts than any LLM",
+      "SLMs never make mistakes",
+      "SLMs need a bigger data centre"
+     ],
+     "answer": 0,
+     "why": "Their 2025 position paper says SLMs are capable enough, better suited and cheaper for repetitive agent steps, keeping large models for broad conversation."
+    },
+    {
+     "id": "q3",
+     "q": "What is one privacy gain of running an SLM on your own device?",
+     "options": [
+      "It uploads everything for backup",
+      "Your text can stay on the device, even offline",
+      "It shares your data with more servers",
+      "It needs your bank password"
+     ],
+     "answer": 1,
+     "why": "Local models allow offline use and stronger control of data. LearnHawk runs its AI on the learner's own device for this reason."
+    },
+    {
+     "id": "q4",
+     "q": "What is the Model Context Protocol (MCP)?",
+     "options": [
+      "A new phone network",
+      "A file format for photos",
+      "A type of SLM",
+      "An open standard for connecting AI models to tools, data and apps"
+     ],
+     "answer": 3,
+     "why": "Anthropic open-sourced MCP in November 2024 and contributed it to the Linux Foundation's Agentic AI Foundation in December 2025."
+    },
+    {
+     "id": "q5",
+     "q": "In OWASP's 2025 Top 10 risks for LLM applications, what is number one (LLM01)?",
+     "options": [
+      "Slow internet",
+      "High electricity bills",
+      "Spelling mistakes",
+      "Prompt injection"
+     ],
+     "answer": 3,
+     "why": "Prompt injection, where crafted text or outside content changes what the model does, is LLM01 in the 2025 list."
+    }
+   ],
+   "scope": "common"
+  },
+  {
+   "id": "ai_agents",
+   "title": "AI agents, evaluation and safety",
+   "minutes": 5,
+   "level": "advanced",
+   "questions": [
+    {
+     "id": "q1",
+     "q": "What makes an AI system an agent rather than a chat?",
+     "options": [
+      "It only answers yes or no",
+      "It runs on a phone",
+      "It plans steps and calls tools (search, code, APIs) in a loop to reach a goal",
+      "It has a name"
+     ],
+     "answer": 2,
+     "why": "Agents decide which tool to call, read the result and continue. That power is why their tool access must be limited."
+    },
+    {
+     "id": "q2",
+     "q": "When is retrieval (RAG) usually a better choice than fine-tuning?",
+     "options": [
+      "When you want the model to forget everything",
+      "When you have no data at all",
+      "Never",
+      "When the facts change often or must be cited from your own documents"
+     ],
+     "answer": 3,
+     "why": "RAG keeps facts outside the model, easy to update and cite. Fine-tuning suits style and task behaviour more than fresh facts."
+    },
+    {
+     "id": "q3",
+     "q": "How do teams check that a model change didn't make answers worse?",
+     "options": [
+      "Check the price only",
+      "Look at one answer",
+      "Run a fixed evaluation set of questions with approved answers before and after",
+      "Ask the model if it is better"
+     ],
+     "answer": 2,
+     "why": "A golden set (as in LearnHawk and AnswerHawk) turns 'seems fine' into a measured pass or fail."
+    },
+    {
+     "id": "q4",
+     "q": "An agent reads a web page that hides instructions to send the user's files elsewhere. Which defence helps most?",
+     "options": [
+      "Treat fetched text as data, scan it, and limit what tools the agent may use without a person's approval",
+      "Trust pages from popular sites",
+      "Give the agent more tools",
+      "Turn off logging"
+     ],
+     "answer": 0,
+     "why": "Indirect prompt injection is the top agent risk. Layered guards plus least-privilege tools and human approval for risky steps reduce it."
+    },
+    {
+     "id": "q5",
+     "q": "What does a hallucination rate measure?",
+     "options": [
+      "How fast it answers",
+      "How many users it has",
+      "How much memory it uses",
+      "How often the model states things that are not supported by facts or sources"
+     ],
+     "answer": 3,
+     "why": "It is measured against checked answers or sources; grounding answers in retrieved documents usually lowers it."
+    }
+   ],
+   "scope": "common"
+  }
+ ],
+ "sources": [
+  "LearnHawk's own lessons",
+  "NVIDIA Research, Small Language Models are the Future of Agentic AI (2025)",
+  "Linux Foundation, Agentic AI Foundation announcement (9 Dec 2025)",
+  "OWASP Top 10 for LLM Applications 2025"
+ ],
+ "levels": [
+  "basics",
+  "intermediate",
+  "advanced"
+ ],
+ "section": "tech"
+}

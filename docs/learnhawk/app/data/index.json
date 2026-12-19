@@ -1,0 +1,15 @@
+{
+ "packs": [
+  "business_owners.json",
+  "artisans.json",
+  "homemakers.json",
+  "data_engineers.json",
+  "ai.json",
+  "ml.json",
+  "architecture.json"
+ ],
+ "explore": "explore_vizag.json",
+ "skills": "skills_2026.json",
+ "practice": "practice_cases.json",
+ "plans": []
+}

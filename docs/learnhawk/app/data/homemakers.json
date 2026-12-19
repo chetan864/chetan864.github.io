@@ -1,0 +1,222 @@
+{
+ "id": "homemakers",
+ "title": "Homemakers",
+ "audience": "People who run a home",
+ "description": "Cooking skills and buying guides for clothes and home items.",
+ "version": "1.1.0",
+ "owner": "LearnHawk",
+ "language": "en",
+ "lessons": [
+  {
+   "id": "kitchen_skills",
+   "title": "Kitchen skills",
+   "minutes": 5,
+   "questions": [
+    {
+     "id": "q1",
+     "q": "Why rinse rice before cooking?",
+     "options": [
+      "To add flavour",
+      "There is no reason",
+      "To wash off extra starch so the rice is less sticky",
+      "To make it cook faster"
+     ],
+     "answer": 2,
+     "why": "Rinsing removes loose starch and dust, so cooked grains stay separate."
+    },
+    {
+     "id": "q2",
+     "q": "Why cut vegetables to the same size?",
+     "options": [
+      "It looks the same either way",
+      "So they cook evenly",
+      "To make them taste sweeter",
+      "To save gas only"
+     ],
+     "answer": 1,
+     "why": "Same-size pieces finish cooking together, so none are raw or mushy."
+    },
+    {
+     "id": "q3",
+     "q": "What should you do with leftover cooked rice?",
+     "options": [
+      "Leave it out overnight",
+      "Keep it in the pressure cooker for two days",
+      "Reheat it many times",
+      "Cool it and put it in the fridge within about two hours"
+     ],
+     "answer": 3,
+     "why": "Cooked rice left warm for long can grow germs that make people ill. Cool it quickly and refrigerate it."
+    },
+    {
+     "id": "q4",
+     "q": "What should you check before using a pressure cooker?",
+     "options": [
+      "That the whistle is removed",
+      "The rubber gasket and the steam vent are clean and in good shape",
+      "That it is very full",
+      "Nothing"
+     ],
+     "answer": 1,
+     "why": "A blocked vent or worn gasket is unsafe. Do not fill past the marked level."
+    },
+    {
+     "id": "q5",
+     "q": "How long should you wash hands with soap before cooking?",
+     "options": [
+      "2 seconds",
+      "Only if they look dirty",
+      "Water alone is enough",
+      "At least 20 seconds"
+     ],
+     "answer": 3,
+     "why": "Twenty seconds with soap removes most germs. Wash again after touching raw meat or eggs."
+    }
+   ],
+   "scope": "common"
+  },
+  {
+   "id": "buying_guides",
+   "title": "Smart buying",
+   "minutes": 5,
+   "questions": [
+    {
+     "id": "q1",
+     "q": "What does the ISI mark on an appliance mean?",
+     "options": [
+      "It meets the Bureau of Indian Standards' safety and quality standard",
+      "It is imported",
+      "It is on sale",
+      "It has a free warranty"
+     ],
+     "answer": 0,
+     "why": "The ISI mark shows the product is certified to an Indian Standard by BIS. Check the mark looks genuine."
+    },
+    {
+     "id": "q2",
+     "q": "On a BEE star label for a fridge or AC, more stars mean:",
+     "options": [
+      "It is louder",
+      "It uses less electricity",
+      "It is bigger",
+      "It is cheaper to buy"
+     ],
+     "answer": 1,
+     "why": "More stars means more energy efficient. It may cost more to buy but less to run."
+    },
+    {
+     "id": "q3",
+     "q": "Which fabric is usually more comfortable in hot weather?",
+     "options": [
+      "Plastic-coated cloth",
+      "Cotton",
+      "Polyester",
+      "Nylon"
+     ],
+     "answer": 1,
+     "why": "Cotton lets air through and soaks up sweat, so it feels cooler."
+    },
+    {
+     "id": "q4",
+     "q": "How do you compare two packs of different sizes fairly?",
+     "options": [
+      "Pick the nicer packet",
+      "Compare the price per kg or per litre",
+      "Pick the bigger pack",
+      "Pick the cheaper pack"
+     ],
+     "answer": 1,
+     "why": "A 500 g pack at ₹60 is ₹120 per kg; a 1 kg pack at ₹110 is cheaper per kg."
+    },
+    {
+     "id": "q5",
+     "q": "Before buying online, what should you check?",
+     "options": [
+      "Nothing",
+      "Seller rating, return policy and the total price with delivery",
+      "Only the photo",
+      "Only the discount percentage"
+     ],
+     "answer": 1,
+     "why": "Big discounts can hide high delivery charges or no returns. Check the final total and the return rules."
+    }
+   ],
+   "scope": "local"
+  },
+  {
+   "id": "food_labels",
+   "title": "Reading food labels: +F and millets",
+   "minutes": 5,
+   "questions": [
+    {
+     "id": "q1",
+     "q": "What does the +F logo on a food pack mean?",
+     "options": [
+      "The food is foreign",
+      "The food is free",
+      "The food is fortified to FSSAI standards",
+      "The food is fat-free"
+     ],
+     "answer": 2,
+     "why": "FSSAI requires fortified foods to carry the +F logo on the label and to meet its standards (rules from January 2019)."
+    },
+    {
+     "id": "q2",
+     "q": "Which nutrients are added to fortified rice in India's programme?",
+     "options": [
+      "Only water",
+      "Iron, folic acid and vitamin B12",
+      "Sugar and salt",
+      "Caffeine"
+     ],
+     "answer": 1,
+     "why": "The government's fortified rice adds iron, folic acid and vitamin B12 to help address anaemia and micronutrient deficiencies (PIB, May 2022)."
+    },
+    {
+     "id": "q3",
+     "q": "What note is printed on fortified rice bags for people with thalassemia?",
+     "options": [
+      "Eat double the amount",
+      "There is no note",
+      "Take fortified rice under medical supervision",
+      "Never eat rice"
+     ],
+     "answer": 2,
+     "why": "Bags carry the message that people with thalassemia may take fortified rice under medical supervision. Ask a doctor about any health condition."
+    },
+    {
+     "id": "q4",
+     "q": "Which staple foods does FSSAI list for fortification?",
+     "options": [
+      "Rice, wheat flour, oil, milk and salt",
+      "Only chocolate",
+      "Only soft drinks",
+      "Only fruit"
+     ],
+     "answer": 0,
+     "why": "Staples such as rice, wheat, oil, milk and salt can be fortified with nutrients like iron, iodine, zinc and vitamins A and D."
+    },
+    {
+     "id": "q5",
+     "q": "Which millet has about 344 mg of calcium in 100 g, by the NIN table on the government millet portal?",
+     "options": [
+      "Maida",
+      "Sugar",
+      "Ragi (finger millet)",
+      "White rice"
+     ],
+     "answer": 2,
+     "why": "Ragi is unusually high in calcium. This is general nutrition information, not medical advice."
+    }
+   ],
+   "scope": "local"
+  }
+ ],
+ "sources": [
+  "Bureau of Indian Standards (BIS) public pages",
+  "Bureau of Energy Efficiency (BEE) star label guides",
+  "FSSAI: labels on fortified food to carry +F (2018)",
+  "PIB: rice fortification (20 May 2022)",
+  "APEDA Millet Portal (NIN/ICMR table)"
+ ]
+}

@@ -1,0 +1,227 @@
+{
+ "id": "ml",
+ "title": "ML",
+ "audience": "Anyone learning machine learning, from first steps to production",
+ "description": "Machine learning from basics to advanced: models, evaluation and running ML in production.",
+ "version": "1.0.0",
+ "owner": "LearnHawk",
+ "language": "en",
+ "levels": [
+  "basics",
+  "intermediate",
+  "advanced"
+ ],
+ "section": "tech",
+ "sources": [
+  "LearnHawk's own lessons"
+ ],
+ "lessons": [
+  {
+   "id": "ml_basics",
+   "title": "Machine learning basics",
+   "minutes": 5,
+   "level": "basics",
+   "questions": [
+    {
+     "id": "q1",
+     "q": "In supervised learning, the model learns from:",
+     "options": [
+      "Data with no answers at all",
+      "Rewards in a game only",
+      "A list of rules a person wrote",
+      "Examples that come with the right answer (labels)"
+     ],
+     "answer": 3,
+     "why": "Labelled examples, like past loans marked repaid or not, teach the model to predict the label for new cases."
+    },
+    {
+     "id": "q2",
+     "q": "Predicting a house price is which kind of task?",
+     "options": [
+      "Clustering",
+      "Sorting",
+      "Regression",
+      "Classification"
+     ],
+     "answer": 2,
+     "why": "Regression predicts a number. Classification predicts a category, such as spam or not spam."
+    },
+    {
+     "id": "q3",
+     "q": "Why keep a test set the model never sees during training?",
+     "options": [
+      "To make training faster",
+      "To store backups",
+      "Because the model can't read it",
+      "To measure how well it works on new data"
+     ],
+     "answer": 3,
+     "why": "Scoring on training data is too kind. A held-out test set shows real-world performance."
+    },
+    {
+     "id": "q4",
+     "q": "A model scores 99% on training data but 60% on new data. This is:",
+     "options": [
+      "Underfitting",
+      "Perfect learning",
+      "A data leak only",
+      "Overfitting"
+     ],
+     "answer": 3,
+     "why": "It memorised the training examples instead of learning general patterns. More data, simpler models or regularisation help."
+    },
+    {
+     "id": "q5",
+     "q": "Grouping customers by buying habits without any labels is:",
+     "options": [
+      "Unsupervised learning (clustering)",
+      "Supervised learning",
+      "Regression",
+      "Reinforcement learning"
+     ],
+     "answer": 0,
+     "why": "Clustering finds natural groups in unlabelled data, for example with k-means."
+    }
+   ],
+   "scope": "common"
+  },
+  {
+   "id": "ml_evaluation",
+   "title": "Training and evaluating models",
+   "minutes": 5,
+   "level": "intermediate",
+   "questions": [
+    {
+     "id": "q1",
+     "q": "Only 1% of transactions are fraud. A model that says 'not fraud' every time is 99% accurate. What should you check instead?",
+     "options": [
+      "Training time",
+      "File size",
+      "Precision and recall on the fraud class",
+      "Accuracy only"
+     ],
+     "answer": 2,
+     "why": "With imbalanced classes, accuracy misleads. Recall shows how much fraud you catch; precision shows how many alerts are real."
+    },
+    {
+     "id": "q2",
+     "q": "What does k-fold cross-validation do?",
+     "options": [
+      "Trains and tests k times on different splits and averages the scores",
+      "Trains k different products",
+      "Deletes k rows",
+      "Uses only k features"
+     ],
+     "answer": 0,
+     "why": "It gives a steadier estimate than one split, especially with small datasets."
+    },
+    {
+     "id": "q3",
+     "q": "What does regularisation (like L1 or L2) do?",
+     "options": [
+      "Makes the model bigger",
+      "Removes the test set",
+      "Speeds up the internet",
+      "Penalises large weights to reduce overfitting"
+     ],
+     "answer": 3,
+     "why": "It pushes the model toward simpler solutions. L1 can also set some weights to zero, which selects features."
+    },
+    {
+     "id": "q4",
+     "q": "Training loss jumps around and never settles. A likely fix is:",
+     "options": [
+      "Raise the learning rate a lot",
+      "Remove the loss function",
+      "Add more test data",
+      "Lower the learning rate"
+     ],
+     "answer": 3,
+     "why": "A learning rate that is too high makes gradient descent overshoot the minimum."
+    },
+    {
+     "id": "q5",
+     "q": "A feature accidentally contains information from the future (like 'refund issued' when predicting fraud). This is:",
+     "options": [
+      "Regularisation",
+      "Feature scaling",
+      "Cross-validation",
+      "Data leakage"
+     ],
+     "answer": 3,
+     "why": "Leakage gives great test scores that collapse in production. Only use data that exists at prediction time."
+    }
+   ],
+   "scope": "common"
+  },
+  {
+   "id": "ml_production",
+   "title": "ML in production",
+   "minutes": 5,
+   "level": "advanced",
+   "questions": [
+    {
+     "id": "q1",
+     "q": "What is a feature store for?",
+     "options": [
+      "Storing model screenshots",
+      "Backing up laptops",
+      "Keeping the same feature definitions and values for training and live predictions",
+      "Selling features to customers"
+     ],
+     "answer": 2,
+     "why": "It prevents training-serving skew, where a feature is computed one way in training and another way live."
+    },
+    {
+     "id": "q2",
+     "q": "When is batch scoring a better fit than an online prediction API?",
+     "options": [
+      "When predictions can be made ahead of time, like nightly churn scores",
+      "When a user waits for an answer in the app",
+      "When fraud must be stopped in milliseconds",
+      "Never"
+     ],
+     "answer": 0,
+     "why": "Batch is cheaper and simpler when results aren't needed instantly; online serving suits real-time decisions."
+    },
+    {
+     "id": "q3",
+     "q": "A new model runs on live traffic but its answers aren't shown to users, only logged and compared. This is:",
+     "options": [
+      "Overfitting",
+      "Shadow deployment",
+      "A/B test with users",
+      "Rollback"
+     ],
+     "answer": 1,
+     "why": "Shadow mode tests a model on real inputs with no risk to users, before an A/B test or full rollout."
+    },
+    {
+     "id": "q4",
+     "q": "The input data in production slowly looks different from the training data. What should you set up?",
+     "options": [
+      "A bigger server",
+      "Manual checks once a year",
+      "Monitoring for data drift with alerts and a retraining plan",
+      "Nothing, models never change"
+     ],
+     "answer": 2,
+     "why": "Drift monitors compare live feature distributions with training ones and trigger review or retraining."
+    },
+    {
+     "id": "q5",
+     "q": "Why do gradient-boosted trees (like XGBoost) often win on tabular data?",
+     "options": [
+      "Many small trees each correct the previous ones' errors",
+      "They need no data",
+      "They use images",
+      "They never overfit"
+     ],
+     "answer": 0,
+     "why": "Boosting builds trees in sequence, each fixing earlier mistakes. It still needs tuning and early stopping to avoid overfitting."
+    }
+   ],
+   "scope": "common"
+  }
+ ]
+}

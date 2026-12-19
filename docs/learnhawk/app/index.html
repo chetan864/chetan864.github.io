@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0f7a55">
+<meta name="description" content="LearnHawk: learn something useful in five minutes. Works offline, keeps everything on your phone.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>LearnHawk</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf6,#0c1210);--ink:light-dark(#10201a,#e6f2ec);--soft:light-dark(#4a5d55,#a7bdb3);
+--brand:#0f7a55;--brand2:light-dark(#e3f4ec,#14261f);--card:light-dark(#fff,#13201b);--line:light-dark(#d9e3de,#2a3d35);--warn:#b4232f}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:var(--brand);color:#fff;padding:14px 18px;display:flex;justify-content:space-between;align-items:center}
+header b{font-size:20px}header span{font-size:14px;opacity:.9}
+main{max-width:520px;margin:0 auto;padding:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px}
+h1{font-size:24px;margin:0 0 8px}h2{font-size:19px;margin:0 0 10px}p{margin:0 0 10px}
+label{display:block;font-weight:600;margin:10px 0 6px}
+input[type=tel],input[type=text],textarea,select{width:100%;font:inherit;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+button{font:inherit;font-weight:700;min-height:48px;width:100%;border-radius:12px;border:0;background:var(--brand);color:#fff;margin-top:12px;cursor:pointer}
+button.ghost{background:transparent;color:var(--brand);border:2px solid var(--brand)}
+button.opt{background:var(--brand2);color:var(--ink);text-align:left;padding:12px 14px;font-weight:600}
+button.big{min-height:84px;font-size:22px}
+.check{display:flex;gap:10px;align-items:flex-start;font-weight:500}.check input{margin-top:5px;width:20px;height:20px}
+.muted{color:var(--soft);font-size:15px}.err{color:var(--warn);font-weight:600}
+.dev{background:#fff3cd;color:#5a4300;border-radius:10px;padding:10px;font-size:15px}
+.res{border-top:1px solid var(--line);padding:10px 0}.ok{color:var(--brand);font-weight:700}.no{color:var(--warn);font-weight:700}
+.score{font-size:44px;font-weight:800;color:var(--brand)}.row{display:flex;gap:10px}.row button{flex:1}
+.item{border-top:1px solid var(--line);padding:12px 0}.item h3{margin:0 0 4px;font-size:17px}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--brand2);color:var(--brand);margin-bottom:6px}
+.status{font-size:14px;font-weight:600;color:#8a5a00}.item ul{margin:6px 0;padding-left:18px;font-size:15px}.src{font-size:13px}.src a{color:var(--brand)}
+a{color:var(--brand)}.shield{font-size:14px;background:var(--brand2);border-radius:10px;padding:10px;margin-top:10px}
+.toggle{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;cursor:pointer}
+.toggle input{position:absolute;opacity:0;width:1px;height:1px}
+.toggle i{width:40px;height:22px;border-radius:99px;background:#9bb3a8;position:relative;transition:background .15s}
+.toggle i::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .15s}
+.toggle input:checked+i{background:#ffbf2e}.toggle input:checked+i::after{left:21px}
+.toggle input:focus-visible+i{outline:3px solid #fff;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.toggle i,.toggle i::after{transition:none}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><b>LearnHawk</b><span id="streak"></span>
+  <label class="toggle" title="Global shows content for anyone; Local adds India-specific content"><span>Global</span><input id="scope" type="checkbox" role="switch" aria-label="Local content" checked><i></i><span>Local</span></label>
+</header>
+<main>
+  <p id="msg" class="err" role="alert"></p>
+
+  <section id="s-signup" class="card" hidden>
+    <h1>Learn something useful in five minutes</h1>
+    <p>LearnHawk keeps everything on this phone. No account, no phone number, no ads. English for now.</p>
+    <div class="shield">
+      <b>Before you start</b>
+      <p>Your lessons, scores and notes stay in this phone's browser storage. LearnHawk has no server that receives them. If your phone's browser has its own built-in AI, "Explain more simply" uses it on the phone; otherwise you see the lesson's own explanation.</p>
+      <p>Feedback is shared only if you tick the box and pick where to send it from your phone's share menu, with names and numbers removed first. You can delete everything from the home screen at any time.</p>
+      <p><a href="privacy.html">Read the full privacy notice</a></p>
+    </div>
+    <label class="check"><input id="adult" type="checkbox"> I am 18 or older. LearnHawk is for adults only.</label>
+    <label class="check"><input id="agree" type="checkbox"> I have read the privacy notice and agree that LearnHawk keeps my learning progress on this phone.</label>
+    <button id="send">Start learning</button>
+    <button id="explore-btn2" class="ghost">Explore without starting</button>
+  </section>
+
+  <section id="s-track" class="card" hidden>
+    <h2>What do you want to learn?</h2>
+    <div id="tracks"></div>
+  </section>
+
+  <section id="s-home" class="card" hidden>
+    <h2 id="track-name"></h2>
+    <button id="start" class="big">Today's 5 questions</button>
+    <button id="change" class="ghost">Change track</button>
+    <div id="track-explore" class="shield" hidden></div>
+    <button id="explore-btn" class="ghost">Explore desi food, seeds and crafts</button>
+    <button id="gaps-btn" class="ghost">Find my gaps and plan my time</button>
+    <button id="practice-btn" class="ghost">Expert practice</button>
+    <button id="appfb-btn" class="ghost">Tell us about the app</button>
+    <p class="muted" id="ai-line"></p>
+    <p class="muted"><a href="privacy.html">Privacy notice</a> · <a href="terms.html">Terms</a> · <a href="#" id="forget">Delete everything LearnHawk keeps on this phone</a></p>
+    <div id="news" class="shield" hidden></div>
+  </section>
+
+  <section id="s-q" class="card" hidden>
+    <p class="muted" id="q-head"></p>
+    <h2 id="q-text"></h2>
+    <div id="q-opts"></div>
+  </section>
+
+  <section id="s-explore" class="card" hidden>
+    <h1 id="ex-title"></h1>
+    <p class="muted" id="ex-region"></p>
+    <p class="shield" id="ex-bhojan"></p>
+    <p class="dev" id="ex-health"></p>
+    <div id="ex-items"></div>
+        <button id="ex-back" class="ghost">Back</button>
+  </section>
+
+  <section id="s-gaps" class="card" hidden>
+    <h1>Find my gaps</h1>
+    <label for="gp-known">What do you already know? (for example: LLMs, GST, cooking)</label>
+    <textarea id="gp-known" rows="2" maxlength="500"></textarea>
+    <button id="gp-tell">Find my gaps</button>
+    <div id="gp-list"></div>
+    <h2>Plan my time</h2>
+    <label for="gp-min">Minutes a day</label><input id="gp-min" type="text" inputmode="numeric" value="20">
+    <label for="gp-days">For how many days (or leave empty)</label><input id="gp-days" type="text" inputmode="numeric" value="7">
+    <label for="gp-hours">Or a total of hours (optional)</label><input id="gp-hours" type="text" inputmode="decimal">
+    <button id="gp-plan">Lay it on a timeline</button>
+    <div id="gp-plan-out"></div>
+    <button class="ghost back">Back</button>
+  </section>
+
+  <section id="s-practice" class="card" hidden>
+    <h1>Expert practice</h1>
+    <p class="dev" id="pr-disc"></p>
+    <div id="pr-list"></div>
+    <div id="pr-case" hidden></div>
+    <button class="ghost back">Back</button>
+  </section>
+
+  <section id="s-appfb" class="card" hidden>
+    <h1>Tell us about the app</h1>
+    <p class="muted">Your note stays on this phone unless you share it. When three or more people report the same thing, LearnHawk's team can fix lessons inside strict safety checks. Tax, legal, health and insurance lessons are always checked by a person, and the app never changes its own code.</p>
+    <label for="af-kind">This is</label>
+    <select id="af-kind"><option value="bug">Something broken</option><option value="feature">Something missing</option><option value="idea">An idea</option></select>
+    <label for="af-area">Which part</label>
+    <select id="af-area"><option value="lessons">Lessons</option><option value="explore">Explore</option><option value="gaps">Find my gaps</option><option value="practice">Expert practice</option><option value="app">Something else</option></select>
+    <label for="af-text">What happened? (500 letters)</label><textarea id="af-text" rows="3" maxlength="500"></textarea>
+    <label class="check"><input id="af-ok" type="checkbox"> Share this through my phone's share menu (names and numbers are removed first)</label>
+    <button id="af-send">Save</button>
+    <p id="af-done" class="muted"></p>
+    <button class="ghost back">Back</button>
+  </section>
+
+  <section id="s-score" class="card" hidden>
+    <div class="score" id="sc"></div>
+    <p id="next"></p>
+    <div id="results"></div>
+    <h2>Was this lesson clear?</h2>
+    <div class="row"><button id="up" class="ghost">👍 Yes</button><button id="down" class="ghost">👎 No</button></div>
+    <label for="fb">Anything to add? (optional, 280 letters)</label>
+    <textarea id="fb" maxlength="280" rows="2"></textarea>
+    <label class="check"><input id="share" type="checkbox"> Share my feedback with LearnHawk's team through my phone's share menu (names and numbers are removed first)</label>
+    <p id="fb-done" class="muted" hidden></p>
+    <button id="home" class="ghost">Done</button>
+  </section>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>
