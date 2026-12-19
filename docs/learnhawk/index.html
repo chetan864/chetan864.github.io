@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LearnHawk website</title>
+<meta name="claude:search" content="Product website for LearnHawk, a five-minute learning app for everyone in India with its AI running on the learner's own phone or laptop. Visitors can try a real five-question lesson in a phone mock-up, see the five track packs, an Explore guide to desi millets, traditional food, crafts and food festivals around Vizag with sourced health notes, the lego-block flow and the Hawk safety features. Marigold and deep green landing page in the style of the other Hawk tools.">
+<meta name="description" content="LearnHawk: open it, tap once, learn something useful in five minutes. Track packs for business owners, artisans, homemakers, data engineers and AI basics. AI on your own device, prompt-injection protection built in.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0b06);--ink:light-dark(#14110a,#f6efdd);--soft:light-dark(#4f4636,#c9bd9f);
+--mari:#ffbf2e;--green:#0b5a43;--greenpale:light-dark(#e2f2ea,#10241c);--card:light-dark(#fff,#17140c);--line:light-dark(#e5dcc6,#3a3220);--black:light-dark(#14110a,#000)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+a{color:inherit}
+h1,h2,h3{font-weight:800;line-height:1.05;margin:0}
+h1{font-size:clamp(36px,5.4vw,56px);letter-spacing:-.02em}
+h2{font-size:clamp(28px,3.6vw,42px);letter-spacing:-.015em;max-width:22ch}
+h3{font-size:19px;line-height:1.2}
+p{margin:0}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+.band{padding-block:clamp(40px,6vw,88px);padding-inline:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+.lede{font-size:18px;max-width:62ch;color:var(--soft);margin-top:14px}
+.preview{background:#ffe8a8;color:#3d2c00;font-size:14px;text-align:center;padding:8px 16px}
+nav{position:sticky;top:0;z-index:5;background:var(--black);color:#fff}
+nav .in{display:flex;align-items:center;gap:20px;min-height:60px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;text-decoration:none;margin-right:auto}
+.links{display:flex;gap:18px;flex-wrap:wrap}
+.links a{text-decoration:none;color:#f2e3bd;font-weight:500;padding:10px 0}
+.links a:hover{color:#fff}
+@media(max-width:760px){.links{display:none}}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 22px;border-radius:8px;font-weight:700;text-decoration:none;border:2px solid currentColor;font:inherit;font-weight:700;cursor:pointer;background:transparent;color:inherit}
+.btn.solid{background:var(--black);color:#fff;border-color:var(--black)}
+a:focus-visible,button:focus-visible{outline:3px solid var(--green);outline-offset:3px}
+
+.toggle{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;cursor:pointer;color:#fff}
+.toggle input{position:absolute;opacity:0;width:1px;height:1px}
+.toggle i{width:44px;height:24px;border-radius:99px;background:#6b6250;position:relative;transition:background .15s}
+.toggle i::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .15s}
+.toggle input:checked+i{background:var(--mari)}.toggle input:checked+i::after{left:23px}
+.toggle input:focus-visible+i{outline:3px solid #fff;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.toggle i,.toggle i::after{transition:none}}
+body.global [data-scope=local]{display:none!important}
+.scopenote{display:none;margin-top:14px;font-weight:700}
+body.global .scopenote{display:block}
+.gp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start;margin-top:28px}
+@media(max-width:860px){.gp{grid-template-columns:minmax(0,1fr)}}
+.tl{display:grid;gap:10px}
+.tl div{background:var(--card);border:2px solid var(--line);border-radius:10px;padding:14px 16px}
+.tl b{display:block;color:var(--green)}
+.tl small{color:var(--soft)}
+.case{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:18px}
+.case h3{margin-bottom:8px}.case p{color:var(--soft);font-size:15px}
+.disc{margin-top:16px;padding:12px 14px;border-left:4px solid var(--mari);background:var(--card);max-width:72ch}
+.hero{background:var(--mari);color:#14110a}
+.hero .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);gap:clamp(28px,5vw,72px);align-items:center}
+.hero .lede{color:#3b3018}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+.facts{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:22px;font-weight:700;font-size:15px}
+.facts span::before{content:"✓ ";color:var(--green)}
+@media(max-width:880px){.hero .in{grid-template-columns:minmax(0,1fr)}}
+
+.phone{justify-self:center;width:min(100%,360px);background:#14110a;border-radius:38px;padding:14px;box-shadow:16px 20px 0 #0b5a43}
+.screen{background:#fbfaf6;color:#10201a;border-radius:28px;overflow:hidden;min-height:560px;display:flex;flex-direction:column}
+.screen header{background:#0b5a43;color:#fff;padding:14px 18px;display:flex;justify-content:space-between;font-weight:700}
+.screen header span{font-weight:500;font-size:14px;opacity:.9}
+.sb{padding:18px;flex:1;display:flex;flex-direction:column;gap:10px}
+.sb .muted{color:#4a5d55;font-size:14px}
+.sb h3{font-size:20px}
+.opt{font:inherit;font-weight:600;text-align:left;min-height:48px;padding:11px 14px;border-radius:12px;border:0;background:#e3f4ec;color:#10201a;cursor:pointer;width:100%}
+.opt:hover{background:#cdeadb}
+.go{font:inherit;font-weight:700;min-height:52px;border-radius:12px;border:0;background:#0b5a43;color:#fff;cursor:pointer;width:100%}
+.go.ghost{background:transparent;color:#0b5a43;border:2px solid #0b5a43}
+.big{font-size:52px;font-weight:800;color:#0b5a43;line-height:1}
+.r{border-top:1px solid #d9e3de;padding-top:8px;font-size:14px}
+.r b{display:block}.ok{color:#0b5a43}.no{color:#b4232f}
+.sample{font-size:13px;color:#4a5d55;text-align:center;margin-top:12px}
+
+.flow{background:var(--green);color:#fff}
+.flow .lede{color:#cfe8dc}
+.blocks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:34px;counter-reset:b}
+.blk{background:#fff;color:#14110a;border-radius:10px;padding:18px;position:relative}
+.blk:not(:last-child)::after{content:"→";position:absolute;right:-13px;top:18px;font-weight:800;color:var(--mari);font-size:20px}
+.blk h3{margin-bottom:6px}
+.blk p{font-size:15px;color:#4f4636}
+.blk small{display:block;margin-top:10px;font-weight:700;color:var(--green);font-size:13px}
+@media(max-width:980px){.blocks{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.blk::after{display:none}}
+@media(max-width:560px){.blocks{grid-template-columns:minmax(0,1fr)}}
+.understand{margin-top:26px;display:grid;gap:6px;font-size:17px}
+.understand b{color:var(--mari)}
+
+.packs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:32px}
+@media(max-width:900px){.packs{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(max-width:560px){.packs{grid-template-columns:minmax(0,1fr)}}
+.pk{border:2px solid var(--line);border-radius:12px;padding:20px;background:var(--card)}
+.pk .st{display:inline-block;font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--greenpale);color:var(--green);margin-bottom:12px}
+.pk .lv{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.pk .lv span{font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px;border:1.5px solid var(--green);color:var(--green)}
+.pk .ex{margin-top:12px;padding:10px 12px;border-radius:8px;background:light-dark(#fff8e6,#221b0c);font-size:14px}.pk .ex a{color:var(--green);font-weight:700}
+.secttl{margin-top:30px;font-size:22px}
+.pk p{color:var(--soft);margin-top:6px;font-size:15px}
+.pk ul{margin:12px 0 0;padding-left:18px;font-size:15px}
+.pk.left{border-style:dashed}
+
+.explore{background:light-dark(#fff8e6,#16120a)}
+.exnote{max-width:70ch;margin-top:14px;padding:12px 14px;border-left:4px solid var(--green);background:var(--card)}
+.exnote.warn{border-color:var(--mari)}
+.exk{margin-top:30px}.exk h3{font-size:22px;margin-bottom:12px}
+.exgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media(max-width:900px){.exgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(max-width:560px){.exgrid{grid-template-columns:minmax(0,1fr)}}
+.exc{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:8px}
+.exc h4{margin:0;font-size:18px;line-height:1.2}
+.exc p{font-size:15px;color:var(--soft)}
+.exc .st{font-weight:700;color:light-dark(#8a5a00,#ffd27a);font-size:14px}
+.exc ul{margin:0;padding-left:18px;font-size:15px}
+.exc .src{font-size:13px}.exc .src a{color:var(--green)}
+.upi{background:var(--greenpale)}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 28px;margin-top:30px}
+@media(max-width:820px){.steps{grid-template-columns:minmax(0,1fr)}}
+.steps div{border-top:4px solid var(--green);padding-top:12px}
+.steps p{color:var(--soft);margin-top:6px}
+
+.sec{background:var(--black);color:#fff}
+.sec .lede{color:#d7ccb1}
+table{border-collapse:collapse;width:100%;font-size:15px;margin-top:28px}
+th,td{border-bottom:1px solid #3a3220;padding:10px;text-align:left;vertical-align:top}
+th{color:var(--mari)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid #3a3220}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:700;color:var(--mari)}.stack td:empty{display:none}}
+
+.loop{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-top:30px}
+@media(max-width:980px){.loop{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){.loop{grid-template-columns:minmax(0,1fr)}}
+.loop div{background:var(--card);border:2px solid var(--line);border-radius:10px;padding:16px}
+.loop b{display:block;font-size:17px;margin-bottom:4px;color:var(--green)}
+.loop p{font-size:15px;color:var(--soft)}
+
+.price{background:var(--mari);color:#14110a}
+.price .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:center}
+@media(max-width:820px){.price .in{grid-template-columns:minmax(0,1fr)}}
+.plans{display:grid;gap:12px}
+.plan{background:#fff;border-radius:10px;padding:16px 18px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.plan b{font-size:18px}.plan span{color:#4f4636}
+.cmd{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;background:#14110a;color:#f6efdd;border-radius:8px;padding:14px 16px;margin-top:14px}
+.cmd pre{margin:0;font:15px/1.7 ui-monospace,Menlo,Consolas,monospace}
+.copy{min-height:44px;padding:0 16px;border-radius:6px;border:2px solid var(--mari);background:transparent;color:inherit;font:inherit;font-weight:700;cursor:pointer}
+footer{background:var(--black);color:#d7ccb1;font-size:14px}
+footer .in{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between;align-items:center}
+footer .logo{color:#fff;font-size:17px;margin:0}
+</style>
+</head>
+<body>
+<nav><div class="in">
+  <a class="logo" href="#top"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#ffbf2e"/><path d="M7 22c4-1 7-4 9-9 2 5 5 8 9 9-3 1-6 1-9 4-3-3-6-3-9-4z" fill="#14110a"/><circle cx="16" cy="10" r="2.4" fill="#0b5a43"/></svg>LearnHawk</a>
+  <div class="links"><a href="#how">How it works</a><a href="#packs">Tracks</a><a href="#gaps">Gap finder</a><a href="#practice">Expert practice</a><a href="#explore">Explore</a><a href="#safety">Safety</a></div>
+  <label class="toggle" title="Global shows content for anyone; Local adds India-specific content"><span>Global</span><input id="scope" type="checkbox" role="switch" aria-label="Show Local (India) content" checked><i></i><span>Local</span></label>
+</div></nav>
+
+<section class="hero band" id="top"><div class="in">
+  <div>
+    <h1>Learn something useful in five minutes</h1>
+    <p class="lede">Open LearnHawk, tap once, answer five questions, and get your score and what to do tomorrow straight away. One simple app for shop owners, artisans, homemakers, data engineers and anyone learning AI, ML or architecture, with desi food and health in every track. The AI runs on your own phone or laptop, not on our server.</p>
+    <div class="cta"><a class="btn solid" href="#try">Try a lesson</a><a class="btn" href="#how">How it works</a></div>
+    <div class="facts"><span>Free</span><span>Every track switched on</span><span>Phone or Google sign-up</span><span>AI on your device</span></div>
+  </div>
+  <div class="phone" id="try" aria-label="Try a LearnHawk lesson">
+    <div class="screen"><header>LearnHawk<span id="ph-streak">Lesson preview</span></header><div class="sb" id="ph"></div></div>
+    <p class="sample">A real lesson from the packs. Nothing you tap here is saved.</p>
+  </div>
+</div></section>
+
+<section class="flow band" id="how"><div class="in">
+  <h2>Five lego blocks, one simple app</h2>
+  <p class="lede">Each block works alone and plugs into the one beside it. A new group of people is just a new track pack on the same engine.</p>
+  <div class="blocks" id="blocks"></div>
+  <div class="understand">
+    <p><b>What to understand:</b> the engine stays the same; only the track pack changes from one group of people to another.</p>
+    <p><b>Bigger picture:</b> skilling programmes bring learners in through Phone ID, and the topics they need arrive as new track packs.</p>
+  </div>
+</div></section>
+
+<section class="band" id="packs"><div class="in">
+  <h2>Six tracks and Learn architecture, all switched on</h2>
+  <p class="lede">The Global / Local switch at the top works like the on/off toggles in Airflow or dbt. Local adds India-specific lessons, Explore and Expert practice; content common to both shows in both, once.</p>
+  <p class="lede">Pick any track. Data engineers, AI, ML and Learn architecture each have Basics, Intermediate and Advanced levels. Every track shows Explore: desi food and health. Lessons are in simple English.</p>
+  <div class="packs" id="packlist"></div>
+</div></section>
+
+<section class="band" id="gaps"><div class="in">
+  <h2>Find my gaps, then plan my time</h2>
+  <p class="lede">Tell LearnHawk what you already know. It finds where you are weak from your own scores, then shows what industry and daily life expect now, starting next to what you know. Heard of LLMs but not SLMs? It shows SLMs first. Then pick minutes a day or a number of hours, and it lays the gaps on a timeline.</p>
+  <div class="gp">
+    <div><h3>Example: "I know LLMs and some Spark"</h3><div class="tl" id="gapdemo"></div></div>
+    <div><h3>20 minutes a day</h3><div class="tl" id="plandemo"></div></div>
+  </div>
+  <p class="lede" style="font-size:14px">Every expectation names its source and date. What you tell it stays on your device and is never sent to an AI model.</p>
+</div></section>
+
+<section class="band upi" id="practice" data-scope="local"><div class="in">
+  <h2>Expert practice: real Indian paperwork, made-up data</h2>
+  <p class="lede">Practise the forms people pay experts for: a GSTR-3B return, a cashless health claim, a PM-KISAN check. Score 4 of 5 and you get a practice badge signed on your device.</p>
+  <div class="packs" id="cases"></div>
+  <p class="disc">Practice only, with made-up data. Nothing is filed, claimed or applied for, and it is not tax, legal or insurance advice. A badge records practice, not a qualification.</p>
+</div></section>
+
+<section class="explore band" id="explore"><div class="in">
+  <h2>Explore desi food, seeds and crafts around Vizag</h2>
+  <p class="scopenote">Explore Vizag is Local content. Switch to Local to see it.</p>
+  <p class="lede" data-scope="local">One Explore section for every learner, whatever their track. Millets and desi seeds with their health notes, Shabari-style bhojan, crafts like Etikoppaka toys, and the festivals where you can taste and buy them. Every fact links to its source.</p>
+  <div data-scope="local"><p class="exnote" id="ex-bhojan"></p>
+  <p class="exnote warn" id="ex-health"></p>
+  <div id="ex"></div></div>
+  <p class="lede">Artisans, home cooks and seed savers can choose to show their work in the app: a name, what they make and their town. No phone numbers or emails are shown. <span id="ex-checked"></span></p>
+</div></section>
+
+<section class="upi band"><div class="in">
+  <h2>Simple like UPI</h2>
+  <p class="lede">LearnHawk copies what made UPI spread: one simple identity, a tap to act, and something that works for everyone.</p>
+  <div class="steps" id="upi"></div>
+</div></section>
+
+<section class="band" id="feedback"><div class="in">
+  <h2>LearnHawk updates itself from feedback, inside guardrails</h2>
+  <p class="lede">A thumbs up or down after each lesson, or a note about the app. When enough different people raise the same thing, AI drafts a fix and it goes live by itself, but only after it passes every check below. The app never rewrites its own code.</p>
+  <div class="loop" id="loop"></div>
+</div></section>
+
+<section class="sec band" id="safety"><div class="in">
+  <h2>Safety built from the Hawk family</h2>
+  <p class="lede">Every text that goes to an AI model passes a prompt-injection guard first, because a note, a lesson or a document can hide instructions. These blocks come from LearnHawk's sister tools.</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>Block</th><th>From</th><th>What it does in LearnHawk</th></tr></thead><tbody id="safe"></tbody></table></div>
+</div></section>
+
+<section class="price band" id="price"><div class="in">
+  <div>
+    <h2>Free for everyone</h2>
+    <p class="lede">Every track, level and section is free, so nobody hesitates to try it. Passes plug into the payments block, with UPI and cards through Paddle.</p>
+    <div class="cmd"><pre><code>learnhawk demo</code></pre><button class="copy" type="button" data-copy="learnhawk demo">Copy</button></div>
+    <p class="lede" style="font-size:14px">For developers: runs the whole loop on test data with a pretend on-device model.</p>
+  </div>
+  <div class="plans" id="plans"></div>
+</div></section>
+
+<footer class="band"><div class="in">
+  <span class="logo">LearnHawk</span>
+  <span>Part of the Hawk family: <a href="https://chetan864.github.io/answerhawk/" target="_blank" rel="noopener">AnswerHawk</a>, <a href="https://chetan864.github.io/triagehawk/" target="_blank" rel="noopener">TriageHawk</a>, <a href="https://chetan864.github.io/" target="_blank" rel="noopener">TokenHawk</a>, <a href="https://chetan864.github.io/pipehawk/" target="_blank" rel="noopener">PipeHawk</a> and <a href="https://chetan864.github.io/parityhawk/" target="_blank" rel="noopener">ParityHawk</a>.</span>
+  <span>Learning only: not tax, legal, medical or investment advice. For people aged 18 and over.</span>
+</div></footer>
+
+<script>
+{
+const DATA = {"business_owners": {"title": "Business owners", "lesson": {"id": "gst_basics", "title": "GST basics", "minutes": 5, "questions": [{"id": "q1", "q": "A business in Telangana sells only goods. When does it usually have to register for GST?", "options": ["Never", "When yearly sales cross ₹40 lakh", "From its very first sale", "When yearly sales cross ₹5 crore"], "answer": 1, "why": "For businesses that sell only goods, the usual limit is ₹40 lakh of sales in a year (lower in a few special category states). Some must register from the start, such as those selling to other states, so check your case with a CA."}, {"id": "q2", "q": "How many characters does a GSTIN (GST number) have?", "options": ["10", "12", "15", "16"], "answer": 2, "why": "A GSTIN has 15 characters. It starts with the 2-digit state code (36 for Telangana) and contains the business's PAN."}, {"id": "q3", "q": "Which GST return is the summary return where you pay the tax?", "options": ["ITR-1", "GSTR-3B", "GSTR-1", "Form 16"], "answer": 1, "why": "GSTR-1 lists your sales invoices. GSTR-3B is the summary return where you work out and pay the tax for the period."}, {"id": "q4", "q": "What is input tax credit?", "options": ["A discount for paying early", "A refund of income tax", "GST you paid on business purchases, set off against GST you collect on sales", "A loan from the government"], "answer": 2, "why": "If you pay ₹180 GST when buying stock and collect ₹300 GST when selling, you usually pay only the ₹120 difference. That ₹180 is input tax credit."}, {"id": "q5", "q": "Under the GST composition scheme, a small business:", "options": ["Pays a fixed low rate on its sales and can't claim input tax credit", "Pays no tax at all", "Must file a return every day", "Can charge GST on every invoice"], "answer": 0, "why": "Composition is a simpler scheme for small businesses (sales up to ₹1.5 crore for most goods sellers). It is easier, but you can't collect GST from customers or claim input tax credit."}], "scope": "local"}}, "artisans": {"title": "Artisans", "lesson": {"id": "pricing", "title": "Pricing your work", "minutes": 5, "questions": [{"id": "q1", "q": "Your price for a handmade piece should cover:", "options": ["Only the materials", "Whatever the neighbour charges", "Only your time", "Materials, your time, other costs and a profit"], "answer": 3, "why": "Add the cost of materials, the hours you worked, a share of costs like electricity and transport, and then your profit."}, {"id": "q2", "q": "A saree takes 20 hours. You want ₹100 for each hour. What is your labour cost?", "options": ["₹20,000", "₹2,000", "₹200", "₹1,000"], "answer": 1, "why": "20 hours × ₹100 = ₹2,000. Add materials and other costs on top of this."}, {"id": "q3", "q": "A wholesaler offers less per piece than a direct buyer. Why might you still say yes?", "options": ["There is never a reason", "They buy many pieces at once and pay for a steady flow", "They always pay more later", "It is the law"], "answer": 1, "why": "Lower price per piece can still work if the order is large and regular. Check that the price is still above your cost."}, {"id": "q4", "q": "A buyer wants a price below your cost. What happens if you agree?", "options": ["The government pays the difference", "You lose money on every piece", "You make more profit", "Nothing changes"], "answer": 1, "why": "Selling below cost means each sale takes money out of your pocket. Offer a smaller or simpler design instead."}, {"id": "q5", "q": "Yarn prices went up. What should you do?", "options": ["Stop selling", "Work out your cost again, update your price and tell regular buyers early", "Keep the old price forever", "Use worse yarn without telling anyone"], "answer": 1, "why": "Recalculate, then explain the change to regular buyers ahead of time. Most understand when you are honest and early."}], "scope": "common"}}, "homemakers": {"title": "Homemakers", "lesson": {"id": "kitchen_skills", "title": "Kitchen skills", "minutes": 5, "questions": [{"id": "q1", "q": "Why rinse rice before cooking?", "options": ["To add flavour", "There is no reason", "To wash off extra starch so the rice is less sticky", "To make it cook faster"], "answer": 2, "why": "Rinsing removes loose starch and dust, so cooked grains stay separate."}, {"id": "q2", "q": "Why cut vegetables to the same size?", "options": ["It looks the same either way", "So they cook evenly", "To make them taste sweeter", "To save gas only"], "answer": 1, "why": "Same-size pieces finish cooking together, so none are raw or mushy."}, {"id": "q3", "q": "What should you do with leftover cooked rice?", "options": ["Leave it out overnight", "Keep it in the pressure cooker for two days", "Reheat it many times", "Cool it and put it in the fridge within about two hours"], "answer": 3, "why": "Cooked rice left warm for long can grow germs that make people ill. Cool it quickly and refrigerate it."}, {"id": "q4", "q": "What should you check before using a pressure cooker?", "options": ["That the whistle is removed", "The rubber gasket and the steam vent are clean and in good shape", "That it is very full", "Nothing"], "answer": 1, "why": "A blocked vent or worn gasket is unsafe. Do not fill past the marked level."}, {"id": "q5", "q": "How long should you wash hands with soap before cooking?", "options": ["2 seconds", "Only if they look dirty", "Water alone is enough", "At least 20 seconds"], "answer": 3, "why": "Twenty seconds with soap removes most germs. Wash again after touching raw meat or eggs."}], "scope": "common"}}, "data_engineers": {"title": "Data engineers", "lesson": {"id": "de_basics", "title": "Data engineering basics", "minutes": 5, "level": "basics", "questions": [{"id": "q1", "q": "What does ETL stand for?", "options": ["Extract, transform, load", "Edit, test, launch", "Encrypt, transfer, log", "Export, tag, list"], "answer": 0, "why": "ETL pulls data from sources, cleans and reshapes it, then loads it into a warehouse. ELT loads first and transforms inside the warehouse."}, {"id": "q2", "q": "An INNER JOIN of customers and orders returns:", "options": ["Only customers that have at least one matching order", "Every customer, with or without orders", "Every order, even with no customer", "Nothing unless the tables are the same size"], "answer": 0, "why": "INNER JOIN keeps only rows that match on both sides. LEFT JOIN would keep every customer and fill missing orders with NULL."}, {"id": "q3", "q": "How is a data lake different from a data warehouse?", "options": ["They are the same thing", "A lake is only for images", "A warehouse cannot run SQL", "A lake stores raw files of any shape; a warehouse stores cleaned, structured tables for reporting"], "answer": 3, "why": "Lakes keep raw data cheaply in files; warehouses hold modelled tables tuned for fast analytical queries."}, {"id": "q4", "q": "Which job is batch processing rather than streaming?", "options": ["Updating a live delivery map", "Alerting on a server error as it happens", "A nightly job that totals yesterday's sales", "Flagging a card payment as fraud within a second"], "answer": 2, "why": "Batch handles data in chunks on a schedule. Streaming handles each event as it arrives."}, {"id": "q5", "q": "Why is Parquet often better than CSV for analytics?", "options": ["It has no data types", "It cannot be compressed", "It stores data by column and compresses it, so queries read less", "It is easier to open in Notepad"], "answer": 2, "why": "Columnar files let a query read only the columns it needs, and they compress well, which saves time and cost."}], "scope": "common"}}, "ai": {"title": "AI", "lesson": {"id": "what_is_ai", "title": "What AI is", "minutes": 5, "questions": [{"id": "q1", "q": "How does a chat AI (a large language model) write its answers?", "options": ["It learned patterns from lots of text and predicts the next words", "It looks up a single correct answer in a book", "A person types every reply", "It reads your mind"], "answer": 0, "why": "It predicts likely words from patterns in its training text. That is powerful, but it is not the same as knowing."}, {"id": "q2", "q": "An AI gives a confident answer about a government scheme. What should you do?", "options": ["Pay the fee it mentions", "Check it on the official website before acting", "Trust it completely", "Share it widely at once"], "answer": 1, "why": "AI can be confidently wrong. For money, health and government matters, check the official source."}, {"id": "q3", "q": "What makes a good request to an AI?", "options": ["Many questions at once with no context", "Only emojis", "A clear task, some context and the format you want", "One word"], "answer": 2, "why": "For example: 'Write a two-line WhatsApp message to my customers about Sunday's offer, friendly tone.'"}, {"id": "q4", "q": "What is good about AI that runs on your own phone?", "options": ["It needs no battery", "It knows today's news", "Your words do not need to leave your phone", "It never makes mistakes"], "answer": 2, "why": "On-device AI keeps your questions private, but it is smaller than cloud AI and may know less."}, {"id": "q5", "q": "Which task suits AI well?", "options": ["Choosing a bank PIN", "Drafting a first version of a message that you then check", "Making a final legal decision", "Giving a medicine dose without a doctor"], "answer": 1, "why": "AI is a good helper for drafts and explanations. Important decisions stay with you and the right expert."}], "level": "basics", "scope": "common"}}, "ml": {"title": "ML", "lesson": {"id": "ml_basics", "title": "Machine learning basics", "minutes": 5, "level": "basics", "questions": [{"id": "q1", "q": "In supervised learning, the model learns from:", "options": ["Data with no answers at all", "Rewards in a game only", "A list of rules a person wrote", "Examples that come with the right answer (labels)"], "answer": 3, "why": "Labelled examples, like past loans marked repaid or not, teach the model to predict the label for new cases."}, {"id": "q2", "q": "Predicting a house price is which kind of task?", "options": ["Clustering", "Sorting", "Regression", "Classification"], "answer": 2, "why": "Regression predicts a number. Classification predicts a category, such as spam or not spam."}, {"id": "q3", "q": "Why keep a test set the model never sees during training?", "options": ["To make training faster", "To store backups", "Because the model can't read it", "To measure how well it works on new data"], "answer": 3, "why": "Scoring on training data is too kind. A held-out test set shows real-world performance."}, {"id": "q4", "q": "A model scores 99% on training data but 60% on new data. This is:", "options": ["Underfitting", "Perfect learning", "A data leak only", "Overfitting"], "answer": 3, "why": "It memorised the training examples instead of learning general patterns. More data, simpler models or regularisation help."}, {"id": "q5", "q": "Grouping customers by buying habits without any labels is:", "options": ["Unsupervised learning (clustering)", "Supervised learning", "Regression", "Reinforcement learning"], "answer": 0, "why": "Clustering finds natural groups in unlabelled data, for example with k-means."}], "scope": "common"}}, "architecture": {"title": "Learn architecture", "lesson": {"id": "arch_basics", "title": "Architecture basics", "minutes": 5, "level": "basics", "questions": [{"id": "q1", "q": "What is software architecture?", "options": ["The colour of the app", "The programming language only", "The office building", "How a system is split into parts and how those parts talk to each other"], "answer": 3, "why": "Good architecture makes a system easy to change, test and grow, like lego blocks."}, {"id": "q2", "q": "A monolith is:", "options": ["A type of server rack", "One application deployed as a single unit", "Many small services deployed separately", "A database only"], "answer": 1, "why": "Monoliths are simple to start with. Microservices split the app into services that deploy on their own."}, {"id": "q3", "q": "What is an API?", "options": ["A kind of database table", "A password manager", "An agreed way for one program to ask another for data or actions", "A design for a web page"], "answer": 2, "why": "An API is a contract: as long as it stays the same, each side can change its insides freely."}, {"id": "q4", "q": "Why add a cache?", "options": ["To make data permanent", "To encrypt data", "To slow down users", "To keep frequent answers close by so they come back faster"], "answer": 3, "why": "A cache saves repeat work. The hard part is keeping it fresh when the data changes."}, {"id": "q5", "q": "In client-server design, the client is:", "options": ["The person paying", "A backup copy", "The app or browser that asks; the server is the system that answers", "Always a database"], "answer": 2, "why": "A phone app (client) calls a server, which does the work and returns results."}], "scope": "common"}}};
+const EXPLORE = {"id": "vizag_desi", "title": "Explore: desi seeds, food and crafts around Vizag", "region": "Visakhapatnam, Anakapalli and Alluri Sitharama Raju (Araku) districts, Andhra Pradesh", "language": "en", "checked": "2026-12-19", "health_note": "General nutrition information, not medical advice. Check with a doctor if you have a health condition, diabetes, kidney problems or a food allergy.", "bhojan_note": "Shabari-style bhojan, as LearnHawk uses it: simple, traditional desi food, made from local and forest produce and served with care, in the spirit of Shabari's offering to Rama in the Ramayana.", "items": [{"id": "ragi", "kind": "seed_food", "title": "Ragi (finger millet, ragulu)", "summary": "A millet grown in the Araku hills. Ragi Chapati is on the Araku Kouni tribal millet menu.", "health": [{"claim": "About 344 mg of calcium in 100 g, far more than rice or wheat.", "source": "apeda_millets"}, {"claim": "Millets have no gluten and a low glycaemic index.", "source": "pib_millets_2023"}], "sources": ["apeda_millets", "pib_millets_2023", "dc_araku_kouni"]}, {"id": "korra", "kind": "seed_food", "title": "Korra (foxtail millet)", "summary": "Korra Payasam, a sweet made from foxtail millet, is on the Araku Kouni menu.", "health": [{"claim": "About 12.3 g of protein in 100 g.", "source": "apeda_millets"}, {"claim": "Millets have no gluten and a low glycaemic index.", "source": "pib_millets_2023"}], "sources": ["apeda_millets", "pib_millets_2023", "dc_araku_kouni"]}, {"id": "samalu", "kind": "seed_food", "title": "Samalu (little millet)", "summary": "Samala Pulihora, a tamarind rice made with little millet, is on the Araku Kouni menu.", "health": [{"claim": "Described in a 2021 review as rich in phosphorus and iron.", "source": "saini_2021"}, {"claim": "Millets have no gluten and a low glycaemic index.", "source": "pib_millets_2023"}], "sources": ["saini_2021", "pib_millets_2023", "dc_araku_kouni"]}, {"id": "sajja", "kind": "seed_food", "title": "Sajjalu (pearl millet)", "summary": "A hardy millet that grows with little water.", "health": [{"claim": "About 8 mg of iron in 100 g.", "source": "apeda_millets"}, {"claim": "Millets have no gluten and a low glycaemic index.", "source": "pib_millets_2023"}], "sources": ["apeda_millets", "pib_millets_2023"]}, {"id": "araku_kouni", "kind": "bhojan", "title": "Araku Kouni tribal millet menu", "summary": "Called the state's first tribal millet-based menu. Dishes: Korra Payasam, Ragi Chapati, Samala Pulihora, Kantla Ambali, Corn Vada and Toor Dal Curry. Served first at the government Haritha restaurants in Alluri Sitharama Raju district, launched in March 2026.", "sources": ["dc_araku_kouni"]}, {"id": "bamboo_chicken", "kind": "bhojan", "title": "Bongulo chicken (bamboo chicken)", "summary": "An Adivasi dish of the Araku hills: chicken marinated with salt, chilli, turmeric, ginger-garlic and coriander, packed into a fresh bamboo stem with forest leaves and roasted over a wood fire, with no oil. Sold at roadside huts near Araku.", "sources": ["tnm_bamboo_chicken"]}, {"id": "araku_coffee", "kind": "bhojan", "title": "Araku Valley Arabica coffee", "summary": "Grown by tribal farmers at 900 to 1,100 metres in the Visakhapatnam hills and Odisha, using organic manure and organic pest control. Has a GI (Geographical Indication) tag since 2019.", "sources": ["pib_araku_coffee"]}, {"id": "etikoppaka", "kind": "craft", "title": "Etikoppaka wooden toys (Etikoppaka Bommalu)", "summary": "Lacquered toys from Etikoppaka village on the Varaha river, near Vizag. Made from soft Ankudi wood and coloured with natural dyes from seeds, bark, roots and leaves mixed with lac. Has a GI tag (2017). Now also jewellery, kitchenware and decor.", "sources": ["handicrafts_etikoppaka", "hans_etikoppaka_gi"]}, {"id": "old_seeds_festival", "kind": "event", "title": "Old Seeds Festival, Killoguda near Araku", "summary": "Farmers swap heirloom seeds, with 150+ stalls, millet and wild-greens tribal food, Dhimsa dance and seed saviour awards. The 17th edition was on 28 and 29 April 2026.", "status": "held yearly; the 2027 date is not announced yet", "sources": ["dc_old_seeds_2026"]}, {"id": "vizag_organic_mela", "kind": "event", "title": "Visakhapatnam Organic Mela", "summary": "Natural farmers sell chemical-free produce, millet foods, pickles, vadiyalu and appadalu, with terrace-garden stalls. The 6th edition ran 4 to 7 December 2025 at Andhra University engineering college grounds.", "status": "a 2026 edition is not confirmed", "sources": ["dc_organic_mela_2025"]}, {"id": "araku_utsav", "kind": "event", "title": "Araku Utsav", "summary": "Tribal culture, traditional food stalls, handicrafts and coffee tourism. Ran 29 January to 1 February 2026 as the finale of Visakha Utsav.", "status": "past; the next date is not announced", "sources": ["dc_visakha_utsav_2026"]}, {"id": "visakha_utsav_2026", "kind": "event", "title": "Visakha Utsav (next edition)", "summary": "A local news site says the next Visakha Utsav is planned for December 2026, with local food among the events.", "status": "dates not announced as of 11 December 2026; check before you travel", "sources": ["vizagforever_utsav"]}, {"id": "pesa_mahotsav", "kind": "event", "title": "PESA Mahotsav, Visakhapatnam", "summary": "The Ministry of Panchayati Raj held a two-day festival from 23 December 2025, with exhibitions of tribal food products, handicrafts and artworks.", "status": "past; a 2026 edition is not confirmed", "sources": ["air_pesa_2025"]}], "sources": {"apeda_millets": {"name": "APEDA Millet Portal, nutrient table citing NIN/ICMR", "url": "https://apeda.gov.in/milletportal/about_us.html", "date": "undated"}, "pib_millets_2023": {"name": "PIB, International Year of Millets: India Leading the Way", "url": "https://static.pib.gov.in/WriteReadData/specificdocs/documents/2023/mar/doc2023318173501.pdf", "date": "2023-03-18"}, "saini_2021": {"name": "Saini et al., Potential of underutilized millets as Nutri-cereal, J Food Sci Technol", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8479015", "date": "2021"}, "dc_araku_kouni": {"name": "Deccan Chronicle, AP CM launches Araku Kouni tribal millet menu", "url": "https://www.deccanchronicle.com/southern-states/andhra-pradesh/ap-cm-launches-araku-kouni-tribal-millet-menu-1943436", "date": "2026-03-12"}, "tnm_bamboo_chicken": {"name": "The News Minute, How the Araku Valley's famous bamboo chicken is made", "url": "https://www.thenewsminute.com/andhra-pradesh/forest-love-how-araku-valleys-famous-bamboo-chicken-made-70343", "date": "2017-10-21"}, "pib_araku_coffee": {"name": "PIB, GI tag for Araku Valley Arabica coffee", "url": "https://pib.gov.in/PressReleasePage.aspx?PRID=1569831", "date": "2019-03-29"}, "handicrafts_etikoppaka": {"name": "Office of the Development Commissioner (Handicrafts), Etikoppaka Toys", "url": "https://handicrafts.gov.in/crafts/All_Crafts/Craft_Categories/Miscellaneous/Figurines&Toys/Etikoppaka_Toys/EtikoppakaWebPage.html", "date": "undated"}, "hans_etikoppaka_gi": {"name": "The Hans India, Etikoppaka toys get GI tag", "url": "https://thehansindia.com/posts/index/Andhra-Pradesh/2017-11-03/Etikoppaka-toys-get-GI-tag-artisans-cheer/337166", "date": "2017-11-03"}, "dc_old_seeds_2026": {"name": "Deccan Chronicle, Araku Valley set for 17th Old Seeds Festival", "url": "https://www.deccanchronicle.com/southern-states/andhra-pradesh/araku-valley-set-for-17th-old-seeds-festival-1953151", "date": "2026-04-27"}, "dc_organic_mela_2025": {"name": "Deccan Chronicle, Vizag Organic Mela draws crowds", "url": "https://www.deccanchronicle.com/southern-states/andhra-pradesh/vizag-organic-mela-draws-crowds-1921716", "date": "2025-12-05"}, "dc_visakha_utsav_2026": {"name": "Deccan Chronicle, Cultural shows light up beach on day 2 of Visakha Utsav", "url": "https://www.deccanchronicle.com/southern-states/andhra-pradesh/cultural-shows-light-up-beach-on-day-2-of-visakha-utsav-1932677", "date": "2026-01-25"}, "vizagforever_utsav": {"name": "Vizag Forever, Visakha Utsav planned for December", "url": "https://www.vizagforever.com/post/visakha-utsav-planned-for-december", "date": "2026-12-11"}, "air_pesa_2025": {"name": "All India Radio News, PESA Mahotsav begins in Visakhapatnam", "url": "https://www.newsonair.gov.in/ministry-of-panchayati-raj-begins-two-day-pesa-mahotsav-in-visakhapatnam", "date": "2025-12-23"}}, "scope": "local"};
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const blocks = [
+  ["Phone ID","Sign up with a phone number or a Google account. No forms.","Stored as a salted hash"],
+  ["Track pack","Lessons for one group of people, checked before they go live.","7 packs, all on"],
+  ["Lesson engine","One tap opens today's five questions. Pick Basics, Intermediate or Advanced.","Injection guard on every text"],
+  ["Instant score","Your score, what you missed and why, and tomorrow's lesson.","Days-in-a-row streak"],
+  ["UPI pass","Everything is free. UPI and card passes through Paddle plug in here.","Payments block"]];
+document.getElementById("blocks").innerHTML = blocks.map(b => `<div class="blk"><h3>${b[0]}</h3><p>${b[1]}</p><small>${b[2]}</small></div>`).join("");
+
+const LEVELS = ["Basics", "Intermediate", "Advanced"];
+const packs = [
+  ["Everyday tracks","Business owners","Sales, GST and marketing for shop and small business owners.",["GST basics","Selling more","Marketing on a small budget"],false],
+  ["Everyday tracks","Artisans","Pricing, product photos and selling online, in simple English.",["Pricing your work","Product photos with a phone","Selling online"],false],
+  ["Everyday tracks","Homemakers","Cooking skills and buying guides for clothes and home items.",["Kitchen skills","Smart buying"],false],
+  ["Tech tracks","Data engineers","From ETL basics to scaling pipelines, plus a path into AI/ML and FDE roles.",["Data engineering basics","Core concepts for interviews","Scaling pipelines","Into AI/ML and FDE roles"],true],
+  ["Tech tracks","AI","What AI is, staying safe, working with models, and AI agents.",["What AI is","Staying safe with AI","Working with AI models","AI agents, evaluation and safety"],true],
+  ["Tech tracks","ML","Machine learning from first models to running ML in production.",["Machine learning basics","Training and evaluating models","ML in production"],true],
+  ["Learn architecture","Learn architecture","How systems are put together, lego-block style.",["Architecture basics","Designing for scale","Advanced architecture patterns"],true]];
+const secs = [...new Set(packs.map(p => p[0]))];
+document.getElementById("packlist").outerHTML = secs.map(sec => `<h3 class="secttl">${sec}</h3><div class="packs">` + packs.filter(p => p[0] === sec).map(p => `<div class="pk"><span class="st">On</span><h3>${p[1]}</h3><p>${p[2]}</p><ul>${p[3].map(l => `<li>${l}</li>`).join("")}</ul>` +
+  (p[4] ? `<div class="lv">${LEVELS.map(l => `<span>${l}</span>`).join("")}</div>` : "") +
+  `<div class="ex" data-scope="local">Explore food and health: millets like ragi and korra, desi bhojan and festivals. <a href="#explore">Open Explore</a></div></div>`).join("") + `</div>`).join("");
+
+const upi = [
+  ["One simple ID","Sign up with a phone number or a Google account."],
+  ["A tap to act","One tap opens today's five questions, like scan and pay."],
+  ["QR anywhere","Scan a code on a poster, in a class or at a craft fair to open that lesson."],
+  ["Instant result","A score and tomorrow's lesson right away, like a payment confirmation."],
+  ["Works for everyone","Simple English, one tap, in any phone or laptop browser."],
+  ["Open to others","Teachers, institutes and craft groups can add packs, checked before they go live."]];
+document.getElementById("upi").innerHTML = upi.map(u => `<div><h3>${u[0]}</h3><p>${u[1]}</p></div>`).join("");
+
+const loop = [
+  ["Guard","Every note passes the injection guard; numbers and emails are removed."],
+  ["Threshold","At least three different people must raise the same thing."],
+  ["Allowed only","Only lesson text and a short list of settings can change. Never code, the guard or payments."],
+  ["Sandbox test","A throwaway copy runs the golden answers and a full lesson before anything goes live."],
+  ["Daily limit","Only a few automatic changes a day, each in the audit log."],
+  ["Auto rollback","If scores drop or down-votes rise, the change rolls back. A kill switch pauses it all."]];
+document.getElementById("loop").innerHTML = loop.map(l => `<div><b>${l[0]}</b><p>${l[1]}</p></div>`).join("");
+
+const safe = [
+  ["Prompt-injection guard","AnswerHawk","Checks every note, lesson and question in English, Hindi and more before the AI sees it, and checks the AI's answer after"],
+  ["Personal data masking","AnswerHawk, PipeHawk","Removes phone numbers, emails, Aadhaar, PAN and UPI ids from feedback"],
+  ["Salted hashing","ParityHawk","Phone numbers and Google ids are never stored as they are"],
+  ["Tamper-evident audit log","AnswerHawk","Records every lesson change and who approved it; any edit breaks the chain"],
+  ["Golden answers check","AnswerHawk","Before a lesson or model change, checks lessons still give the approved answers"],
+  ["Feedback routing","TriageHawk","Sends small fixes to a draft and new lesson ideas to the pack owner, ranked by how many people asked"],
+  ["Retention and purge","All Hawks","Deletes old feedback, voice notes and codes on a schedule"],
+  ["Self-update guardrails","LearnHawk","Automatic fixes only within allowed changes, after a sandbox test, with a daily limit, auto rollback and a kill switch"],
+  ["On-device only","LearnHawk","The AI connector only talks to a model on the same device, and the app only answers on that device"]];
+document.getElementById("safe").innerHTML = safe.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("");
+
+const plans = [["Free","Free","Every track and level, Learn architecture, Explore, instant scores and feedback"],["Pay by UPI","Through Paddle","QR on a laptop, your UPI app on a phone, AutoPay for monthly passes"],["Pay by card","Through Paddle","Cards and wallets, with Paddle as merchant of record"]];
+document.getElementById("plans").innerHTML = plans.map(p => `<div class="plan"><div><b>${p[0]}</b><br><span>${p[2]}</span></div><b>${p[1]}</b></div>`).join("");
+
+{
+  const g = EXPLORE, kinds = {"seed_food": "Desi seeds and grains", "bhojan": "Shabari-style bhojan and local food", "craft": "Crafts", "event": "Food and culture events"};
+  document.getElementById("ex-bhojan").textContent = g.bhojan_note;
+  document.getElementById("ex-health").textContent = g.health_note;
+  document.getElementById("ex-checked").textContent = "Facts checked on " + g.checked + "; dates marked when not confirmed.";
+  const src = id => g.sources[id], link = s => /^https:\/\//.test(s.url) ? `<a href="${esc(s.url)}" rel="noopener noreferrer">${esc(s.name)}${s.date !== "undated" ? " (" + esc(s.date) + ")" : ""}</a>` : esc(s.name);
+  document.getElementById("ex").innerHTML = Object.entries(kinds).map(([k, label]) => {
+    const items = g.items.filter(i => i.kind === k);
+    return `<div class="exk"><h3>${label}</h3><div class="exgrid">` + items.map(it => `<div class="exc"><h4>${esc(it.title)}</h4><p>${esc(it.summary)}</p>` +
+      (it.status ? `<p class="st">${esc(it.status)}</p>` : "") +
+      (it.health ? `<b>Health notes</b><ul>${it.health.map(h => `<li>${esc(h.claim)}</li>`).join("")}</ul>` : "") +
+      `<p class="src">Sources: ${it.sources.map(s => link(src(s))).join(", ")}</p></div>`).join("") + `</div></div>`;
+  }).join("");
+}
+
+const GAPS = {"id": "skills_2026", "title": "What industry and daily life expect now", "checked": "2026-12-19", "note": "Each expectation names its source and date. Anchors are skills a learner may already know; gaps are the newer skills next to them.", "anchors": [{"id": "llm", "name": "Large language models (LLMs)", "aliases": ["llm", "llms", "chatgpt", "large language model", "gpt", "claude", "gemini"], "track": "ai"}, {"id": "ai_tools", "name": "Using AI tools", "aliases": ["ai", "chatbot", "copilot", "ai tools"], "track": "ai"}, {"id": "gst", "name": "GST", "aliases": ["gst", "gstin", "goods and services tax"], "track": "business_owners"}, {"id": "health_insurance", "name": "Health insurance", "aliases": ["health insurance", "mediclaim", "insurance"], "track": "homemakers"}, {"id": "cooking", "name": "Cooking and buying food", "aliases": ["cooking", "kitchen", "rice", "groceries", "food"], "track": "homemakers"}, {"id": "farming", "name": "Farming", "aliases": ["farming", "farmer", "agriculture", "crops"], "track": "artisans"}, {"id": "spark", "name": "Spark and pipelines", "aliases": ["spark", "pyspark", "airflow", "dbt", "etl", "pipeline"], "track": "data_engineers"}], "skills": [{"id": "slm", "name": "Small language models (SLMs)", "scope": "common", "track": "ai", "next_to": ["llm", "ai_tools"], "aliases": ["slm", "slms", "small language model"], "why_now": "NVIDIA researchers argue small models will run most repetitive AI agent tasks, because they are cheaper and faster and can run on a phone or laptop.", "daily_problem": "Run a private assistant on your own laptop that works with no internet.", "lesson": "ai/ai_slm", "source": "nvidia_slm"}, {"id": "mcp", "name": "Model Context Protocol (MCP)", "scope": "common", "track": "ai", "next_to": ["llm", "ai_tools"], "aliases": ["mcp", "model context protocol"], "why_now": "MCP, the open standard for linking AI models to tools and data, moved to the Linux Foundation's Agentic AI Foundation in December 2025.", "daily_problem": "Let an AI assistant read your calendar or files safely, through one standard plug.", "lesson": "ai/ai_slm", "source": "lf_aaif"}, {"id": "prompt_injection", "name": "Prompt injection", "scope": "common", "track": "ai", "next_to": ["llm", "ai_tools", "spark"], "aliases": ["prompt injection", "jailbreak"], "why_now": "Prompt injection is number one (LLM01) in OWASP's 2025 Top 10 risks for LLM applications.", "daily_problem": "Spot a web page or document that hides instructions for your AI assistant.", "lesson": "ai/ai_agents", "source": "owasp_llm_2025"}, {"id": "gstr3b", "name": "GSTR-3B monthly return", "scope": "local", "track": "business_owners", "next_to": ["gst"], "aliases": ["gstr-3b", "gstr3b", "3b return"], "why_now": "Every normal GST taxpayer files GSTR-3B, even in a month with no business; monthly filers by the 20th of the next month.", "daily_problem": "Work out how much GST your shop pays in cash after input tax credit.", "lesson": "business_owners/gst_basics", "practice": "gstr3b_kirana", "source": "gst_gstr3b"}, {"id": "cashless_claims", "name": "Cashless health claims", "scope": "local", "track": "homemakers", "next_to": ["health_insurance"], "aliases": ["cashless", "claim", "tpa"], "why_now": "IRDAI's 2024 master circular asks insurers to decide cashless requests within 1 hour and discharge within 3 hours.", "daily_problem": "Know what to ask the hospital desk when a family member is admitted.", "practice": "cashless_claim", "source": "irdai_2024"}, {"id": "fortified_food", "name": "Fortified food and the +F logo", "scope": "local", "track": "homemakers", "next_to": ["cooking"], "aliases": ["fortified", "fortification", "+f"], "why_now": "Fortified rice with iron, folic acid and vitamin B12 is part of India's plan against anaemia, and fortified foods carry the +F logo.", "daily_problem": "Read a food pack and know whether it is fortified, and when to check with a doctor first.", "lesson": "homemakers/food_labels", "source": "pib_rice_2022"}, {"id": "pm_kisan", "name": "PM-KISAN benefit", "scope": "local", "track": "artisans", "next_to": ["farming"], "aliases": ["pm-kisan", "pm kisan", "kisan samman"], "why_now": "PM-KISAN pays ₹6,000 a year in three instalments to Aadhaar-seeded bank accounts; cultivable land is the main eligibility test.", "daily_problem": "Check what a farming family member can expect and where it is paid.", "practice": "pm_kisan_check", "source": "pib_pmkisan_2025"}], "sources": {"nvidia_slm": {"name": "NVIDIA Research, Small Language Models are the Future of Agentic AI (arXiv, v2)", "url": "https://arxiv.org/html/2506.02153v2", "date": "2025-09-15"}, "lf_aaif": {"name": "Linux Foundation, formation of the Agentic AI Foundation", "url": "https://www.linuxfoundation.org/press/linux-foundation-announces-the-formation-of-the-agentic-ai-foundation", "date": "2025-12-09"}, "owasp_llm_2025": {"name": "OWASP Top 10 for LLM Applications 2025 (summary by HackerOne)", "url": "https://www.hackerone.com/ai/owasp-top-10-llms-2025", "date": "2025"}, "gst_gstr3b": {"name": "GST portal tutorial, FAQs on Form GSTR-3B", "url": "https://tutorial.gst.gov.in/userguide/returns/GSTR3B.htm", "date": "undated"}, "irdai_2024": {"name": "ThePrint, IRDAI master circular: cashless claims within an hour", "url": "https://theprint.in/economy/cashless-claims-within-an-hour-and-discharge-from-hospital-in-3-hours-says-irdais-master-circular/2107998", "date": "2024-05-30"}, "pib_rice_2022": {"name": "PIB, rice fortification", "url": "https://pib.gov.in/PressReleasePage.aspx?PRID=1826884", "date": "2022-05-20"}, "pib_pmkisan_2025": {"name": "PIB, PM-KISAN reply in Lok Sabha", "url": "https://pib.gov.in/PressReleasePage.aspx?PRID=2146932", "date": "2025-07-22"}}}, CASES = {"id": "expert_practice_in", "title": "Expert practice: Indian paperwork", "scope": "local", "checked": "2026-12-19", "disclaimer": "Practice only, with made-up data. Nothing here is filed, claimed or applied for, and it is not tax, legal or insurance advice. Rules change: check the official portal or an expert before you file.", "cases": [{"id": "gstr3b_kirana", "skill": "gstr3b", "title": "GSTR-3B for a made-up kirana shop", "track": "business_owners", "story": "A made-up shop in Telangana files GSTR-3B monthly. In March it sold goods worth ₹1,00,000 inside the state, all taxed at 18% (CGST 9% + SGST 9%). It bought stock with eligible input tax credit of ₹4,000 CGST and ₹4,000 SGST. This is a simplified case: no interest, late fee or other supplies.", "tasks": [{"id": "t1", "ask": "Which table of GSTR-3B holds taxable outward supplies?", "type": "choice", "options": ["3.1(a)", "4", "6", "3.2"], "answer": 0, "why": "Taxable outward supplies go in table 3.1(a).", "source": "gst_gstr3b"}, {"id": "t2", "ask": "What is the total output tax (CGST + SGST) on the sales, in rupees?", "type": "number", "answer": 18000, "why": "18% of ₹1,00,000 is ₹18,000: ₹9,000 CGST and ₹9,000 SGST.", "source": "gst_gstr3b"}, {"id": "t3", "ask": "Which table holds eligible input tax credit?", "type": "choice", "options": ["4", "3.1(a)", "5", "6"], "answer": 0, "why": "Eligible and ineligible ITC are declared in table 4.", "source": "gst_gstr3b"}, {"id": "t4", "ask": "After using the ₹8,000 input tax credit, how much tax is paid in cash, in rupees?", "type": "number", "answer": 10000, "why": "₹18,000 output tax minus ₹8,000 ITC leaves ₹10,000 (simplified).", "source": "gst_gstr3b"}, {"id": "t5", "ask": "By when is a monthly GSTR-3B for March due?", "type": "choice", "options": ["20 April", "31 March", "30 June", "Any time"], "answer": 0, "why": "Monthly filers file by the 20th of the next month, unless the government extends it.", "source": "gst_gstr3b"}]}, {"id": "cashless_claim", "skill": "cashless_claims", "title": "A made-up cashless hospital claim", "track": "homemakers", "story": "A made-up family member is admitted to a network hospital of their health insurer for a planned surgery. The family wants the hospital bill paid directly by the insurer.", "tasks": [{"id": "t1", "ask": "Which kind of claim pays the hospital directly?", "type": "choice", "options": ["Cashless", "Reimbursement", "Personal loan", "Cash on delivery"], "answer": 0, "why": "Cashless claims are settled between the insurer and a network hospital; reimbursement means you pay first and claim later.", "source": "irdai_2024"}, {"id": "t2", "ask": "Within how many hours should the insurer decide the cashless request, by IRDAI's 2024 circular?", "type": "number", "answer": 1, "why": "The 2024 master circular asks for a decision within one hour.", "source": "irdai_2024"}, {"id": "t3", "ask": "Within how many hours of the hospital's request should final discharge authorisation come?", "type": "number", "answer": 3, "why": "Final authorisation at discharge should come within three hours of the hospital's request.", "source": "irdai_2024"}, {"id": "t4", "ask": "Where should the family look for the list of network hospitals?", "type": "choice", "options": ["The insurer must display it", "Only a newspaper", "Nowhere, it is secret", "A social media post"], "answer": 0, "why": "Insurers must prominently display their empanelled hospitals and claim procedures.", "source": "irdai_2024"}, {"id": "t5", "ask": "If the insurance ombudsman rules for the family, within how many days must the insurer carry it out?", "type": "number", "answer": 30, "why": "Insurers must implement ombudsman awards within 30 days or pay a penalty for each day of delay.", "source": "irdai_2024"}]}, {"id": "pm_kisan_check", "skill": "pm_kisan", "title": "A made-up PM-KISAN benefit check", "track": "artisans", "story": "A made-up farming family owns a small piece of cultivable land and asks what PM-KISAN gives them.", "tasks": [{"id": "t1", "ask": "How much does PM-KISAN pay in a year, in rupees?", "type": "number", "answer": 6000, "why": "₹6,000 a year.", "source": "pib_pmkisan_2025"}, {"id": "t2", "ask": "In how many equal instalments?", "type": "number", "answer": 3, "why": "Three equal instalments.", "source": "pib_pmkisan_2025"}, {"id": "t3", "ask": "How much is each instalment, in rupees?", "type": "number", "answer": 2000, "why": "₹6,000 split into three is ₹2,000.", "source": "pib_pmkisan_2025"}, {"id": "t4", "ask": "Where is the money paid?", "type": "choice", "options": ["An Aadhaar-seeded bank account, by direct benefit transfer", "In cash at the village office", "As a cheque by post", "To a UPI ID anyone gives"], "answer": 0, "why": "Payments go to Aadhaar-seeded bank accounts through DBT.", "source": "pib_pmkisan_2025"}, {"id": "t5", "ask": "What is the main eligibility test?", "type": "choice", "options": ["Owning cultivable land", "Owning a car", "Having a college degree", "Living in a city"], "answer": 0, "why": "Cultivable landholding is the primary criterion, with some exclusions for higher income.", "source": "pib_pmkisan_2025"}]}], "sources": {"gst_gstr3b": {"name": "GST portal tutorial, FAQs on Form GSTR-3B", "url": "https://tutorial.gst.gov.in/userguide/returns/GSTR3B.htm", "date": "undated"}, "irdai_2024": {"name": "ThePrint, IRDAI master circular: cashless claims within an hour", "url": "https://theprint.in/economy/cashless-claims-within-an-hour-and-discharge-from-hospital-in-3-hours-says-irdais-master-circular/2107998", "date": "2024-05-30"}, "pib_pmkisan_2025": {"name": "PIB, PM-KISAN reply in Lok Sabha", "url": "https://pib.gov.in/PressReleasePage.aspx?PRID=2146932", "date": "2025-07-22"}}};
+{
+  const ex = ["slm", "mcp", "prompt_injection"].map(id => GAPS.skills.find(x => x.id === id));
+  document.getElementById("gapdemo").innerHTML = ex.map(g => `<div><b>Next to what you know: ${esc(g.name)}</b>${esc(g.why_now)}<br><small>Real-life problem: ${esc(g.daily_problem)} Source: <a href="${esc(GAPS.sources[g.source].url)}" target="_blank" rel="noopener">${esc(GAPS.sources[g.source].name)}</a></small></div>`).join("");
+  document.getElementById("plandemo").innerHTML = ex.map((g, i) => `<div><b>Day ${i + 1} · 20 minutes</b>${esc(g.name)}: one five-question lesson and one real-life problem<br><small>Lesson plus practice, about 10 minutes each</small></div>`).join("");
+  document.getElementById("cases").innerHTML = CASES.cases.map(c => `<div class="case"><h3>${esc(c.title)}</h3><p>${esc(c.story)}</p><p><b>5 tasks</b>, for example: ${esc(c.tasks[0].ask)}</p></div>`).join("");
+}
+{
+  const sw = document.getElementById("scope");
+  const set = () => document.body.classList.toggle("global", !sw.checked);
+  sw.addEventListener("change", set); set();
+}
+for (const b of document.querySelectorAll("[data-copy]")) b.addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = "Copied"; } catch (e) { b.textContent = "Select and copy"; }
+  setTimeout(() => b.textContent = "Copy", 1800);
+});
+
+const ph = document.getElementById("ph");
+let cur = null, qi = 0, answers = [];
+function pick() {
+  const shown = Object.keys(DATA);
+  ph.innerHTML = `<h3>What do you want to learn?</h3><p class="muted">Pick a track to try its first lesson.</p>` +
+    shown.map(id => `<button class="opt" data-p="${id}">${esc(DATA[id].title)}</button>`).join("");
+  for (const b of ph.querySelectorAll("[data-p]")) b.addEventListener("click", () => start(b.dataset.p));
+}
+function start(id) { cur = DATA[id]; qi = 0; answers = []; ask(); }
+function ask() {
+  const q = cur.lesson.questions[qi];
+  ph.innerHTML = `<p class="muted">${esc(cur.lesson.title)} · ${qi + 1} of 5</p><h3>${esc(q.q)}</h3>` +
+    q.options.map((o, i) => `<button class="opt" data-i="${i}">${esc(o)}</button>`).join("");
+  for (const b of ph.querySelectorAll("[data-i]")) b.addEventListener("click", () => { answers.push(+b.dataset.i); qi++; qi < 5 ? ask() : done(); });
+}
+function done() {
+  const qs = cur.lesson.questions, right = qs.filter((q, i) => q.answer === answers[i]).length;
+  const verdict = right >= 4 ? "Well done. A new lesson is ready tomorrow." : right === 3 ? "Nearly there. This lesson comes back tomorrow." : "Let's try this lesson again tomorrow.";
+  document.getElementById("ph-streak").textContent = "1 day in a row";
+  ph.innerHTML = `<div class="big">${right} / 5</div><p>${verdict}</p>` +
+    qs.map((q, i) => `<div class="r"><b class="${q.answer === answers[i] ? "ok" : "no"}">${q.answer === answers[i] ? "✓" : "✗"} ${esc(q.q)}</b>${q.answer === answers[i] ? "" : "Answer: " + esc(q.options[q.answer]) + "<br>"}<span class="muted">${esc(q.why)}</span></div>`).join("") +
+    `<button class="go" id="again">Try another track</button>`;
+  document.getElementById("again").addEventListener("click", pick);
+}
+pick();
+}
+</script>
+</body>
+</html>
