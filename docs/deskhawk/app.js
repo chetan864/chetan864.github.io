@@ -1,7 +1,7 @@
 // DeskHawk: a light market terminal. Plain JavaScript, no framework, no tracking.
-import * as C from "./core.js?b=001";
-import * as A from "./api.js?b=001";
-import {drawChart, barAt} from "./chart.js?b=001";
+import * as C from "./core.js?b=002";
+import * as A from "./api.js?b=002";
+import {drawChart, barAt} from "./chart.js?b=002";
 
 const STORE = "deskhawk.v1", KEYSTORE = "deskhawk.keys";
 const $ = s => document.querySelector(s);

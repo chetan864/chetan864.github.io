@@ -1,7 +1,7 @@
 // DeskHawk data calls. Each call goes straight from this browser to the data provider, with the
 // user's own key. DeskHawk has no server, so it never sees, stores or passes on the data.
 import {Bucket, isTicker, isCcy, isoDate, addDays, parseTwelveSeries, parseFx, RANGE_DAYS,
-  demoBars, demoQuote, DEMO_NAMES} from "./core.js?b=001";
+  demoBars, demoQuote, DEMO_NAMES} from "./core.js?b=002";
 
 const FINNHUB = "https://finnhub.io/api/v1";
 const TWELVE = "https://api.twelvedata.com";

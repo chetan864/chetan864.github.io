@@ -259,21 +259,22 @@ export const DEMO_NAMES = {
 function seed(s) { let h = 2166136261; for (const ch of s) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
 function rng(n) { return () => { n = (Math.imul(n ^ (n >>> 15), 2246822507) + 0x6d2b79f5) >>> 0; n ^= n >>> 13; return (n >>> 0) / 4294967296; }; }
 export function demoBars(sym, days = 1262, end = new Date()) {
+  // Walk back from the last weekday on or before `end`, so the newest bar is always today's (or Friday's).
   const r = rng(seed(sym));
+  const dates = [];
+  let d = new Date(Date.UTC(end.getUTCFullYear(), end.getUTCMonth(), end.getUTCDate()));
+  while (dates.length < 1262) { const wd = d.getUTCDay(); if (wd !== 0 && wd !== 6) dates.push(isoDate(d)); d = addDays(d, -1); }
+  dates.reverse();
   let p = 20 + r() * 300;
-  const out = [];
-  let d = addDays(end, -Math.round(days * 1.45));
-  while (out.length < days) {
-    d = addDays(d, 1);
-    const wd = d.getUTCDay(); if (wd === 0 || wd === 6) continue;
-    const o = p; p = Math.max(1, p * (1 + (r() - 0.48) * 0.035));
+  const out = dates.map(t => {
+    const o = p; p = Math.max(1, p * (1 + (r() - 0.485) * 0.035));
     const h = Math.max(o, p) * (1 + r() * 0.01), l = Math.min(o, p) * (1 - r() * 0.01);
-    out.push({t: isoDate(d), o, h, l, c: p, v: Math.round(1e6 + r() * 9e6)});
-  }
-  return out;
+    return {t, o, h, l, c: p, v: Math.round(1e6 + r() * 9e6)};
+  });
+  return out.slice(-Math.min(days, 1262));
 }
 export function demoQuote(sym, end = new Date()) {
-  const bars = demoBars(sym, 260, end);
+  const bars = demoBars(sym, 2, end);
   const a = bars[bars.length - 2], b = bars[bars.length - 1];
   return {c: b.c, d: b.c - a.c, dp: (b.c / a.c - 1) * 100, h: b.h, l: b.l, o: b.o, pc: a.c, t: Math.floor(end.getTime() / 1000)};
 }
