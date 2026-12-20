@@ -1,7 +1,7 @@
 // ListHawk page logic. All text is put on the page with textContent, never as HTML,
 // so a pasted or shared listing can't run code here.
 import {VERSION, CATEGORIES, CONDITIONS, PAYMENTS, CURRENCIES, STATUSES, SAFE_TIPS, categoryOf, formatPrice,
-  buildListing, listingText, quality, safetyCheck, parsePasted, safeLink, encodeShare, decodeShare, newId, mask} from "./core.js";
+  buildListing, listingText, quality, safetyCheck, parsePasted, safeLink, encodeShare, decodeShare, newId, hide} from "./core.js";
 import {load, save, deleteAll, exportJson} from "./store.js";
 
 const $ = id => document.getElementById(id);
@@ -63,7 +63,7 @@ function listingCard(l, opts = {}) {
   if (l.condition && !["housing", "services", "jobs"].includes(l.category)) tags.push(l.condition);
   if (price && price !== "Free" && l.offers) tags.push("Open to offers");
   tags.push(l.ships ? "Can ship" : "Pickup only");
-  const title = opts.showContact ? String(l.title || "") : mask(String(l.title || ""))[0];
+  const title = opts.showContact ? String(l.title || "") : hide(l.title);
   return h("article", {cls: "listing"},
     h("div", {cls: "lh"}, h("div", {cls: "ico", "aria-hidden": "true", text: cat.icon}),
       h("div", {}, h("h3", {text: title.trim() || "Untitled listing"}), price ? h("div", {cls: "price", text: price}) : null)),
@@ -171,8 +171,8 @@ $("wSave").addEventListener("click", () => {
   const paste = $("wPaste").value.trim();
   const check = safetyCheck(`${title}\n${notes}\n${paste}`, {price: $("wPrice").value, usual: $("wUsual").value});
   const now = Date.now();
-  state.watch.unshift({id: newId(), title: keep ? title : mask(title)[0], price: $("wPrice").value, usual: $("wUsual").value,
-    currency: parsePasted(paste).currency || state.settings.currency, link, notes: keep ? notes : mask(notes)[0],
+  state.watch.unshift({id: newId(), title: keep ? title : hide(title), price: $("wPrice").value, usual: $("wUsual").value,
+    currency: parsePasted(paste).currency || state.settings.currency, link, notes: keep ? notes : hide(notes),
     risk: check.level, flags: check.flags.map(f => f.label), status: "Interested", createdAt: now, updatedAt: now});
   persist();
   for (const id of ["wPaste", "wTitle", "wPrice", "wUsual", "wLink", "wNotes"]) $(id).value = "";
@@ -244,7 +244,7 @@ function renderMine() {
       const price = formatPrice(x.price, x.currency, x.category);
       const sold = x.status === "Sold";
       return h("div", {cls: "item" + (sold ? " status-done" : "")},
-        h("div", {cls: "between"}, h("h3", {}, `${cat.icon} `, x.showContact ? x.title : mask(x.title)[0]), h("span", {cls: "badge", text: sold ? "Sold" : "Active"})),
+        h("div", {cls: "between"}, h("h3", {}, `${cat.icon} `, x.showContact ? x.title : hide(x.title)), h("span", {cls: "badge", text: sold ? "Sold" : "Active"})),
         price ? h("div", {cls: "price", text: price}) : null,
         h("div", {cls: "tools"},
           h("button", {type: "button", on: {click: () => { draft = {...blank(), ...x}; writeForm(); syncSell(); showTab("sell"); }}}, "Edit"),

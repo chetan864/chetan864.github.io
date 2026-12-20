@@ -50,6 +50,8 @@ export function formatPrice(amount, currency, category) {
 }
 
 // Mask personal details unless the seller chose to show them.
+export function hide(text) { return clean(text, false); }
+
 function clean(text, showContact) {
   const t = String(text || "").replace(/[\u200B-\u200D\u2060\uFEFF]/g, "").trim();
   if (showContact) return t;
@@ -147,7 +149,7 @@ export function safetyCheck(text, opts = {}) {
     flags.push({id: "hidden", level: "medium", label: "Hidden characters", why: "The text has invisible characters, often used to slip past filters."});
   const [, contacts] = mask(raw);
   if (contacts && !flags.some(f => f.id === "offsite"))
-    flags.push({id: "contact", level: "low", label: "Has a phone number, email or ID", why: "Fine if you asked for it. Don't share your own until you've met or spoken through the site."});
+    flags.push({id: "contact", level: "low", label: "Has contact details", why: "Fine if you asked for it. Don't share your own until you've met or spoken through the site."});
   const price = Number(opts.price), usual = Number(opts.usual);
   if (price > 0 && usual > 0 && price < usual * 0.5)
     flags.push({id: "cheap", level: "medium", label: "Price far below usual", why: "Under half the usual price is the bait in many scams."});
