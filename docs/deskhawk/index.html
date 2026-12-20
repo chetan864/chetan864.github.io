@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://finnhub.io https://api.twelvedata.com https://api.frankfurter.dev; frame-src 'none'; frame-ancestors 'none'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0b1220">
+<meta name="description" content="DeskHawk: a fast, free market screen in your browser. Quotes, watchlist with alerts, charts, company numbers, news, earnings dates and currencies, all from the keyboard. No server, no account, no tracking.">
+<meta property="og:title" content="DeskHawk: a light market terminal">
+<meta property="og:description" content="Quotes, watchlist, alerts, charts, news, earnings and currencies, keyboard first. Free, no account, loads in a blink.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="app.css?b=001">
+<title>DeskHawk · a light market terminal</title>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#/markets"><img src="icons/icon-192.png" alt="" width="26" height="26"><b>DeskHawk</b></a>
+  <form id="cmdForm" class="cmd" role="search" autocomplete="off">
+    <label for="cmd" class="sr">Command or ticker</label>
+    <span class="prompt" aria-hidden="true">›</span>
+    <input id="cmd" type="text" list="cmdList" placeholder="Ticker or command. Press / to type, ? for help" spellcheck="false" autocapitalize="characters" enterkeyhint="go">
+    <datalist id="cmdList"></datalist>
+  </form>
+  <div class="clockbox"><span id="session" class="sess"></span><span id="clock" class="muted"></span></div>
+</header>
+<div id="demo" class="demo" hidden>
+  <span>Demo mode: made-up companies and prices. Currencies are real.</span>
+  <button id="demoKeys" type="button" class="pill">Add a free key for real data</button>
+</div>
+<div class="shell">
+  <nav id="nav" aria-label="Screens">
+    <button type="button" data-view="markets"><kbd>1</kbd>Markets</button>
+    <button type="button" data-view="watch"><kbd>2</kbd>Watchlist</button>
+    <button type="button" data-view="news"><kbd>3</kbd>News</button>
+    <button type="button" data-view="earnings"><kbd>4</kbd>Earnings</button>
+    <button type="button" data-view="fx"><kbd>5</kbd>Currencies</button>
+    <button type="button" data-view="settings"><kbd>6</kbd>Settings</button>
+    <button type="button" data-view="help" class="helpbtn"><kbd>?</kbd>Help</button>
+  </nav>
+  <main id="view" tabindex="-1"></main>
+</div>
+<footer class="foot">
+  Prices, news and company data: Finnhub. Charts: Twelve Data. Currencies: Frankfurter. Each with your own free key where needed.
+  Data may be delayed. Not investment advice. Not affiliated with any data provider or terminal maker.
+  <a href="./privacy.html">Privacy</a> · <a href="./terms.html">Terms</a>
+</footer>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script type="module" src="app.js?b=001"></script>
+</body>
+</html>
