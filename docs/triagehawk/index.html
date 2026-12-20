@@ -157,7 +157,7 @@
 <body>
 <nav><div class="in">
 <a class="logo" href="index.html"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="6" fill="#1f4fd1"/><rect x="6" y="7" width="16" height="3" rx="1.5" fill="#ffd6e0"/><rect x="6" y="12.5" width="11" height="3" rx="1.5" fill="#fff"/><rect x="6" y="18" width="6" height="3" rx="1.5" fill="#fff"/></svg>TriageHawk</a>
-<div class="links"><a href="#how">How it works</a><a href="#use-cases">Use cases</a><a href="#journey">Using it</a><a href="demo/try.html">Try it</a><a href="#demo">Demo</a><a href="#output">Decisions</a><a href="#pricing">Pricing</a><a href="#new">New in 0.6</a><a href="#features">Features</a><a href="#labs">Labs</a><a href="#security">Security</a><a href="how-to.html">How-to</a><a href="#early">Early access</a></div>
+<div class="links"><a href="#how">How it works</a><a href="#use-cases">Use cases</a><a href="#journey">Using it</a><a href="demo/try.html">Try it</a><a href="#demo">Demo</a><a href="#output">Decisions</a><a href="#pricing">Pricing</a><a href="#new">New in 0.7</a><a href="#features">Features</a><a href="#labs">Labs</a><a href="#security">Security</a><a href="how-to.html">How-to</a><a href="#early">Early access</a></div>
 </div></nav>
 
 <header class="hero band"><div class="in">
@@ -291,9 +291,20 @@
 </div></section>
 
 <section class="feat band" id="new"><div class="in">
-<h2>New in 0.6: requests from Slack, Jira, Confluence and SAP</h2>
+<h2>New in 0.7: keep data only as long as you need it</h2>
+<p class="lede">Set how long TriageHawk keeps reports, intake files, logs and history, and remove the rest with one command. Nothing is deleted until you say so.</p>
+<div class="change"><b>Getting 0.7.</b> Run <code>pip install -U triagehawk</code>, then <code>triagehawk --version</code>. Pro customers get Pro 0.7.0 in their licence email.</div>
+<div class="grid">
+<div class="f"><h3>Purge old reports</h3><p><code>triagehawk purge REPORTS --older-than 90</code> lists the report folders and intake files older than 90 days. Add <code>--logs</code> to trim old lines from the add-ons log too. It only touches TriageHawk's own files and never follows links.</p></div>
+<div class="f"><h3>A dry run first, always</h3><p>Every purge shows what it would remove and deletes nothing. Add <code>--yes</code> to really remove it. Set <code>TRIAGEHAWK_RETENTION_DAYS</code> once to use the same period every time.</p></div>
+<div class="f"><h3>Pro: history retention</h3><p><code>triagehawk history team.duckdb --purge-older-than 365</code> removes rows stored more than a year ago, encrypted history included. It works without a licence, so you can always clean up after a licence ends.</p></div>
+<div class="f"><h3>Pro: audit log retention</h3><p><code>triagehawk audit purge decisions.jsonl --older-than 365</code> removes the oldest records from the start of the audit log and keeps a purge receipt on line 1, so <code>audit verify</code> still checks the chain.</p></div>
+</div>
+</div></section>
+
+<section class="feat band" id="new06"><div class="in">
+<h2>In 0.6: requests from Slack, Jira, Confluence and SAP</h2>
 <p class="lede">Bring customer requests in from the tools your team already uses, and let your own AI model suggest a priority if you want one. Both are in the free core, and both stay off until you switch them on.</p>
-<div class="change"><b>Getting 0.6.</b> Run <code>pip install -U triagehawk</code>, then <code>triagehawk --version</code>. If it still shows 0.5, install from the source with <code>pip install git+https://github.com/chetan864/triagehawk-core</code>.</div>
 <div class="grid">
 <div class="f"><h3>Four intake add-ons</h3><p>Slack messages, Jira issues, Confluence pages and comments, and SAP Cloud for Customer service tickets. <code>triagehawk intake</code> turns them into one requests file for you to check, then you run TriageHawk as usual.</p></div>
 <div class="f"><h3>Off until you switch them on</h3><p>Each add-on starts off in <code>addons.json</code> and has its own allow and deny lists: channels, users, projects, spaces, labels or customers. Deny wins, and a typo in the file stops the run instead of letting everything in.</p></div>
@@ -428,9 +439,9 @@
 <h2>Early access, and honest about it</h2>
 <p class="lede">TriageHawk is new. Here is where it stands today.</p>
 <ul class="facts">
-<li><b>Version</b><span>0.6.0, with 307 automated tests</span></li>
+<li><b>Version</b><span>0.7.0, with 312 automated tests</span></li>
 <li><b>Works today</b><span>Rules-only triage, the dashboard and the full report, and intake from Slack, Jira, Confluence and SAP exports, fully offline</span></li>
-<li><b>Install</b><span>On PyPI: pip install triagehawk (see "Getting 0.6" above if PyPI still shows 0.5). Pro comes with your licence email and installs with the [duckdb,encrypt] extras</span></li>
+<li><b>Install</b><span>On PyPI: pip install -U triagehawk. Pro comes with your licence email and installs with the [duckdb,encrypt] extras</span></li>
 <li><b>Not yet</b><span>The AI option, AI-set priority and Pro AI chat have not been run against a real model. The intake add-ons are tested on sample exports, not yet on a live workspace</span></li>
 <li><b>Free core</b><span>Free and MIT-licensed. It never checks a licence and never phones home</span></li>
 <li><b>Pro</b><span>History, trends, the audit log, AI chat and your own data key need a licence key (trial or paid). Planned next: Teams and email intake, and sending ranked features to your issue tracker</span></li>
