@@ -1,6 +1,6 @@
 // A small line chart on a canvas: price line, optional 50-day average, volume bars and a crosshair.
 // The arrow keys move the crosshair, so the chart can be read without a mouse.
-import {extent, niceTicks, sma, num} from "./core.js?b=004";
+import {extent, niceTicks, sma, num} from "./core.js?b=005";
 
 export function drawChart(canvas, bars, opts = {}) {
   // Custom properties hold light-dark() pairs, which a canvas can't read, so resolve each through a real element.

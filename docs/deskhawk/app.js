@@ -1,7 +1,7 @@
 // DeskHawk: a light market terminal. Plain JavaScript, no framework, no tracking.
-import * as C from "./core.js?b=004";
-import * as A from "./api.js?b=004";
-import {drawChart, barAt} from "./chart.js?b=004";
+import * as C from "./core.js?b=005";
+import * as A from "./api.js?b=005";
+import {drawChart, barAt} from "./chart.js?b=005";
 
 const STORE = "deskhawk.v1", KEYSTORE = "deskhawk.keys";
 const $ = s => document.querySelector(s);
@@ -192,7 +192,7 @@ const COMMODITIES = [["GLD", "Gold"], ["SLV", "Silver"], ["PPLT", "Platinum"], [
 const CRYPTOS = [["BTC-USD", "Bitcoin"], ["ETH-USD", "Ether"], ["SOL-USD", "Solana"], ["XRP-USD", "XRP"], ["BNB-USD", "BNB"], ["DOGE-USD", "Dogecoin"]];
 const EXCH_PICKS = {BSE: ["RELIANCE", "TCS", "HDFCBANK", "INFY", "ICICIBANK", "SBIN", "BHARTIARTL", "ITC", "LT", "HINDUNILVR"],
   LON: ["SHEL", "AZN", "HSBA", "ULVR", "BP", "RIO", "GSK", "LSEG"], DEX: ["SAP", "SIE", "ALV", "DTE", "MBG", "BMW", "BAS", "ADS"],
-  TRT: ["RY", "TD", "SHOP", "ENB", "CNR", "BNS"], SHH: ["600519", "601398", "600036", "601318"], SHZ: ["000858", "000333", "300750", "000001"]};
+  TRT: ["RY", "TD", "SHOP", "ENB", "CNR", "BNS"], SHH: ["600519|Moutai", "601398|ICBC", "600036|China Merchants Bank", "601318|Ping An"], SHZ: ["000858|Wuliangye", "000333|Midea", "300750|CATL", "000001|Ping An Bank"]};
 const WORLD_TABS = [["countries", "Countries", "c"], ["commodities", "Commodities", "m"], ["crypto", "Crypto", "y"], ["exchanges", "Local exchanges", "e"]];
 
 async function viewWorld(live, action) {
@@ -236,7 +236,7 @@ async function viewWorld(live, action) {
   main.append(panel("Stocks on other exchanges", open,
     h("p", {class: "muted small"}, "End-of-day prices from Alpha Vantage. The free key allows 25 calls a day, so prices load only when you open a stock, and each one is kept for 12 hours. NSE isn't on the free key; most big Indian companies are also listed on BSE."),
     ...Object.entries(EXCH_PICKS).map(([ex, syms]) => h("div", {class: "exrow"}, h("b", {}, C.AV_EXCH[ex].name, h("span", {class: "muted small"}, ` .${ex} · ${C.AV_EXCH[ex].ccy}`)),
-      h("div", {class: "chips"}, syms.map(s => h("a", {class: "chip", href: `#/s/${encodeURIComponent(s + "." + ex)}/overview`}, s)))))));
+      h("div", {class: "chips"}, syms.map(x => { const [s, n] = x.split("|"); return h("a", {class: "chip", href: `#/s/${encodeURIComponent(s + "." + ex)}/overview`}, n ? `${s} ${n}` : s); }))))));
 }
 
 // ---------- News list (shared) ----------
@@ -573,7 +573,7 @@ async function viewFind(q) {
 async function viewSettings() {
   const k = loadKeys();
   const fin = h("input", {type: "password", id: "kf", autocomplete: "off", spellcheck: "false", value: k.finnhub || "", placeholder: "Paste your Finnhub key"});
-  const tw = h("input", {type: "password", id: "kt", autocomplete: "off", spellcheck: "false", value: k.twelve || "", placeholder: "Paste your Twelve Data key (for charts)"});
+  const tw = h("input", {type: "password", id: "kt", autocomplete: "off", spellcheck: "false", value: k.twelve || "", placeholder: "Paste your Twelve Data key (charts, crypto)"});
   const av = h("input", {type: "password", id: "ka", autocomplete: "off", spellcheck: "false", value: k.alpha || "", placeholder: "Paste your Alpha Vantage key (other exchanges)"});
   const rem = h("input", {type: "checkbox", checked: state.remember});
   const form = h("form", {onsubmit: e => { e.preventDefault(); state.remember = rem.checked; save(); saveKeys({finnhub: fin.value, twelve: tw.value, alpha: av.value}); toast(fin.value.trim() ? "Keys saved on this device. Loading real data." : "Saved. US stocks show demo data until you add a Finnhub key."); go({kind: "view", view: "markets"}); }},
@@ -622,7 +622,7 @@ async function viewSettings() {
     put(checkOut, line("Finnhub", ...fText), line("Twelve Data", ...tText), line("Alpha Vantage", ...aText), line("Frankfurter", Boolean(xr), xr ? `working, 1 USD = ${C.num(xr.rate)} INR.` : "this browser couldn't reach it."));
     checkBtn.disabled = false;
   }}, "Check connections");
-  main.append(panel("Data keys", h("p", {class: "small"}, "DeskHawk has no server. Your keys stay in this browser and go only to Finnhub and Twelve Data, with each request you make. Prices and news come straight from them to you, under your own free account with each provider."), form),
+  main.append(panel("Data keys", h("p", {class: "small"}, "DeskHawk has no server. Your keys stay in this browser and each one goes only to its own provider (Finnhub, Twelve Data or Alpha Vantage), with each request you make. Prices and news come straight from them to you, under your own free account with each provider."), form),
     panel("Connections", h("p", {class: "small muted"}, "Checks that this browser can reach each data provider and that your keys work. Uses one call each."), checkBtn, checkOut),
     panel("Alerts", h("p", {class: "small muted"}, "Alerts are checked while DeskHawk is open, each time prices refresh (about every 30 seconds)."), notifyBtn),
     panel("Your data", h("div", {class: "actions"}, dl, wipe), h("p", {class: "small"}, h("a", {href: "./privacy.html"}, "Privacy"), " · ", h("a", {href: "./terms.html"}, "Terms"), ` · DeskHawk ${C.VERSION}`)));
