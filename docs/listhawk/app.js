@@ -1,8 +1,8 @@
 // ListHawk page logic. All text is put on the page with textContent, never as HTML,
 // so a pasted or shared listing can't run code here.
 import {VERSION, CATEGORIES, CONDITIONS, PAYMENTS, CURRENCIES, STATUSES, SAFE_TIPS, categoryOf, formatPrice,
-  buildListing, listingText, quality, safetyCheck, parsePasted, safeLink, encodeShare, decodeShare, newId, hide} from "./core.js";
-import {load, save, deleteAll, exportJson} from "./store.js";
+  buildListing, listingText, quality, safetyCheck, parsePasted, safeLink, encodeShare, decodeShare, newId, hide} from "./core.js?b=015";
+import {load, save, deleteAll, exportJson} from "./store.js?b=015";
 
 const $ = id => document.getElementById(id);
 function h(tag, attrs = {}, ...kids) {
