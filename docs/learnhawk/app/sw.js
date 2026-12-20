@@ -1,7 +1,7 @@
 // LearnHawk offline worker. Keeps the app and lessons on the phone so it works with no internet.
 // It only ever talks to the site LearnHawk came from; it never sends what you do in the app.
-const VERSION = "6c6dc68f6979";
-const SHELL = ["./", "index.html", "app.js", "core.js", "guard.js", "pii.js", "privacy.html", "terms.html", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png"];
+const VERSION = "321746623f44";
+const SHELL = ["./", "index.html", "app.js", "core.js", "guard.js", "pii.js", "privacy.html", "terms.html", "backup.js", "config.json", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png"];
 const DATA = ["data/business_owners.json", "data/artisans.json", "data/homemakers.json", "data/data_engineers.json", "data/ai.json", "data/ml.json", "data/architecture.json", "data/explore_vizag.json", "data/skills_2026.json", "data/practice_cases.json", "data/index.json"];
 const CACHE = "learnhawk-" + VERSION;
 

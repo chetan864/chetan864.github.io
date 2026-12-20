@@ -439,6 +439,21 @@ export function makeApp({store, data, model = new NoModel(), guard = new PromptG
       const a = {}; for (const [k, v] of Object.entries(b.answers || {})) if ((Number.isInteger(v) || typeof v === "string") && String(v).length < 30) a[k] = v;
       return practiceAnswer(u, b.case, a);
     }
+    if (m === "GET" && p === "/api/backup/export") {   // only progress, never feedback or notes
+      const out = {};
+      for (const k of ["user", "progress", "scope", "gaps", "badges"]) { const v = store.get(k, null); if (v !== null) out[k] = v; }
+      out.user = {track: u.track, level: u.level};
+      return out;
+    }
+    if (m === "POST" && p === "/api/backup/import") {
+      const d = b.data || {};
+      if (d.user) { u.track = packs[d.user.track] ? d.user.track : ""; u.level = LEVELS.includes(d.user.level) ? d.user.level : ""; store.set("user", u); }
+      if (d.progress && typeof d.progress === "object") store.set("progress", d.progress);
+      if (["global", "local"].includes(d.scope)) store.set("scope", d.scope);
+      if (d.gaps && Array.isArray(d.gaps.known)) store.set("gaps", {known: d.gaps.known.filter(x => typeof x === "string").slice(0, 200)});
+      if (Array.isArray(d.badges)) store.set("badges", d.badges.filter(x => x && typeof x.code === "string").slice(0, 100));
+      return {restored: true, user: u};
+    }
     if (m === "POST" && p === "/api/forget") {   // delete everything LearnHawk keeps on this phone
       for (const k of store.keys()) store.remove(k);
       return {deleted: true};

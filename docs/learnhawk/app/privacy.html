@@ -11,10 +11,10 @@ h1{font-size:26px}h2{font-size:19px;margin-top:26px}a{color:#0f7a55}.muted{color
 </head>
 <body>
 <h1>LearnHawk privacy notice</h1>
-<p class="muted">Applies to the LearnHawk phone app and web app, version 0.6. Last updated 19 December 2026.</p>
+<p class="muted">Applies to the LearnHawk phone app and web app, version 0.6. Last updated 20 December 2026.</p>
 
 <h2>The short version</h2>
-<p>LearnHawk keeps your learning on your own phone. It has no account, asks for no phone number or email, shows no ads and has no server that receives what you do in it.</p>
+<p>LearnHawk keeps your learning on your own phone. It needs no account, asks for no phone number, shows no ads and does no tracking. If you choose "Back up with Google", a small backup server keeps a copy of your progress, and nothing else, under a scrambled id.</p>
 
 <h2>What LearnHawk keeps, and where</h2>
 <ul>
@@ -25,9 +25,19 @@ h1{font-size:26px}h2{font-size:19px;margin-top:26px}a{color:#0f7a55}.muted{color
 
 <h2>What leaves your phone</h2>
 <ul>
-<li>Nothing, unless you choose to share feedback. If you tick "share", LearnHawk opens your phone's own share menu with the cleaned text, and you pick where it goes. LearnHawk does not send it anywhere by itself.</li>
+<li>Unless you choose the Google backup (below), nothing, unless you choose to share feedback. If you tick "share", LearnHawk opens your phone's own share menu with the cleaned text, and you pick where it goes. LearnHawk does not send it anywhere by itself.</li>
 <li>The app downloads lessons and updates from chetan864.github.io, like any web page. GitHub, which hosts those files, may keep standard web logs such as your IP address under its own privacy policy. LearnHawk does not see them.</li>
 <li>Links to sources (for example a government page about millets) open in your browser only when you tap them.</li>
+</ul>
+
+<h2>Back up with Google (optional)</h2>
+<ul>
+<li>Only if you tap "Sign in with Google" and then save, LearnHawk sends your progress to its backup server: your track and level, lesson scores, Global or Local setting, what you told "Find my gaps", and practice badges. Feedback and notes are never sent.</li>
+<li>Google tells the server who you are with a short-lived sign-in token. The server checks it and turns your Google account id into a scrambled id (a salted hash). It does not keep your name, email address or photo. The token is not stored.</li>
+<li>Purpose: so you can restore your progress on another phone. Nothing else, and no advertising.</li>
+<li>Where: Cloudflare runs the backup server for LearnHawk; Google runs the sign-in. Their own privacy policies apply to their part.</li>
+<li>How long: until you delete it, or 12 months after you last saved, whichever comes first.</li>
+<li>Delete it: tap "Delete my backup" while signed in, or tap "Delete everything" while signed in. You can also write to the contact below.</li>
 </ul>
 
 <h2>AI</h2>
@@ -41,9 +51,9 @@ h1{font-size:26px}h2{font-size:19px;margin-top:26px}a{color:#0f7a55}.muted{color
 
 <h2>Your choices and rights</h2>
 <ul>
-<li>See: everything LearnHawk keeps is shown in the app.</li>
+<li>See: everything LearnHawk keeps is shown in the app, and "Restore from my backup" shows what the backup holds.</li>
 <li>Delete: tap "Delete everything LearnHawk keeps on this phone" on the home screen, or clear the site's data in your browser settings, or uninstall the app.</li>
-<li>Withdraw consent: deleting your data and closing the app ends all use of it.</li>
+<li>Withdraw consent: delete your backup and the data on your phone, and all use of it ends. Correction and erasure requests by email are answered within 30 days.</li>
 </ul>
 
 <h2>Contact</h2>

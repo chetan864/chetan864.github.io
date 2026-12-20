@@ -1,8 +1,9 @@
 // LearnHawk phone app screens. All logic runs in core.js on this phone; nothing is sent to a server.
 import {makeApp, BrowserStore, BrowserModel, NoModel} from "./core.js";
+import {Backup} from "./backup.js";
 
 const $ = id => document.getElementById(id);
-let app = null, token = "", info = null, lesson = null, qi = 0, answers = {}, thumbs = "";
+let app = null, backup = null, token = "", info = null, lesson = null, qi = 0, answers = {}, thumbs = "";
 async function api(path, body){
   const r = await app.handle(body ? "POST" : "GET", path, body);
   if (r.status !== 200) throw new Error(r.body.error || "Something went wrong");
@@ -17,6 +18,8 @@ async function boot(){
   const model = await BrowserModel.detect();
   app = makeApp({store: new BrowserStore(localStorage), data, model: model.available ? model : new NoModel()});
   info = await api("/api/info");
+  try { backup = new Backup(await (await fetch("config.json")).json()); } catch(e){ backup = new Backup({}); }
+  setupBackup();
   $("ai-line").textContent = info.ai ? "Explain more simply uses the AI built into this phone's browser. Nothing leaves the phone." :
     "This phone's browser has no built-in AI, so you see each lesson's own explanation. Everything still works offline.";
   try { const me = await api("/api/me"); token = "local"; return me.user.track ? home(me) : tracks(); }
@@ -35,8 +38,31 @@ $("send").onclick = async () => { try {
 } catch(e){ err(e); } };
 $("forget").onclick = async (ev) => { ev.preventDefault();
   if (!confirm("Delete your progress, notes and settings from this phone? This cannot be undone.")) return;
-  await api("/api/forget", {}); token = ""; show("s-signup"); $("msg").textContent = "Everything LearnHawk kept on this phone is deleted.";
+  let cloud = "";
+  if (backup && backup.signedIn()) { try { await backup.remove(); cloud = " Your Google backup is deleted too."; } catch(e){ cloud = " Your Google backup could not be deleted now: sign in and tap Delete my backup."; } }
+  else if (backup && backup.on) cloud = " If you made a Google backup, sign in and tap Delete my backup to remove it too.";
+  await api("/api/forget", {}); token = ""; show("s-signup"); $("msg").textContent = "Everything LearnHawk kept on this phone is deleted." + cloud;
 };
+function setupBackup(){
+  if (!backup.on) return;
+  $("gbox").hidden = false;
+  const s = document.createElement("script");
+  s.src = "https://accounts.google.com/gsi/client"; s.async = true;
+  s.onload = () => {
+    google.accounts.id.initialize({client_id: backup.clientId, auto_select: false, cancel_on_tap_outside: true,
+      callback: r => { backup.credential = r.credential; $("gacts").hidden = false; $("g-msg").textContent = "Signed in with Google."; }});
+    google.accounts.id.renderButton($("gbtn"), {theme: "outline", size: "large", text: "signin_with", width: 260});
+  };
+  s.onerror = () => { $("g-msg").textContent = "Google sign-in needs an internet connection."; };
+  document.head.append(s);
+  const say = t => { $("g-msg").textContent = t; };
+  $("g-save").onclick = async () => { try { await backup.save(await api("/api/backup/export")); say("Saved to your backup."); } catch(e){ say(e.message); } };
+  $("g-load").onclick = async () => { try { const r = await backup.load();
+    if (!r.data) return say("There is no backup yet.");
+    const done = await api("/api/backup/import", {data: r.data}); say("Restored."); token = "local"; loadScope(); done.user.track ? home({user: done.user}) : tracks(); } catch(e){ say(e.message); } };
+  $("g-del").onclick = async () => { try { if (!confirm("Delete your LearnHawk backup? Progress on this phone stays.")) return;
+    await backup.remove(); say("Your backup is deleted."); } catch(e){ say(e.message); } };
+}
 async function share(text){
   if (!text) return "";
   try { if (navigator.share){ await navigator.share({title: "LearnHawk feedback", text}); return " Shared."; } } catch(e){ return " Not shared."; }

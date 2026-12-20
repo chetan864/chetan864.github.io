@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-src 'none'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#0f7a55">
 <meta name="description" content="LearnHawk: learn something useful in five minutes. Works offline, keeps everything on your phone.">
@@ -81,6 +81,17 @@ a{color:var(--brand)}.shield{font-size:14px;background:var(--brand2);border-radi
     <button id="gaps-btn" class="ghost">Find my gaps and plan my time</button>
     <button id="practice-btn" class="ghost">Expert practice</button>
     <button id="appfb-btn" class="ghost">Tell us about the app</button>
+    <div id="gbox" class="shield" hidden>
+      <b>Back up with Google (optional)</b>
+      <p>Sign in to save your progress and restore it on another phone. LearnHawk's backup server keeps your track, level, scores, Global/Local setting, gaps and badges under a scrambled id made from your Google account. It never keeps your name, email or photo, or your feedback. <a href="privacy.html">Privacy notice</a></p>
+      <div id="gbtn"></div>
+      <div id="gacts" hidden>
+        <button id="g-save">Save my progress to my backup</button>
+        <button id="g-load" class="ghost">Restore from my backup</button>
+        <button id="g-del" class="ghost">Delete my backup</button>
+      </div>
+      <p id="g-msg" class="muted"></p>
+    </div>
     <p class="muted" id="ai-line"></p>
     <p class="muted">Global / Local switch (top right): Global shows content for anyone; Local adds India-only lessons, Explore and practice. Why it matters: you see only what applies where you live.</p>
     <p class="muted"><a href="privacy.html">Privacy notice</a> · <a href="terms.html">Terms</a> · <a href="#" id="forget">Delete everything LearnHawk keeps on this phone</a></p>
