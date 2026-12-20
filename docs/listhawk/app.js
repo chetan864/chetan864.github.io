@@ -37,8 +37,10 @@ async function copy(text) {
 
 // ---------- Tabs ----------
 const TABS = ["sell", "watch", "safe", "mine"];
+const BASE_TITLE = document.title;
 function showTab(name) {
   $("view-share").hidden = true;
+  document.title = BASE_TITLE;
   for (const t of TABS) $("tab-" + t).hidden = t !== name;
   for (const b of document.querySelectorAll(".tabs button")) {
     if (b.dataset.tab === name) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");

@@ -86,3 +86,4 @@ details.add[open] summary{background:transparent;color:var(--brand);margin-botto
 #toast.show{opacity:1;transform:translateX(-50%)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 #sResult{scroll-margin-top:84px}
+.between select{width:auto;min-width:0;flex:0 1 auto}
