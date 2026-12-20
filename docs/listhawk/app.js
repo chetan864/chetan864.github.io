@@ -180,8 +180,9 @@ $("wSave").addEventListener("click", () => {
 
 $("wSort").addEventListener("change", renderWatch);
 
-function riskDot(level) {
-  return h("span", {cls: "dot " + level, text: level === "high" ? "Risky" : level === "medium" ? "Check" : "OK"});
+function riskDot(level, flag) {
+  const words = flag ? {high: "Serious", medium: "Check", low: "Minor"} : {high: "Risky", medium: "Check", low: "OK"};
+  return h("span", {cls: "dot " + level, text: words[level]});
 }
 
 function renderWatch() {
@@ -225,7 +226,7 @@ function runCheck() {
     : "Nothing common stood out. That isn't a guarantee, so still meet in person and see the item first.";
   $("sResult").replaceChildren(h("div", {cls: "risk " + r.level},
     h("h2", {text: head}), h("p", {text: lead}),
-    r.flags.map(f => h("div", {cls: "flag"}, h("b", {}, f.label, riskDot(f.level)), h("span", {cls: "small", text: f.why})))));
+    r.flags.map(f => h("div", {cls: "flag"}, h("b", {}, f.label, riskDot(f.level, true)), h("span", {cls: "small", text: f.why})))));
   $("sResult").scrollIntoView({behavior: "smooth", block: "start"});
 }
 $("sCheck").addEventListener("click", runCheck);

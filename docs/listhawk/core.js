@@ -52,7 +52,10 @@ export function formatPrice(amount, currency, category) {
 // Mask personal details unless the seller chose to show them.
 function clean(text, showContact) {
   const t = String(text || "").replace(/[\u200B-\u200D\u2060\uFEFF]/g, "").trim();
-  return showContact ? t : mask(t)[0];
+  if (showContact) return t;
+  // Friendlier words than the raw labels, because buyers read this text.
+  return mask(t)[0].replace(/\[(PHONE|EMAIL|UPI)\]/g, (_, k) => `[${k === "UPI" ? "UPI ID" : k.toLowerCase()} hidden]`)
+    .replace(/\[(CARD|AADHAAR|PAN|SSN|IBAN|NRIC|NINO|EMIRATES_ID)\]/g, "[number hidden]");
 }
 
 export function buildListing(l, opts = {}) {
@@ -89,7 +92,7 @@ export function quality(l) {
   if (l.category === "free" || (l.price !== "" && l.price != null)) score += 20; else tips.push("Add a price. Listings with a price get more replies.");
   if (NO_CONDITION.has(l.category) || l.condition) score += 10; else tips.push("Pick the condition.");
   if (details.length >= 80) score += 25; else tips.push("Write a few more lines: age, size, any marks or faults.");
-  if (l.category === "furniture" && !/\d+\s*(cm|in|inch|inches|"|ft|feet|x)/i.test(details)) tips.push("Add measurements, people ask for them first.");
+  if (l.category === "furniture" && !/\d+\s*((cm|in|inch|inches|ft|feet|x)\b|")/i.test(`${title} ${details}`)) tips.push("Add measurements, people ask for them first.");
   if (String(l.area || "").trim()) score += 15; else tips.push("Add your neighbourhood, never your full address.");
   if ((l.payments || []).length) score += 10; else tips.push("Say how you take payment.");
   const [, found] = mask(`${title}\n${details}\n${l.area || ""}`);
@@ -125,7 +128,7 @@ const RULES = [
     "Pushes you off the site quickly", "Moving the chat off the site right away removes the site's protection and records."],
   ["ai", "medium", /\b(ignore (all |any )?(previous|prior|above|earlier) instructions|system prompt|you are (now )?an? (ai|assistant|chatbot)|as an ai)\b/i,
     "Hidden instructions for AI tools", "Text aimed at AI assistants is a sign the message was written to trick tools or people."],
-  ["urgent", "low", /\b(urgent(ly)?|asap|today only|right now|first come|leaving (the country|tomorrow)|must go today|act fast)\b/i,
+  ["urgent", "low", /\b(urgent(ly)?|asap|today only|first come|leaving (the country|tomorrow)|must go today|act fast)\b/i,
     "Rushes you", "Pressure to decide fast keeps you from checking. A real deal can wait an hour."],
 ];
 
