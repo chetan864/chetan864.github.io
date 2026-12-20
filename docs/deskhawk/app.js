@@ -1,7 +1,7 @@
 // DeskHawk: a light market terminal. Plain JavaScript, no framework, no tracking.
-import * as C from "./core.js?b=005";
-import * as A from "./api.js?b=005";
-import {drawChart, barAt} from "./chart.js?b=005";
+import * as C from "./core.js?b=006";
+import * as A from "./api.js?b=006";
+import {drawChart, barAt} from "./chart.js?b=006";
 
 const STORE = "deskhawk.v1", KEYSTORE = "deskhawk.keys";
 const $ = s => document.querySelector(s);
@@ -205,7 +205,11 @@ async function viewWorld(live, action) {
 
   if (tab === "countries" || tab === "commodities") {
     const list = tab === "countries" ? COUNTRIES : COMMODITIES;
-    if (A.isDemo()) return main.append(needKey("Finnhub", tab === "countries" ? "Countries" : "Commodities"));
+    if (A.isDemo()) {
+      const box = needKey("Finnhub", tab === "countries" ? "Countries" : "Commodities");
+      box.append(h("p", {class: "muted small"}, "Covered: " + list.map(([s, l]) => `${l} (${s})`).join(", ") + "."));
+      return main.append(box);
+    }
     const tiles = list.map(([s, l]) => ({sym: s, el: tile(s, l)}));
     main.append(panel(tab === "countries" ? "Countries, through US-listed funds that track them" : "Commodities, through US-listed funds",
       h("div", {class: "tiles"}, tiles.map(t => t.el)),
