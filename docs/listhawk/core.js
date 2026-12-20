@@ -1,0 +1,246 @@
+// ListHawk core: pure functions with no page access, so they can be tested on their own.
+// Nothing here reads, copies or posts to any classifieds site. It only works on text the user types or pastes.
+import {mask} from "./pii.js";
+
+export const VERSION = "0.1.0";
+
+export const CATEGORIES = [
+  {id: "furniture", label: "Furniture", icon: "🛋️"},
+  {id: "electronics", label: "Electronics", icon: "📱"},
+  {id: "vehicles", label: "Bikes & cars", icon: "🚲"},
+  {id: "home", label: "Home & kitchen", icon: "🍳"},
+  {id: "clothes", label: "Clothes", icon: "👕"},
+  {id: "kids", label: "Kids & baby", icon: "🧸"},
+  {id: "books", label: "Books & hobbies", icon: "📚"},
+  {id: "housing", label: "Rooms & rentals", icon: "🔑"},
+  {id: "services", label: "Services", icon: "🧰"},
+  {id: "jobs", label: "Jobs & gigs", icon: "💼"},
+  {id: "free", label: "Free stuff", icon: "🎁"},
+  {id: "other", label: "Other", icon: "📦"},
+];
+export const CONDITIONS = ["New", "Like new", "Good", "Fair", "For parts"];
+export const PAYMENTS = ["Cash", "UPI", "Card in person", "Bank app in person"];
+export const CURRENCIES = ["INR", "USD", "CAD", "GBP", "EUR", "AED", "AUD", "SGD"];
+export const STATUSES = ["Interested", "Messaged", "Seeing it", "Bought", "Passed"];
+const DONE = new Set(["Bought", "Passed", "Sold"]);
+const NO_CONDITION = new Set(["housing", "services", "jobs"]);
+
+const catById = id => CATEGORIES.find(c => c.id === id) || CATEGORIES[CATEGORIES.length - 1];
+export const categoryOf = catById;
+
+export function defaultCurrency(lang) {
+  const l = String(lang || "").toLowerCase();
+  if (l.endsWith("-in") || l === "hi" || l === "te" || l === "ta" || l === "kn" || l === "mr") return "INR";
+  if (l.endsWith("-ca")) return "CAD";
+  if (l.endsWith("-gb")) return "GBP";
+  if (l.endsWith("-au")) return "AUD";
+  if (l.endsWith("-sg")) return "SGD";
+  if (l.endsWith("-ae")) return "AED";
+  if (/-(de|fr|es|it|nl|ie|pt|at|be|fi)$/.test(l)) return "EUR";
+  return "USD";
+}
+
+export function formatPrice(amount, currency, category) {
+  const n = Number(amount);
+  if (category === "free" || (amount !== "" && amount != null && n === 0)) return "Free";
+  if (amount === "" || amount == null || !Number.isFinite(n) || n < 0) return "";
+  const cur = CURRENCIES.includes(currency) ? currency : "USD";
+  const locale = cur === "INR" ? "en-IN" : "en-US";
+  return new Intl.NumberFormat(locale, {style: "currency", currency: cur, maximumFractionDigits: n % 1 ? 2 : 0}).format(n);
+}
+
+// Mask personal details unless the seller chose to show them.
+function clean(text, showContact) {
+  const t = String(text || "").replace(/[\u200B-\u200D\u2060\uFEFF]/g, "").trim();
+  return showContact ? t : mask(t)[0];
+}
+
+export function buildListing(l, opts = {}) {
+  const show = !!opts.showContact;
+  const price = formatPrice(l.price, l.currency, l.category);
+  const title = clean(l.title, show) || "Untitled listing";
+  const lines = [];
+  const details = clean(l.details, show);
+  if (details) lines.push(details, "");
+  if (price) lines.push(`Price: ${price}${price !== "Free" && l.offers ? " (open to offers)" : price !== "Free" ? " (firm)" : ""}`);
+  if (l.condition && !NO_CONDITION.has(l.category)) lines.push(`Condition: ${l.condition}`);
+  const area = clean(l.area, show);
+  if (area) lines.push(`${l.category === "housing" || l.category === "jobs" || l.category === "services" ? "Area" : "Pickup"}: ${area}`);
+  const pays = (l.payments || []).filter(p => PAYMENTS.includes(p));
+  if (pays.length) lines.push(`Payment: ${pays.join(", ")}, when we meet`);
+  lines.push(l.ships ? "Shipping: possible, ask me" : "Local pickup only, no shipping");
+  lines.push("", "Reply through this site's messages. I'm happy to meet in a busy public place.");
+  return {title: price ? `${title} · ${price}` : title, body: lines.join("\n").trim()};
+}
+
+export function listingText(l, opts) {
+  const {title, body} = buildListing(l, opts);
+  return `${title}\n\n${body}`;
+}
+
+// A plain score with the tips that would raise it.
+export function quality(l) {
+  const tips = [];
+  let score = 0;
+  const title = String(l.title || "").trim();
+  const details = String(l.details || "").trim();
+  if (title.length >= 12 && title.length <= 80) score += 20; else tips.push(title.length < 12 ? "Add the brand, model or size to the title." : "Shorten the title to under 80 characters.");
+  if (title && title === title.toUpperCase() && /[A-Z]/.test(title)) { score -= 10; tips.push("Avoid ALL CAPS. It reads as shouting."); }
+  if (l.category === "free" || (l.price !== "" && l.price != null)) score += 20; else tips.push("Add a price. Listings with a price get more replies.");
+  if (NO_CONDITION.has(l.category) || l.condition) score += 10; else tips.push("Pick the condition.");
+  if (details.length >= 80) score += 25; else tips.push("Write a few more lines: age, size, any marks or faults.");
+  if (l.category === "furniture" && !/\d+\s*(cm|in|inch|inches|"|ft|feet|x)/i.test(details)) tips.push("Add measurements, people ask for them first.");
+  if (String(l.area || "").trim()) score += 15; else tips.push("Add your neighbourhood, never your full address.");
+  if ((l.payments || []).length) score += 10; else tips.push("Say how you take payment.");
+  const [, found] = mask(`${title}\n${details}\n${l.area || ""}`);
+  if (found && !l.showContact) tips.push("Your phone, email or ID numbers will be hidden in the text.");
+  return {score: Math.max(0, Math.min(100, score)), tips};
+}
+
+// Scam and safety signs, checked on this device. Each rule says why it matters in plain words.
+const RULES = [
+  ["code", "high", /\b(otp|one[- ]?time (pass)?code|verification code|verify code|google voice|\d[- ]?digit code|code (that )?(i|we) (just )?sent|send (me )?the code)\b/i,
+    "Asks for a code sent to your phone", "Sharing a code that was texted to you lets someone take over your number or accounts. Never share it."],
+  ["giftcard", "high", /\b(gift ?cards?|itunes card|steam card|google play card|amazon card)\b/i,
+    "Wants gift cards", "No honest buyer or seller pays with gift cards. Money sent this way can't be traced or returned."],
+  ["wire", "high", /\b(wire transfer|western union|moneygram|bitcoin|btc|crypto|usdt|ethereum)\b/i,
+    "Wants a wire or crypto payment", "Wires and crypto can't be reversed, so scammers ask for them."],
+  ["overpay", "high", /\b((cashier'?s|certified) che(ck|que)|money order|over ?pa(y|id|yment)|send (you|u) (extra|more)|refund (me )?the (difference|extra|balance))\b/i,
+    "Overpayment or a cheque trick", "Fake cheques bounce days later, after you've sent back the 'extra' money."],
+  ["away", "high", /\b((i'?m|i am|currently) (out of (town|the country|state)|overseas|abroad|deployed|on a ship|offshore|travell?ing)|my (agent|mover|shipper|courier) (will|can)|courier (will|to) (pick|collect))\b/i,
+    "Seller or buyer can't meet in person", "Someone who is 'away' and sends a courier or agent is a classic scam setup."],
+  ["upi", "high", /\b(scan (this|the|my) qr|qr( code)? to (receive|get)|collect request|(enter|type) (your )?(upi )?pin to (receive|get))\b/i,
+    "Asks you to scan a QR or enter your PIN to get paid", "You never need to scan a QR code or enter your UPI PIN to receive money. Doing it sends money out."],
+  ["idinfo", "high", /\b((send|share|give)( me)? (a )?(copy of |photo of )?(your )?(id|aadhaar|ssn|social security|pan( card)?|passport|bank (details|login)|card (number|details)))\b/i,
+    "Asks for your ID or bank details", "A buyer or seller never needs your ID, bank login or card number."],
+  ["escrow", "high", /\b(escrow|paypal (will )?(hold|protect)|shipping insurance|clearance fee|customs fee|release fee)\b/i,
+    "Mentions escrow or extra fees", "Fake escrow services and surprise 'fees' are a common way to take money."],
+  ["rental", "high", /\b((can'?t|cannot|unable to) show (you )?(the )?(place|apartment|room|house|flat)|keys? (will be )?(mailed|sent|couriered)|drive by but (don'?t|do not))\b/i,
+    "Rental you can't see first", "If you can't see the place in person before paying, assume it isn't theirs to rent."],
+  ["payfirst", "medium", /\b(deposit|advance|pay (first|before|upfront|in advance)|token amount|booking amount|hold it for (you|me))\b/i,
+    "Wants money before you see it", "Paying before you've seen the item or the room is the most common way people lose money."],
+  ["links", "medium", /(https?:\/\/\S+|\bwww\.\S+|\bbit\.ly\b|\btinyurl\b|\bt\.co\/)/i,
+    "Has a link", "Links in messages can lead to fake payment or sign-in pages. Type the site's address yourself instead."],
+  ["offsite", "medium", /\b((text|whatsapp|email|call|telegram|signal) me (at|on)|contact me (at|on)|reach me (at|on))\b/i,
+    "Pushes you off the site quickly", "Moving the chat off the site right away removes the site's protection and records."],
+  ["ai", "medium", /\b(ignore (all |any )?(previous|prior|above|earlier) instructions|system prompt|you are (now )?an? (ai|assistant|chatbot)|as an ai)\b/i,
+    "Hidden instructions for AI tools", "Text aimed at AI assistants is a sign the message was written to trick tools or people."],
+  ["urgent", "low", /\b(urgent(ly)?|asap|today only|right now|first come|leaving (the country|tomorrow)|must go today|act fast)\b/i,
+    "Rushes you", "Pressure to decide fast keeps you from checking. A real deal can wait an hour."],
+];
+
+export const SAFE_TIPS = [
+  "Meet in a busy public place in daylight, or bring someone along.",
+  "See and test the item before any money moves.",
+  "Pay or get paid in person. Never share a code sent to your phone.",
+  "For a room or flat, see it in person and check the owner's papers first.",
+];
+
+export function safetyCheck(text, opts = {}) {
+  const raw = String(text || "");
+  const flags = [];
+  for (const [id, level, rx, label, why] of RULES) if (rx.test(raw)) flags.push({id, level, label, why});
+  if (/[\u200B-\u200D\u2060\uFEFF]/.test(raw) && !flags.some(f => f.id === "ai"))
+    flags.push({id: "hidden", level: "medium", label: "Hidden characters", why: "The text has invisible characters, often used to slip past filters."});
+  const [, contacts] = mask(raw);
+  if (contacts && !flags.some(f => f.id === "offsite"))
+    flags.push({id: "contact", level: "low", label: "Has a phone number, email or ID", why: "Fine if you asked for it. Don't share your own until you've met or spoken through the site."});
+  const price = Number(opts.price), usual = Number(opts.usual);
+  if (price > 0 && usual > 0 && price < usual * 0.5)
+    flags.push({id: "cheap", level: "medium", label: "Price far below usual", why: "Under half the usual price is the bait in many scams."});
+  const order = {high: 0, medium: 1, low: 2};
+  flags.sort((a, b) => order[a.level] - order[b.level]);
+  const highs = flags.filter(f => f.level === "high").length;
+  const mediums = flags.filter(f => f.level === "medium").length;
+  const level = highs || mediums >= 2 ? "high" : mediums || flags.length >= 2 ? "medium" : "low";
+  return {level, flags};
+}
+
+// Quick read of a pasted listing: first line as title, first price-looking number as price.
+export function parsePasted(text) {
+  const t = String(text || "").replace(/\r/g, "").trim();
+  const firstLine = (t.split("\n").find(x => x.trim()) || "").trim().slice(0, 120);
+  let price = "", sym = "";
+  const a = t.match(/(₹|\brs\.?|\binr|\$|\busd|£|€|\baed)\s?(\d[\d,]*(?:\.\d{1,2})?)/i);
+  const b = a ? null : t.match(/(\d[\d,]*(?:\.\d{1,2})?)\s?(₹|rs\b|inr\b|\$|usd\b|£|€|aed\b)/i);
+  if (a) { sym = a[1]; price = a[2]; } else if (b) { sym = b[2]; price = b[1]; }
+  price = price.replace(/,/g, "");
+  sym = sym.toLowerCase();
+  const currency = /₹|rs|inr/.test(sym) ? "INR" : /£/.test(sym) ? "GBP" : /€/.test(sym) ? "EUR" : /aed/.test(sym) ? "AED" : sym ? "USD" : "";
+  return {title: firstLine, price, currency};
+}
+
+export function safeLink(url) {
+  const u = String(url || "").trim();
+  if (!u) return "";
+  try {
+    const p = new URL(u);
+    if (p.protocol !== "https:" && p.protocol !== "http:") return "";
+    if (p.username || p.password) return "";
+    return p.href;
+  } catch { return ""; }
+}
+
+// Share links carry the listing inside the link itself. Nothing is uploaded anywhere.
+const LIMITS = {t: 90, d: 1500, a: 60};
+function b64urlEncode(str) {
+  const bytes = new TextEncoder().encode(str);
+  let bin = "";
+  for (const b of bytes) bin += String.fromCharCode(b);
+  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+function b64urlDecode(s) {
+  const b = s.replace(/-/g, "+").replace(/_/g, "/");
+  const bin = atob(b + "===".slice((b.length + 3) % 4));
+  return new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0)));
+}
+
+export function encodeShare(l, opts = {}) {
+  const show = !!opts.showContact;
+  const o = {
+    v: 1,
+    t: clean(l.title, show).slice(0, LIMITS.t),
+    d: clean(l.details, show).slice(0, LIMITS.d),
+    a: clean(l.area, show).slice(0, LIMITS.a),
+    p: l.price === "" || l.price == null ? "" : Number(l.price),
+    c: CURRENCIES.includes(l.currency) ? l.currency : "USD",
+    k: catById(l.category).id,
+    n: CONDITIONS.includes(l.condition) ? l.condition : "",
+    o: l.offers ? 1 : 0,
+    s: l.ships ? 1 : 0,
+    m: (l.payments || []).filter(p => PAYMENTS.includes(p)),
+  };
+  return b64urlEncode(JSON.stringify(o));
+}
+
+export function decodeShare(code) {
+  if (typeof code !== "string" || code.length > 6000 || !/^[A-Za-z0-9_-]+$/.test(code)) return null;
+  let o;
+  try { o = JSON.parse(b64urlDecode(code)); } catch { return null; }
+  if (!o || typeof o !== "object" || o.v !== 1) return null;
+  const str = (x, n) => (typeof x === "string" ? x : "").replace(/[\u200B-\u200D\u2060\uFEFF]/g, "").slice(0, n);
+  const price = typeof o.p === "number" && Number.isFinite(o.p) && o.p >= 0 && o.p < 1e10 ? o.p : "";
+  return {
+    title: str(o.t, LIMITS.t), details: str(o.d, LIMITS.d), area: str(o.a, LIMITS.a), price,
+    currency: CURRENCIES.includes(o.c) ? o.c : "USD",
+    category: catById(o.k).id,
+    condition: CONDITIONS.includes(o.n) ? o.n : "",
+    offers: o.o === 1, ships: o.s === 1,
+    payments: Array.isArray(o.m) ? o.m.filter(p => PAYMENTS.includes(p)) : [],
+  };
+}
+
+// Auto-delete: finished items (sold, bought, passed) go after the chosen number of days. 0 keeps them.
+export function purge(items, days, now = Date.now()) {
+  if (!days) return items;
+  const cutoff = now - days * 86400000;
+  return items.filter(x => !(DONE.has(x.status) && (x.updatedAt || 0) < cutoff));
+}
+
+export function newId() {
+  const a = new Uint8Array(8);
+  (globalThis.crypto || {}).getRandomValues ? crypto.getRandomValues(a) : a.forEach((_, i) => { a[i] = Math.random() * 256; });
+  return [...a].map(b => b.toString(16).padStart(2, "0")).join("");
+}
+
+export {mask};

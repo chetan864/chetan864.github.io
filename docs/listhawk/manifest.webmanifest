@@ -1,0 +1,19 @@
+{
+  "name": "ListHawk",
+  "short_name": "ListHawk",
+  "description": "Write a clear listing, keep a shortlist and check messages for scam signs. Works offline and keeps everything on your phone.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fff8f2",
+  "theme_color": "#c2410c",
+  "lang": "en",
+  "categories": ["shopping", "utilities"],
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
