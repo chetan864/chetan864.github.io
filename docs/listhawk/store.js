@@ -1,11 +1,11 @@
 // Everything ListHawk keeps stays in this browser's local storage. Nothing is sent to a server.
-import {purge, defaultCurrency} from "./core.js?b=015";
+import {purge, defaultCurrency} from "./core.js?b=020";
 
 const KEY = "listhawk.v1";
 
 function fresh() {
   return {v: 1, listings: [], watch: [], draft: null,
-    settings: {currency: defaultCurrency(globalThis.navigator?.language), retention: 30}};
+    settings: {currency: defaultCurrency(globalThis.navigator?.language), retention: 30, city: ""}};
 }
 
 export function load() {
@@ -26,7 +26,7 @@ export function save(state) {
 }
 
 export async function deleteAll() {
-  try { localStorage.removeItem(KEY); } catch { /* storage blocked */ }
+  try { for (const k of [KEY, "listhawk.session", "listhawk.inboxSeen"]) localStorage.removeItem(k); } catch { /* storage blocked */ }
   if (globalThis.caches) {
     const keys = await caches.keys();
     await Promise.all(keys.filter(k => k.startsWith("listhawk-")).map(k => caches.delete(k)));

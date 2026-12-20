@@ -78,8 +78,8 @@ textarea{resize:vertical}
 .empty{text-align:center;padding:26px 16px;color:var(--soft)}.empty span{font-size:34px;display:block}
 details.add summary{list-style:none;margin-top:6px}details.add summary::-webkit-details-marker{display:none}
 details.add[open] summary{background:transparent;color:var(--brand);margin-bottom:4px}
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
-.tabs button{font:inherit;font-size:13px;font-weight:650;color:var(--soft);background:transparent;border:0;border-radius:12px;padding:6px 2px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;min-height:56px}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(5,1fr);background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+.tabs button{position:relative;font:inherit;font-size:12px;font-weight:650;color:var(--soft);background:transparent;border:0;border-radius:12px;padding:6px 2px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;min-height:56px}
 .tabs button span{font-size:21px;line-height:1.1}
 .tabs button[aria-current=page]{color:var(--brand);background:var(--brand2)}
 #toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);opacity:0;pointer-events:none;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;font-size:15px;transition:.2s;max-width:90vw;text-align:center}
@@ -87,3 +87,27 @@ details.add[open] summary{background:transparent;color:var(--brand);margin-botto
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 #sResult{scroll-margin-top:84px}
 .between select{width:auto;min-width:0;flex:0 1 auto}
+.chips.scroll{flex-wrap:nowrap;overflow-x:auto;padding:12px 2px 4px;margin:0 -2px;scrollbar-width:none}.chips.scroll::-webkit-scrollbar{display:none}
+.chips.scroll .chip{flex:0 0 auto}
+.back{font:inherit;font-weight:650;color:var(--brand);background:transparent;border:0;padding:6px 4px 12px;cursor:pointer;min-height:40px}
+.check{display:flex;gap:10px;align-items:flex-start;font-weight:500;margin:12px 0 0}.check input{margin-top:4px;width:20px;height:20px;flex:0 0 20px;accent-color:var(--brand)}
+.mini{font:inherit;font-size:14px;font-weight:650;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;min-height:40px}
+.mini.del{color:var(--high)}
+.tools-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.ghost-pill{background:transparent;color:var(--brand);border:1.5px solid var(--brand)}
+.ndot{position:absolute;top:6px;right:calc(50% - 20px);width:9px;height:9px;border-radius:50%;background:var(--high)}
+.result{display:flex;gap:12px;align-items:center;text-align:left;width:100%;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px;margin-bottom:10px;box-shadow:var(--shadow);cursor:pointer}
+.result .ico{font-size:26px;width:48px;height:48px;display:grid;place-items:center;background:var(--brand2);border-radius:12px;flex:0 0 48px}
+.result b{display:block;font-size:16px;overflow-wrap:anywhere}.result .price{font-weight:800;color:var(--brand)}
+.result .sub{display:block;font-size:13px;color:var(--soft)}
+.msgs{display:flex;flex-direction:column;gap:8px;margin:0 0 14px}
+.bubble{max-width:85%;padding:10px 12px;border-radius:16px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:16px;line-height:1.4}
+.bubble.them{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:6px}
+.bubble.me{align-self:flex-end;background:var(--brand);color:var(--brand-ink);border-bottom-right-radius:6px}
+.bubble.hid{font-style:italic;opacity:.7}
+.bubble .meta{display:flex;gap:10px;justify-content:space-between;font-size:12px;opacity:.75;margin-top:4px}
+.bubble .meta button{font:inherit;font-size:12px;background:transparent;border:0;color:inherit;text-decoration:underline;cursor:pointer;padding:0}
+.warnline{font-size:13px;color:var(--high);font-weight:600;margin-top:4px}
+.composer textarea{margin-bottom:0}
+.queue-item{border-top:1px solid var(--line);padding:12px 0}.queue-item pre{white-space:pre-wrap;font:inherit;font-size:14px;background:var(--bg);border-radius:10px;padding:8px;margin:6px 0;overflow-wrap:anywhere}
+.report-form{border-top:1px solid var(--line);margin-top:12px;padding-top:4px}

@@ -3,26 +3,56 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
-<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="app.css?b=020">
 <title>Privacy · ListHawk</title>
 </head>
 <body>
 <main>
 <div class="card">
-<h1>Privacy</h1>
-<p class="muted small">ListHawk 0.1 · last updated 20 December 2026</p>
-<h2>What ListHawk keeps</h2>
-<p>Your saved listings, your shortlist and your settings. They are kept only in this browser's local storage, on your device. ListHawk has no account, no server database, no ads and no analytics.</p>
-<h2>What leaves your device</h2>
-<p>Nothing, unless you choose to send it. Copying a listing puts the text on your clipboard. Sharing a listing as a link puts the listing's text inside the link itself, so anyone you give the link to can read it. The text of the Safety check is never saved or sent.</p>
-<h2>Personal details</h2>
-<p>Phone numbers, email addresses, card numbers and ID numbers (such as Aadhaar, PAN or SSN) are hidden in your listing text and share links unless you turn on "Show my phone or email in the text". Notes in your shortlist are hidden the same way unless you choose to keep them.</p>
-<h2>Deleting</h2>
-<p>Sold, bought and passed items are deleted after 30 days by default; you can change this under Mine. "Delete everything" under Mine removes all ListHawk data and its offline copy from this browser at once.</p>
-<h2>Hosting</h2>
-<p>The app's files are served by GitHub Pages, which may keep standard server logs such as IP addresses. ListHawk itself doesn't receive them.</p>
+<h1>Privacy notice</h1>
+<p class="muted small">ListHawk 0.2 · last updated 20 December 2026</p>
+<p>ListHawk has two parts. Writing listings, your shortlist and the safety check work only on your phone. The shared marketplace (Browse, posting and Messages) keeps some data on the ListHawk server so other people can see your listings and reply to you.</p>
+
+<h2>On your phone only</h2>
+<p>Drafts, your shortlist, your settings and the text you put in the Safety check stay in this browser's storage. They are never sent anywhere unless you copy, share or post them yourself. A shared listing link carries the listing's text inside the link.</p>
+
+<h2>What the marketplace keeps, and why</h2>
+<ul class="tips">
+<li><b>Your account:</b> a scrambled id made from your Google account id, the nickname and city you choose, and the dates you joined, last used ListHawk and accepted the rules. We use it so you can sign in, post and message. We don't keep your Google name, email or photo.</li>
+<li><b>Your listings:</b> what you write in them. Other people see them, with your nickname.</li>
+<li><b>Messages:</b> what you and the other person write, so you can talk about a listing.</li>
+<li><b>Reports and blocks:</b> who reported or blocked what, and why, so we can keep the marketplace safe.</li>
+<li><b>A moderation record:</b> what was hidden or removed, when and why.</li>
+</ul>
+<p>Phone numbers, emails, UPI ids, card numbers and ID numbers are hidden in every listing and message, so other people can't see yours through ListHawk.</p>
+
+<h2>How long we keep it</h2>
+<ul class="tips">
+<li>Listings end after 30 days (you can renew them), and are deleted 7 days after they end or are sold and left.</li>
+<li>Conversations are deleted 90 days after the last message.</li>
+<li>Accounts not used for 12 months, with nothing for sale, are deleted.</li>
+<li>Closed reports are deleted after 180 days, and the moderation record after one year.</li>
+<li>When you delete your account, your listings, messages and blocks go at once. A small record (the scrambled id, your nickname and dates) stays 180 days, because India's IT Rules ask platforms to keep it, and is then deleted. Posts removed for breaking the rules are kept 180 days for the same reason.</li>
+</ul>
+
+<h2>Who else handles it</h2>
+<p>Google checks your sign-in. Cloudflare runs the ListHawk server and database. GitHub serves the app's files. ListHawk doesn't sell your data, show ads or use tracking, and doesn't send any text to an AI model.</p>
+
+<h2>Your choices and rights</h2>
+<ul class="tips">
+<li>See and download your data: Mine, then Download my ListHawk data.</li>
+<li>Correct it: Mine, then Edit name and city, or edit your listings.</li>
+<li>Delete it: Mine, then Delete my ListHawk account. Delete everything on this phone clears the phone copy.</li>
+<li>Questions or complaints: the <a href="grievance.html">grievance officer</a>, who answers data requests within the time India's Digital Personal Data Protection law allows.</li>
+</ul>
+
+<h2>Age</h2>
+<p>ListHawk is only for people aged 18 and over.</p>
+
+<h2>If something goes wrong</h2>
+<p>If your data is exposed in a security breach, we'll tell you in the app as soon as we can, with what happened and what to do, and report it as the law requires.</p>
 <p><a href="./">Back to ListHawk</a></p>
 </div>
 </main>

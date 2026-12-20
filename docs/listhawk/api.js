@@ -1,0 +1,86 @@
+// ListHawk marketplace client: talks to the ListHawk server and to Google sign-in.
+// Off until config.json has the server address, the Google client ID and the grievance contact.
+const SESSION_KEY = "listhawk.session";
+
+export class Market {
+  constructor(cfg = {}, fetchFn = (...a) => fetch(...a)) {
+    this.base = String(cfg.apiBase || "").replace(/\/+$/, "");
+    this.clientId = String(cfg.googleClientId || "");
+    this.grievance = {name: String(cfg.grievanceName || ""), email: String(cfg.grievanceEmail || "")};
+    this.fetch = fetchFn;
+    try { this.token = localStorage.getItem(SESSION_KEY) || ""; } catch { this.token = ""; }
+    this.me = null;
+  }
+  get on() {
+    return /^https:\/\/[^/]+$/.test(this.base) && /\.apps\.googleusercontent\.com$/.test(this.clientId)
+      && this.grievance.name.length > 1 && /@/.test(this.grievance.email);
+  }
+  get signedIn() { return !!this.token; }
+  setToken(t) {
+    this.token = t || "";
+    try { if (t) localStorage.setItem(SESSION_KEY, t); else localStorage.removeItem(SESSION_KEY); } catch { /* storage blocked */ }
+  }
+  async call(method, path, body) {
+    const headers = {};
+    if (body) headers["Content-Type"] = "application/json";
+    if (this.token) headers.Authorization = "Bearer " + this.token;
+    let r;
+    try {
+      r = await this.fetch(this.base + path, {method, headers, body: body ? JSON.stringify(body) : undefined,
+        credentials: "omit", referrerPolicy: "no-referrer", cache: "no-store"});
+    } catch { throw new Error("ListHawk can't reach its server. Check your internet connection."); }
+    const data = await r.json().catch(() => ({}));
+    if (r.status === 401 && this.token) { this.setToken(""); this.me = null; }
+    if (!r.ok) { const e = new Error(data.error || "That didn't work. Try again."); e.status = r.status; throw e; }
+    return data;
+  }
+  async signIn(credential) {
+    const d = await this.call("POST", "/auth/google", {credential});
+    this.setToken(d.token);
+    return d;
+  }
+  async refreshMe() { this.me = this.token ? await this.call("GET", "/me") : null; return this.me; }
+  signOut() { this.setToken(""); this.me = null; try { globalThis.google?.accounts?.id?.disableAutoSelect(); } catch { /* not loaded */ } }
+  saveProfile(p) { return this.call("POST", "/me", p); }
+  deleteAccount() { return this.call("DELETE", "/me"); }
+  exportData() { return this.call("GET", "/me/export"); }
+  browse({city, q, cat, before}) {
+    const p = new URLSearchParams({city});
+    if (q) p.set("q", q);
+    if (cat) p.set("cat", cat);
+    if (before) p.set("before", before);
+    return this.call("GET", "/listings?" + p);
+  }
+  listing(id) { return this.call("GET", "/listings/" + encodeURIComponent(id)); }
+  post(l) { return this.call("POST", "/listings", l); }
+  update(id, change) { return this.call("PATCH", "/listings/" + encodeURIComponent(id), change); }
+  remove(id) { return this.call("DELETE", "/listings/" + encodeURIComponent(id)); }
+  myListings() { return this.call("GET", "/my/listings"); }
+  startThread(listingId, body) { return this.call("POST", "/threads", {listingId, body}); }
+  threads() { return this.call("GET", "/threads"); }
+  thread(id) { return this.call("GET", "/threads/" + encodeURIComponent(id)); }
+  send(id, body) { return this.call("POST", "/threads/" + encodeURIComponent(id), {body}); }
+  report(type, id, reason, note) { return this.call("POST", "/reports", {type, id, reason, note}); }
+  block(userId) { return this.call("POST", "/blocks", {userId}); }
+  queue() { return this.call("GET", "/admin/queue"); }
+  act(type, id, action, note) { return this.call("POST", "/admin/act", {type, id, action, note}); }
+}
+
+// Loads Google's sign-in button into a container. Google's script is only fetched once the marketplace is on.
+let gisLoading = null;
+export function loadGoogle() {
+  if (globalThis.google?.accounts?.id) return Promise.resolve();
+  if (!gisLoading) gisLoading = new Promise((ok, no) => {
+    const s = document.createElement("script");
+    s.src = "https://accounts.google.com/gsi/client"; s.async = true;
+    s.onload = () => ok(); s.onerror = () => { gisLoading = null; no(new Error("Google sign-in needs an internet connection.")); };
+    document.head.append(s);
+  });
+  return gisLoading;
+}
+export async function googleButton(el, clientId, onCredential) {
+  await loadGoogle();
+  google.accounts.id.initialize({client_id: clientId, auto_select: false, cancel_on_tap_outside: true, use_fedcm_for_prompt: true,
+    callback: r => onCredential(r.credential)});
+  google.accounts.id.renderButton(el, {theme: "outline", size: "large", text: "signin_with", shape: "pill", width: 260});
+}

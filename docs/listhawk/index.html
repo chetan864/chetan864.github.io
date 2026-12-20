@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; frame-src 'none'; frame-ancestors 'none'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' https://accounts.google.com/gsi/style; img-src 'self' data:; connect-src 'self' https://*.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; frame-ancestors 'none'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#c2410c">
-<meta name="description" content="ListHawk: write a clear listing in a minute, keep a shortlist of things you want, and check messages for scam signs. Free, works offline, keeps everything on your phone.">
+<meta name="description" content="ListHawk: buy and sell near you. Clear listings, private replies with your number hidden, and a scam check on every message. Free.">
 <meta property="og:title" content="ListHawk: buy and sell locally, the easy and safe way">
 <meta property="og:description" content="Write a clear listing, keep a shortlist and check messages for scam signs. Free, private, works offline.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<link rel="stylesheet" href="app.css?b=015">
+<link rel="stylesheet" href="app.css?b=020">
 <title>ListHawk · buy and sell locally, the easy way</title>
 </head>
 <body>
@@ -32,6 +32,80 @@
       <p class="muted small">ListHawk didn't check this listing. Whoever sent you this link wrote it.</p>
     </div>
     <button id="shareMakeOwn" class="btn">Make my own listing</button>
+  </section>
+
+  <!-- Browse: the shared marketplace -->
+  <section id="tab-browse" class="view" hidden aria-labelledby="browse-h">
+    <div class="card hero">
+      <h1 id="browse-h">Find it near you</h1>
+      <div id="mkOff" hidden>
+        <p>The shared ListHawk marketplace opens soon. Until then, write a listing on the Sell tab and paste it on any classifieds site, or share it as a link.</p>
+      </div>
+      <form id="bForm" autocomplete="off" hidden>
+        <div class="row two">
+          <div><label for="bCity">City</label><input id="bCity" type="text" maxlength="40" placeholder="e.g. Hyderabad"></div>
+          <div><label for="bQ">Looking for</label><input id="bQ" type="text" maxlength="60" placeholder="e.g. cycle"></div>
+        </div>
+        <div id="bCats" class="chips scroll" role="radiogroup" aria-label="Category"></div>
+        <button type="submit" class="btn">Search</button>
+      </form>
+    </div>
+    <div id="bList" aria-live="polite"></div>
+    <button type="button" id="bMore" class="btn ghost" hidden>Show more</button>
+    <button type="button" class="btn text" data-open="safe">Got a message that worries you? Check it</button>
+  </section>
+
+  <!-- One marketplace listing -->
+  <section id="view-listing" class="view" hidden aria-label="Listing">
+    <button type="button" class="back" data-back>← Back</button>
+    <div id="lvCard"></div>
+    <div id="lvFlags"></div>
+    <div class="card" id="lvActions"></div>
+    <div class="card note"><h2>Before you buy</h2><ul class="tips safe-tips"></ul></div>
+  </section>
+
+  <!-- Inbox: private replies -->
+  <section id="tab-inbox" class="view" hidden aria-labelledby="inbox-h">
+    <div class="card">
+      <div class="between"><h1 id="inbox-h">Messages</h1><button type="button" id="inboxRefresh" class="pill ghost-pill" hidden>Refresh</button></div>
+      <p class="muted small">Buyers and sellers talk here without seeing each other's phone number or email.</p>
+      <div id="inboxAuth"></div>
+    </div>
+    <div id="threadList"></div>
+    <button type="button" class="btn text" data-open="safe">Check a message for scam signs</button>
+  </section>
+
+  <!-- One conversation -->
+  <section id="view-thread" class="view" hidden aria-label="Conversation">
+    <button type="button" class="back" data-back>← Messages</button>
+    <div class="card">
+      <h2 id="tTitle"></h2>
+      <p class="muted small" id="tWith"></p>
+      <div class="tools-row"><button type="button" id="tOpen" class="mini">Open listing</button><button type="button" id="tBlock" class="mini del">Block</button></div>
+    </div>
+    <div id="msgList" class="msgs" aria-live="polite"></div>
+    <div class="card composer">
+      <label for="tMsg" class="sr">Message</label>
+      <textarea id="tMsg" rows="2" maxlength="1000" placeholder="Write a message. Phone numbers and emails are hidden."></textarea>
+      <button type="button" id="tSend" class="btn">Send</button>
+    </div>
+  </section>
+
+  <!-- Sign-up and rules -->
+  <section id="view-profile" class="view" hidden aria-labelledby="prof-h">
+    <div class="card">
+      <h1 id="prof-h">Welcome to ListHawk</h1>
+      <p class="muted">Pick the name other people will see. ListHawk doesn't show or keep your Google name, email or photo.</p>
+      <label for="pNick">Nickname</label>
+      <input id="pNick" type="text" maxlength="24" placeholder="e.g. Ravi K">
+      <label for="pCity">City</label>
+      <input id="pCity" type="text" maxlength="40" placeholder="e.g. Hyderabad">
+      <div class="card note small" id="pRules"></div>
+      <label class="check"><input id="pAdult" type="checkbox"> I'm 18 or older.</label>
+      <label class="check"><input id="pAgree" type="checkbox"> I've read the <a href="rules.html" target="_blank" rel="noopener">ListHawk rules</a> and the <a href="privacy.html" target="_blank" rel="noopener">privacy notice</a>, and I agree to them.</label>
+      <button type="button" id="pSave" class="btn">Continue</button>
+      <button type="button" id="pCancel" class="btn text">Not now</button>
+    </div>
   </section>
 
   <!-- Sell: write a listing -->
@@ -66,6 +140,9 @@
         <div id="condChips" class="chips" role="radiogroup" aria-label="Condition"></div>
       </fieldset>
 
+      <label for="fCity">City</label>
+      <input id="fCity" type="text" maxlength="40" placeholder="e.g. Hyderabad">
+
       <label for="fArea">Neighbourhood</label>
       <input id="fArea" type="text" maxlength="60" placeholder="e.g. Kondapur, near the metro">
       <p class="hint">Never your full address. Share that only after you've agreed to meet.</p>
@@ -88,12 +165,13 @@
       <ul id="qTips" class="tips small"></ul>
       <div id="preview" class="listing"></div>
       <div class="actions">
+        <button type="button" id="postBtn" class="btn" hidden>Post on ListHawk</button>
         <button type="button" id="copyBtn" class="btn">Copy listing text</button>
         <button type="button" id="shareBtn" class="btn ghost">Share as a link</button>
         <button type="button" id="saveBtn" class="btn ghost">Save to my listings</button>
         <button type="button" id="newBtn" class="btn text">Start a new listing</button>
       </div>
-      <p class="muted small">You post it yourself, wherever you like. ListHawk never posts or signs in anywhere for you.</p>
+      <p class="muted small" id="sellNote">You post it yourself, wherever you like. ListHawk never posts or signs in to any other site for you.</p>
     </div>
   </section>
 
@@ -127,6 +205,7 @@
 
   <!-- Safe: check a message -->
   <section id="tab-safe" class="view" hidden aria-labelledby="safe-h">
+    <button type="button" class="back" data-back>← Back</button>
     <div class="card">
       <h1 id="safe-h">Is this safe?</h1>
       <p class="muted">Paste a listing or a message you got. ListHawk checks it on this phone for common scam signs. The text isn't saved or sent anywhere.</p>
@@ -142,43 +221,48 @@
     <div id="sResult" aria-live="polite"></div>
     <div class="card note">
       <h2>Good habits</h2>
-      <ul id="safeTips" class="tips"></ul>
+      <ul id="safeTips" class="tips safe-tips"></ul>
     </div>
   </section>
 
   <!-- Mine: saved listings and settings -->
   <section id="tab-mine" class="view" hidden aria-labelledby="mine-h">
+    <div class="card" id="acctCard"></div>
+    <div id="adminCard"></div>
     <h1 id="mine-h" class="pad">My listings</h1>
+    <div id="mkMine"></div>
+    <h2 class="pad" id="draftsH">Saved on this phone</h2>
     <div id="mineList"></div>
     <div class="card">
       <h2>Your data</h2>
-      <p class="muted small">ListHawk keeps your listings and shortlist only in this browser. There's no account and no server.</p>
+      <p class="muted small">Drafts, your shortlist and your settings stay in this browser. Listings you post on ListHawk and your messages are kept on the ListHawk server, as the privacy notice explains.</p>
       <label for="setCur">Usual currency</label>
       <select id="setCur"></select>
       <label for="setKeep">Auto-delete sold, bought and passed items after</label>
       <select id="setKeep"><option value="7">7 days</option><option value="30">30 days</option><option value="90">90 days</option><option value="0">Never</option></select>
       <div class="actions">
         <button type="button" id="exportBtn" class="btn ghost">Download my data</button>
-        <button type="button" id="wipeBtn" class="btn danger">Delete everything</button>
+        <button type="button" id="wipeBtn" class="btn danger">Delete everything on this phone</button>
       </div>
     </div>
     <div class="card about">
       <h2>About ListHawk</h2>
       <p class="small">Version <span id="ver"></span>. Free. No sign-in, no ads, no tracking. Works offline once opened.</p>
-      <p class="small">ListHawk isn't connected to craigslist or any other classifieds site. It doesn't read, copy, frame or post to any site. You paste what you choose and post it yourself.</p>
-      <p class="small"><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a></p>
+      <p class="small">ListHawk isn't connected to craigslist or any other classifieds site. It doesn't read, copy, frame or post to any other site.</p>
+      <p class="small"><a href="rules.html">Rules</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="grievance.html">Grievances</a></p>
       <p class="small">Part of the Hawk family: <a href="https://chetan864.github.io/" target="_blank" rel="noopener">TokenHawk</a>, <a href="https://chetan864.github.io/answerhawk/" target="_blank" rel="noopener">AnswerHawk</a>, <a href="https://chetan864.github.io/triagehawk/" target="_blank" rel="noopener">TriageHawk</a>, <a href="https://chetan864.github.io/pipehawk/" target="_blank" rel="noopener">PipeHawk</a>, <a href="https://chetan864.github.io/parityhawk/" target="_blank" rel="noopener">ParityHawk</a> and <a href="https://chetan864.github.io/learnhawk/" target="_blank" rel="noopener">LearnHawk</a>.</p>
     </div>
   </section>
 </main>
 
 <nav class="tabs" aria-label="ListHawk">
+  <button type="button" data-tab="browse"><span aria-hidden="true">🔎</span>Browse</button>
   <button type="button" data-tab="sell" aria-current="page"><span aria-hidden="true">✍️</span>Sell</button>
+  <button type="button" data-tab="inbox"><span aria-hidden="true">💬</span>Messages<b id="inboxDot" class="ndot" hidden></b></button>
   <button type="button" data-tab="watch"><span aria-hidden="true">⭐</span>Shortlist</button>
-  <button type="button" data-tab="safe"><span aria-hidden="true">🛡️</span>Safe?</button>
   <button type="button" data-tab="mine"><span aria-hidden="true">📦</span>Mine</button>
 </nav>
 <div id="toast" role="status" aria-live="polite"></div>
-<script type="module" src="app.js?b=015"></script>
+<script type="module" src="app.js?b=020"></script>
 </body>
 </html>

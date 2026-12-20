@@ -1,0 +1,17 @@
+# Only needed if you deploy from a terminal with Wrangler. The dashboard steps in README.md need no terminal.
+name = "listhawk-api"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+GOOGLE_CLIENT_ID = "PASTE-YOUR-CLIENT-ID.apps.googleusercontent.com"
+ALLOWED_ORIGIN = "https://chetan864.github.io"
+ADMIN_EMAILS = "you@example.com"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "listhawk"
+database_id = "PASTE-THE-D1-DATABASE-ID"
+
+[triggers]
+crons = ["30 21 * * *"]   # daily clean-up at 3:00 AM India time

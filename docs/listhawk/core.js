@@ -1,8 +1,8 @@
 // ListHawk core: pure functions with no page access, so they can be tested on their own.
 // Nothing here reads, copies or posts to any classifieds site. It only works on text the user types or pastes.
-import {mask} from "./pii.js?b=015";
+import {mask} from "./pii.js?b=020";
 
-export const VERSION = "0.1.0";
+export const VERSION = "0.2.0";
 
 export const CATEGORIES = [
   {id: "furniture", label: "Furniture", icon: "🛋️"},
@@ -69,7 +69,8 @@ export function buildListing(l, opts = {}) {
   if (details) lines.push(details, "");
   if (price) lines.push(`Price: ${price}${price !== "Free" && l.offers ? " (open to offers)" : price !== "Free" ? " (firm)" : ""}`);
   if (l.condition && !NO_CONDITION.has(l.category)) lines.push(`Condition: ${l.condition}`);
-  const area = clean(l.area, show);
+  const place = [clean(l.area, show), clean(l.city, show)].filter(Boolean);
+  const area = place.join(", ");
   if (area) lines.push(`${l.category === "housing" || l.category === "jobs" || l.category === "services" ? "Area" : "Pickup"}: ${area}`);
   const pays = (l.payments || []).filter(p => PAYMENTS.includes(p));
   if (pays.length) lines.push(`Payment: ${pays.join(", ")}, when we meet`);
@@ -95,7 +96,7 @@ export function quality(l) {
   if (NO_CONDITION.has(l.category) || l.condition) score += 10; else tips.push("Pick the condition.");
   if (details.length >= 80) score += 25; else tips.push("Write a few more lines: age, size, any marks or faults.");
   if (l.category === "furniture" && !/\d+\s*((cm|in|inch|inches|ft|feet|x)\b|")/i.test(`${title} ${details}`)) tips.push("Add measurements, people ask for them first.");
-  if (String(l.area || "").trim()) score += 15; else tips.push("Add your neighbourhood, never your full address.");
+  if (String(l.area || "").trim() || String(l.city || "").trim()) score += 15; else tips.push("Add your city and neighbourhood, never your full address.");
   if ((l.payments || []).length) score += 10; else tips.push("Say how you take payment.");
   const [, found] = mask(`${title}\n${details}\n${l.area || ""}`);
   if (found && !l.showContact) tips.push("Your phone, email or ID numbers will be hidden in the text.");
@@ -187,7 +188,7 @@ export function safeLink(url) {
 }
 
 // Share links carry the listing inside the link itself. Nothing is uploaded anywhere.
-const LIMITS = {t: 90, d: 1500, a: 60};
+const LIMITS = {t: 90, d: 1500, a: 60, y: 40};
 function b64urlEncode(str) {
   const bytes = new TextEncoder().encode(str);
   let bin = "";
@@ -207,6 +208,7 @@ export function encodeShare(l, opts = {}) {
     t: clean(l.title, show).slice(0, LIMITS.t),
     d: clean(l.details, show).slice(0, LIMITS.d),
     a: clean(l.area, show).slice(0, LIMITS.a),
+    y: clean(l.city, show).slice(0, LIMITS.y),
     p: l.price === "" || l.price == null ? "" : Number(l.price),
     c: CURRENCIES.includes(l.currency) ? l.currency : "USD",
     k: catById(l.category).id,
@@ -226,7 +228,7 @@ export function decodeShare(code) {
   const str = (x, n) => (typeof x === "string" ? x : "").replace(/[\u200B-\u200D\u2060\uFEFF]/g, "").slice(0, n);
   const price = typeof o.p === "number" && Number.isFinite(o.p) && o.p >= 0 && o.p < 1e10 ? o.p : "";
   return {
-    title: str(o.t, LIMITS.t), details: str(o.d, LIMITS.d), area: str(o.a, LIMITS.a), price,
+    title: str(o.t, LIMITS.t), details: str(o.d, LIMITS.d), area: str(o.a, LIMITS.a), city: str(o.y, LIMITS.y), price,
     currency: CURRENCIES.includes(o.c) ? o.c : "USD",
     category: catById(o.k).id,
     condition: CONDITIONS.includes(o.n) ? o.n : "",
