@@ -1,7 +1,7 @@
 // DeskHawk data calls. Each call goes straight from this browser to the data provider, with the
 // user's own key. DeskHawk has no server, so it never sees, stores or passes on the data.
 import {Bucket, isTicker, isCcy, isoDate, addDays, parseTwelveSeries, parseFx, RANGE_DAYS,
-  demoBars, demoQuote, DEMO_NAMES} from "./core.js?b=002";
+  demoBars, demoQuote, DEMO_NAMES} from "./core.js?b=003";
 
 const FINNHUB = "https://finnhub.io/api/v1";
 const TWELVE = "https://api.twelvedata.com";
@@ -173,4 +173,20 @@ function demoNews(about) {
     "Sample headline: this is demo text, not real news",
   ];
   return items.map((h, i) => ({headline: h, source: "DeskHawk demo", datetime: now - i * 3600, summary: `Demo item about ${about}. Add your free Finnhub key under Settings to see real news.`, url: ""}));
+}
+
+// ---------- Connection check (Settings) ----------
+// One small call per provider, outside the cache, to say whether this browser can reach it and whether the key works.
+// Without a Twelve Data key it uses that provider's public demo key, which only answers for AAPL.
+export async function ping(name) {
+  const urls = {
+    finnhub: `${FINNHUB}/quote?symbol=AAPL&token=${encodeURIComponent(keys.finnhub)}`,
+    twelve: `${TWELVE}/quote?symbol=AAPL&apikey=${encodeURIComponent(keys.twelve || "demo")}`,
+    fx: `${FX}/v2/rates?base=USD&quotes=INR`,
+  };
+  try {
+    const r = await fetch(urls[name], {credentials: "omit", referrerPolicy: "no-referrer", cache: "no-store"});
+    let json = null; try { json = await r.json(); } catch {}
+    return {reach: true, status: r.status, json};
+  } catch { return {reach: false}; }
 }

@@ -1,7 +1,7 @@
 // DeskHawk: a light market terminal. Plain JavaScript, no framework, no tracking.
-import * as C from "./core.js?b=002";
-import * as A from "./api.js?b=002";
-import {drawChart, barAt} from "./chart.js?b=002";
+import * as C from "./core.js?b=003";
+import * as A from "./api.js?b=003";
+import {drawChart, barAt} from "./chart.js?b=003";
 
 const STORE = "deskhawk.v1", KEYSTORE = "deskhawk.keys";
 const $ = s => document.querySelector(s);
@@ -44,6 +44,8 @@ function h(tag, attrs = {}, ...kids) {
   for (const kid of kids.flat()) if (kid !== null && kid !== undefined && kid !== false) el.append(kid instanceof Node ? kid : String(kid));
   return el;
 }
+// replaceChildren would print "null" for an empty slot, so empty slots are dropped first.
+const put = (el, ...kids) => el.replaceChildren(...kids.flat().filter(k => k !== null && k !== undefined && k !== false));
 const ext = (url, text) => { const u = C.safeUrl(url); return u ? h("a", {href: u, target: "_blank", rel: "noopener noreferrer nofollow"}, text) : h("span", {}, text); };
 function toast(msg, kind = "") {
   const t = $("#toast"); t.textContent = msg; t.className = "toast show " + kind;
@@ -174,9 +176,9 @@ async function viewMarkets(live) {
   refresh();
   A.fxLatest("USD", ["INR", "EUR", "GBP", "JPY", "CNY", "CHF", "CAD", "AUD"]).then(rs => {
     if (!live()) return;
-    fxBox.replaceChildren(...(rs.length ? rs.map(r => h("a", {class: "fx", href: `#/fx/USD/${r.quote}`}, h("span", {}, r.quote), h("b", {}, C.num(r.rate, r.rate > 50 ? 2 : 4)))) : [h("span", {class: "muted"}, "No rates came back.")]));
-  }).catch(e => live() && fxBox.replaceChildren(errBox(e)));
-  A.marketNews().then(items => live() && newsBox.replaceChildren(newsList(items, 8))).catch(e => live() && newsBox.replaceChildren(errBox(e)));
+    put(fxBox, ...(rs.length ? rs.map(r => h("a", {class: "fx", href: `#/fx/USD/${r.quote}`}, h("span", {}, r.quote), h("b", {}, C.num(r.rate, r.rate > 50 ? 2 : 4)))) : [h("span", {class: "muted"}, "No rates came back.")]));
+  }).catch(e => live() && put(fxBox, errBox(e)));
+  A.marketNews().then(items => live() && put(newsBox, newsList(items, 8))).catch(e => live() && put(newsBox, errBox(e)));
 }
 
 // ---------- News list (shared) ----------
@@ -286,7 +288,7 @@ async function viewSym(sym, sub, live) {
   A.profile(sym).then(p => { if (live() && p && p.name) nameEl.textContent = C.cleanText(p.name, 60); }).catch(() => {});
 
   if (sub === "chart") return symChart(sym, body, live, keys);
-  if (sub === "news") { body.append(loading()); const items = await A.companyNews(sym).catch(e => e); if (live()) body.replaceChildren(items instanceof Error ? errBox(items) : panel("News, last 10 days", newsList(items))); return; }
+  if (sub === "news") { body.append(loading()); const items = await A.companyNews(sym).catch(e => e); if (live()) put(body, items instanceof Error ? errBox(items) : panel("News, last 10 days", newsList(items))); return; }
   if (sub === "filings") return symFilings(sym, body, live);
   return symOverview(sym, body, live);
 }
@@ -298,19 +300,19 @@ async function symOverview(sym, body, live) {
   body.append(h("div", {class: "grid2"}, panel("Company", prof), panel("Key numbers", stats)), h("div", {class: "grid3"}, panel("Analyst views", recs), panel("Earnings vs estimate", earn), panel("Similar companies", peer)));
   A.profile(sym).then(p => {
     if (!live()) return;
-    if (!p || !p.name) return prof.replaceChildren(h("p", {class: "muted"}, "No company profile on the free plan for this ticker (funds and some foreign listings have none)."));
-    prof.replaceChildren(h("div", {class: "stats"},
+    if (!p || !p.name) return put(prof, h("p", {class: "muted"}, "No company profile on the free plan for this ticker (funds and some foreign listings have none)."));
+    put(prof, h("div", {class: "stats"},
       stat("Name", C.cleanText(p.name, 60)), stat("Industry", C.cleanText(p.finnhubIndustry, 40) || "–"), stat("Exchange", C.cleanText(p.exchange, 40) || "–"),
       stat("Country", C.cleanText(p.country, 20) || "–"), stat("Market cap", C.bigFromMillions(p.marketCapitalization)), stat("Listed since", C.cleanText(p.ipo, 12) || "–")),
       p.weburl ? h("p", {class: "small"}, ext(p.weburl, "Company website")) : null);
-  }).catch(e => live() && prof.replaceChildren(errBox(e)));
+  }).catch(e => live() && put(prof, errBox(e)));
   A.metrics(sym).then(m => {
     if (!live()) return;
     const x = (m && m.metric) || {};
     const pe = x.peTTM ?? x.peBasicExclExtraTTM ?? x.peExclExtraTTM;
     const hi = x["52WeekHigh"], lo = x["52WeekLow"];
     const bar = h("div", {class: "range"}, h("i"));
-    stats.replaceChildren(h("div", {class: "stats"},
+    put(stats, h("div", {class: "stats"},
       stat("52-week high", C.num(hi)), stat("52-week low", C.num(lo)), stat("1-year return", C.pct(x["52WeekPriceReturnDaily"]), C.tone(x["52WeekPriceReturnDaily"])),
       stat("P/E (12 months)", C.num(pe, 1)), stat("EPS (12 months)", C.num(x.epsTTM ?? x.epsBasicExclExtraItemsTTM)), stat("Beta", C.num(x.beta)),
       stat("Dividend yield", Number.isFinite(x.dividendYieldIndicatedAnnual) ? C.num(x.dividendYieldIndicatedAnnual) + "%" : "–"),
@@ -319,27 +321,27 @@ async function symOverview(sym, body, live) {
       stat("Avg volume (10 days)", Number.isFinite(x["10DayAverageTradingVolume"]) ? C.num(x["10DayAverageTradingVolume"]) + "M" : "–")),
       Number.isFinite(hi) && Number.isFinite(lo) && hi > lo ? h("div", {class: "rangebox"}, h("span", {class: "small muted"}, "Where today's price sits in its 52-week range"), bar) : null);
     if (Number.isFinite(hi) && hi > lo) A.quote(sym).then(q => { const f = Math.max(0, Math.min(1, (q.c - lo) / (hi - lo))); bar.firstChild.style.left = (f * 100).toFixed(1) + "%"; }).catch(() => {});
-  }).catch(e => live() && stats.replaceChildren(errBox(e)));
+  }).catch(e => live() && put(stats, errBox(e)));
   A.recommendations(sym).then(r => {
     if (!live()) return;
     const last = Array.isArray(r) && r[0];
-    if (!last) return recs.replaceChildren(h("p", {class: "muted"}, "No analyst ratings."));
+    if (!last) return put(recs, h("p", {class: "muted"}, "No analyst ratings."));
     const parts = [["Strong buy", last.strongBuy, "sb"], ["Buy", last.buy, "b"], ["Hold", last.hold, "h"], ["Sell", last.sell, "s"], ["Strong sell", last.strongSell, "ss"]];
     const total = parts.reduce((t, p) => t + (+p[1] || 0), 0) || 1;
     const stack = h("div", {class: "stack"}, parts.map(([, n, c]) => { const i = h("i", {class: c}); i.style.width = ((+n || 0) / total * 100) + "%"; return i; }));
-    recs.replaceChildren(stack, h("ul", {class: "legend"}, parts.map(([l, n, c]) => h("li", {}, h("i", {class: c}), `${l}: ${+n || 0}`))), h("p", {class: "muted small"}, `Ratings for ${C.cleanText(last.period, 12)}. Ratings are other people's opinions, not advice.`));
-  }).catch(e => live() && recs.replaceChildren(errBox(e)));
+    put(recs, stack, h("ul", {class: "legend"}, parts.map(([l, n, c]) => h("li", {}, h("i", {class: c}), `${l}: ${+n || 0}`))), h("p", {class: "muted small"}, `Ratings for ${C.cleanText(last.period, 12)}. Ratings are other people's opinions, not advice.`));
+  }).catch(e => live() && put(recs, errBox(e)));
   A.earningsHistory(sym).then(r => {
     if (!live()) return;
-    if (!Array.isArray(r) || !r.length) return earn.replaceChildren(h("p", {class: "muted"}, "No earnings history."));
-    earn.replaceChildren(h("table", {class: "tbl small"}, h("thead", {}, h("tr", {}, ["Quarter", "EPS", "Estimate", "Surprise"].map(t => h("th", {}, t)))),
+    if (!Array.isArray(r) || !r.length) return put(earn, h("p", {class: "muted"}, "No earnings history."));
+    put(earn, h("table", {class: "tbl small"}, h("thead", {}, h("tr", {}, ["Quarter", "EPS", "Estimate", "Surprise"].map(t => h("th", {}, t)))),
       h("tbody", {}, r.slice(0, 4).map(q => h("tr", {}, h("td", {}, C.cleanText(q.period, 12)), h("td", {class: "n"}, C.num(q.actual)), h("td", {class: "n"}, C.num(q.estimate)), h("td", {class: "n " + C.tone(q.surprisePercent)}, C.pct(q.surprisePercent, 1)))))));
-  }).catch(e => live() && earn.replaceChildren(errBox(e)));
+  }).catch(e => live() && put(earn, errBox(e)));
   A.peers(sym).then(list => {
     if (!live()) return;
     const ps = (Array.isArray(list) ? list : []).filter(s => C.isTicker(s) && s !== sym).slice(0, 12);
-    peer.replaceChildren(ps.length ? h("div", {class: "chips"}, ps.map(s => h("a", {class: "chip", href: `#/s/${s}/overview`}, s))) : h("p", {class: "muted"}, "None listed."));
-  }).catch(e => live() && peer.replaceChildren(errBox(e)));
+    put(peer, ps.length ? h("div", {class: "chips"}, ps.map(s => h("a", {class: "chip", href: `#/s/${s}/overview`}, s))) : h("p", {class: "muted"}, "None listed."));
+  }).catch(e => live() && put(peer, errBox(e)));
 }
 
 async function symChart(sym, body, live, keys) {
@@ -360,7 +362,7 @@ async function symChart(sym, body, live, keys) {
   function paint() {
     cross = drawChart(canvas, bars, {ma: state.ma});
     const s = C.periodStats(bars);
-    statsEl.replaceChildren(...(s ? [stat(`Change over ${state.range}`, `${C.signed(s.chg)} (${C.pct(s.chgPct)})`, C.tone(s.chg)), stat("Highest", C.num(s.hi)), stat("Lowest", C.num(s.lo)), stat("Trading days", String(bars.length))] : []));
+    put(statsEl, ...(s ? [stat(`Change over ${state.range}`, `${C.signed(s.chg)} (${C.pct(s.chgPct)})`, C.tone(s.chg)), stat("Highest", C.num(s.hi)), stat("Lowest", C.num(s.lo)), stat("Trading days", String(bars.length))] : []));
     at = null; showBar(null);
   }
   async function setRange(r) {
@@ -368,7 +370,7 @@ async function symChart(sym, body, live, keys) {
     rangeBtns.querySelectorAll("button").forEach(b => { if (C.RANGES.includes(b.textContent)) b.setAttribute("aria-pressed", String(b.textContent === r)); });
     read.textContent = "Loading…";
     try { bars = await A.history(sym, r); if (!live()) return; paint(); if (!bars.length) read.textContent = "No price history came back."; }
-    catch (e) { if (live()) { bars = []; paint(); read.replaceChildren(errBox(e)); if (e.code === "nokey") read.append(h("a", {href: "#/settings"}, "Open Settings (6)")); } }
+    catch (e) { if (live()) { bars = []; paint(); put(read, errBox(e)); if (e.code === "nokey") read.append(h("a", {href: "#/settings"}, "Open Settings (6)")); } }
   }
   canvas.addEventListener("mousemove", e => { if (bars.length) { at = barAt(canvas, bars.length, e.clientX); showBar(cross(at)); } });
   canvas.addEventListener("mouseleave", () => { at = null; cross(null); showBar(null); });
@@ -383,11 +385,11 @@ async function symFilings(sym, body, live) {
   body.append(loading());
   const r = await A.filings(sym).catch(e => e);
   if (!live()) return;
-  if (r instanceof Error) return body.replaceChildren(errBox(r));
-  if (!Array.isArray(r) || !r.length) return body.replaceChildren(panel("Filings", h("p", {class: "muted"}, A.isDemo() ? "Demo names have no filings. Add your key to see SEC filings." : "No filings found.")));
+  if (r instanceof Error) return put(body, errBox(r));
+  if (!Array.isArray(r) || !r.length) return put(body, panel("Filings", h("p", {class: "muted"}, A.isDemo() ? "Demo names have no filings. Add your key to see SEC filings." : "No filings found.")));
   const list = r.slice(0, 60);
   const tb = h("tbody", {}, list.map(f => h("tr", {}, h("td", {}, C.cleanText(f.filedDate, 10)), h("td", {}, h("b", {}, C.cleanText(f.form, 16))), h("td", {}, ext(f.reportUrl || f.filingUrl, "Open on SEC site")))));
-  body.replaceChildren(panel("SEC filings", h("table", {class: "tbl"}, h("thead", {}, h("tr", {}, ["Filed", "Form", ""].map(t => h("th", {}, t)))), tb)));
+  put(body, panel("SEC filings", h("table", {class: "tbl"}, h("thead", {}, h("tr", {}, ["Filed", "Form", ""].map(t => h("th", {}, t)))), tb)));
   setRows([...tb.children].map(tr => ({el: tr, open: () => { const a = tr.querySelector("a"); if (a) a.click(); }})));
 }
 
@@ -398,8 +400,8 @@ async function viewNews(live) {
   const chips = h("div", {class: "chips"});
   const show = async c => {
     chips.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.c === c)));
-    box.replaceChildren(loading());
-    try { const items = await A.marketNews(c); if (live()) box.replaceChildren(newsList(items, 60)); } catch (e) { if (live()) box.replaceChildren(errBox(e)); }
+    put(box, loading());
+    try { const items = await A.marketNews(c); if (live()) put(box, newsList(items, 60)); } catch (e) { if (live()) put(box, errBox(e)); }
   };
   for (const [c, l] of cats) chips.append(h("button", {type: "button", class: "chip", "data-c": c, onclick: () => show(c)}, l));
   main.append(panel(A.isDemo() ? "News (demo)" : "Market news", chips, box, h("p", {class: "muted small"}, "Headlines link to their publishers. j and k move, Enter opens.")));
@@ -413,7 +415,7 @@ async function viewEarnings(live) {
   const box = h("div", {}, loading()), chips = h("div", {class: "chips"});
   const draw = async () => {
     chips.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.d ? +b.dataset.d === days : mine)));
-    box.replaceChildren(loading());
+    put(box, loading());
     try {
       const r = await A.earningsCalendar(days);
       if (!live()) return;
@@ -421,14 +423,14 @@ async function viewEarnings(live) {
       if (mine && !A.isDemo()) rowsAll = rowsAll.filter(x => state.watch.includes(x.symbol));
       rowsAll.sort((a, b) => (a.date + a.symbol).localeCompare(b.date + b.symbol));
       const shown = rowsAll.slice(0, 400);
-      if (!shown.length) return box.replaceChildren(h("p", {class: "muted"}, mine ? "None of your watchlist reports in this window." : "No earnings dates came back."));
+      if (!shown.length) return put(box, h("p", {class: "muted"}, mine ? "None of your watchlist reports in this window." : "No earnings dates came back."));
       const when = x => x.hour === "bmo" ? "Before open" : x.hour === "amc" ? "After close" : x.hour === "dmh" ? "During day" : "–";
       const tb = h("tbody", {}, shown.map(x => h("tr", {tabindex: "0", onclick: () => go({kind: "sym", sym: x.symbol, sub: "overview"})},
         h("td", {}, C.cleanText(x.date, 10)), h("td", {}, when(x)), h("td", {}, h("b", {}, x.symbol)), h("td", {class: "n"}, C.num(x.epsEstimate)), h("td", {class: "n"}, C.big(x.revenueEstimate)))));
-      box.replaceChildren(h("div", {class: "scroll"}, h("table", {class: "tbl"}, h("thead", {}, h("tr", {}, ["Date", "Time", "Ticker", "EPS estimate", "Revenue estimate"].map(t => h("th", {}, t)))), tb)),
+      put(box, h("div", {class: "scroll"}, h("table", {class: "tbl"}, h("thead", {}, h("tr", {}, ["Date", "Time", "Ticker", "EPS estimate", "Revenue estimate"].map(t => h("th", {}, t)))), tb)),
         rowsAll.length > shown.length ? h("p", {class: "muted small"}, `Showing the first ${shown.length} of ${rowsAll.length}. Turn on "Only my watchlist" to narrow it.`) : null);
       setRows([...tb.children].map((tr, i) => ({el: tr, open: () => go({kind: "sym", sym: shown[i].symbol, sub: "overview"})})));
-    } catch (e) { if (live()) box.replaceChildren(errBox(e)); }
+    } catch (e) { if (live()) put(box, errBox(e)); }
   };
   for (const d of [7, 14, 30]) chips.append(h("button", {type: "button", class: "chip", "data-d": d, onclick: () => { days = d; draw(); }}, `Next ${d} days`));
   chips.append(h("button", {type: "button", class: "chip", onclick: () => { mine = !mine; draw(); }}, "Only my watchlist"));
@@ -451,7 +453,7 @@ async function viewFx(live, action) {
   main.append(panel(`Currencies per 1 ${base}`, h("div", {class: "inline"}, h("label", {}, "Base ", baseSel)), table),
     panel(`${base} to ${quote}, last 12 months`, h("div", {class: "inline"}, h("label", {}, "Compare with ", quoteSel)), h("div", {class: "chartwrap"}, canvas), read,
       h("p", {class: "muted small"}, "Reference rates from central banks via Frankfurter (no key needed). Banks and card networks charge their own rates.")));
-  A.fxLatest(base, CCYS.filter(c => c !== base)).then(rs => live() && table.replaceChildren(...rs.map(r => h("a", {class: "fx", href: `#/fx/${base}/${r.quote}`}, h("span", {}, r.quote), h("b", {}, C.num(r.rate, r.rate > 50 ? 2 : 4)))))).catch(e => live() && table.replaceChildren(errBox(e)));
+  A.fxLatest(base, CCYS.filter(c => c !== base)).then(rs => live() && put(table, ...rs.map(r => h("a", {class: "fx", href: `#/fx/${base}/${r.quote}`}, h("span", {}, r.quote), h("b", {}, C.num(r.rate, r.rate > 50 ? 2 : 4)))))).catch(e => live() && put(table, errBox(e)));
   try {
     const s = await A.fxSeries(base, quote, 365);
     if (!live()) return;
@@ -463,23 +465,23 @@ async function viewFx(live, action) {
     canvas.addEventListener("mousemove", e => { at = barAt(canvas, bars.length, e.clientX); const r = cross(at); if (r) read.textContent = `${r.bar.t}  ${C.num(r.bar.c, 4)}`; });
     current.keys = {ArrowLeft: () => { at = at === null ? bars.length - 1 : Math.max(0, at - 1); const r = cross(at); if (r) read.textContent = `${r.bar.t}  ${C.num(r.bar.c, 4)}`; },
       ArrowRight: () => { at = at === null ? bars.length - 1 : Math.min(bars.length - 1, at + 1); const r = cross(at); if (r) read.textContent = `${r.bar.t}  ${C.num(r.bar.c, 4)}`; }};
-  } catch (e) { if (live()) read.replaceChildren(errBox(e)); }
+  } catch (e) { if (live()) put(read, errBox(e)); }
 }
 
 // ---------- Find a ticker ----------
 async function viewFind(q) {
   const token = ++current.token;
   current = {action: {kind: "view", view: "find"}, refresh: null, keys: null, token};
-  main.replaceChildren(panel(`Results for "${C.cleanText(q, 40)}"`, loading()));
+  put(main, panel(`Results for "${C.cleanText(q, 40)}"`, loading()));
   try {
     const r = await A.search(q);
     if (current.token !== token) return;
     const list = ((r && r.result) || []).filter(x => C.isTicker(x.symbol)).slice(0, 30);
     const tb = h("tbody", {}, list.map(x => h("tr", {tabindex: "0", onclick: () => go({kind: "sym", sym: x.symbol, sub: "overview"})}, h("td", {}, h("b", {}, x.symbol)), h("td", {}, C.cleanText(x.description, 80)), h("td", {class: "muted"}, C.cleanText(x.type, 30)))));
-    main.replaceChildren(panel(`Results for "${C.cleanText(q, 40)}"`, list.length ? h("table", {class: "tbl"}, tb) : h("p", {class: "muted"}, "Nothing found. US-listed names work best on the free plan.")));
+    put(main, panel(`Results for "${C.cleanText(q, 40)}"`, list.length ? h("table", {class: "tbl"}, tb) : h("p", {class: "muted"}, "Nothing found. US-listed names work best on the free plan.")));
     setRows([...tb.children].map((tr, i) => ({el: tr, open: () => go({kind: "sym", sym: list[i].symbol, sub: "overview"})})));
     if (list.length) select(0);
-  } catch (e) { main.replaceChildren(errBox(e)); }
+  } catch (e) { put(main, errBox(e)); }
 }
 
 // ---------- Settings ----------
@@ -513,7 +515,23 @@ async function viewSettings() {
     const blob = new Blob([JSON.stringify({app: "DeskHawk", version: C.VERSION, watchlist: state.watch, alerts: state.alerts.map(({sym, dir, level}) => ({sym, dir, level}))}, null, 2)], {type: "application/json"});
     const a = h("a", {download: "deskhawk-watchlist.json"}); a.href = URL.createObjectURL(blob); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   }}, "Download my watchlist and alerts");
+  const checkOut = h("ul", {class: "checks"});
+  const checkBtn = h("button", {type: "button", class: "btn ghost", onclick: async () => {
+    checkBtn.disabled = true; put(checkOut, h("li", {class: "muted"}, "Checking…"));
+    const k2 = loadKeys();
+    const [f, t, x] = await Promise.all([A.ping("finnhub"), A.ping("twelve"), A.ping("fx")]);
+    const line = (name, ok, text) => h("li", {}, h("b", {class: ok ? "up" : "down"}, ok ? "✓ " : "✗ "), h("b", {}, name + ": "), text);
+    const fText = !f.reach ? [false, "this browser couldn't reach it."] : f.status === 200 ? [true, `working, AAPL last ${C.num(f.json && f.json.c)}.`]
+      : f.status === 401 ? [!k2.finnhub, k2.finnhub ? "reachable, but your key was refused." : "reachable. Add your key to use it."] : [false, `answered with an error (${f.status}).`];
+    const tOk = t.reach && t.json && Number.isFinite(+t.json.close);
+    const tText = !t.reach ? [false, "this browser couldn't reach it."] : tOk ? [true, k2.twelve ? `working, AAPL close ${C.num(t.json.close)}.` : `reachable with the public demo key (AAPL ${C.num(t.json.close)}). Add your key for other tickers.`]
+      : [false, k2.twelve ? "reachable, but your key was refused or is over its limit." : "reachable, but the demo key didn't answer."];
+    const xr = x.reach ? C.parseFx(x.json, "USD")[0] : null;
+    put(checkOut, line("Finnhub", ...fText), line("Twelve Data", ...tText), line("Frankfurter", Boolean(xr), xr ? `working, 1 USD = ${C.num(xr.rate)} INR.` : "this browser couldn't reach it."));
+    checkBtn.disabled = false;
+  }}, "Check connections");
   main.append(panel("Data keys", h("p", {class: "small"}, "DeskHawk has no server. Your keys stay in this browser and go only to Finnhub and Twelve Data, with each request you make. Prices and news come straight from them to you, under your own free account with each provider."), form),
+    panel("Connections", h("p", {class: "small muted"}, "Checks that this browser can reach each data provider and that your keys work. Uses one call each."), checkBtn, checkOut),
     panel("Alerts", h("p", {class: "small muted"}, "Alerts are checked while DeskHawk is open, each time prices refresh (about every 30 seconds)."), notifyBtn),
     panel("Your data", h("div", {class: "actions"}, dl, wipe), h("p", {class: "small"}, h("a", {href: "./privacy.html"}, "Privacy"), " · ", h("a", {href: "./terms.html"}, "Terms"), ` · DeskHawk ${C.VERSION}`)));
 }

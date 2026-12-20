@@ -124,3 +124,6 @@ input:focus,select:focus,button:focus-visible,a:focus-visible,tr:focus-visible,c
 }
 @media (prefers-reduced-motion:reduce){.toast{transition:none}}
 .doc{max-width:760px;margin:0 auto;padding:16px}.doc h1{font-size:22px;margin:0 0 6px}.doc .panel h2{margin-top:16px}.doc p{font-size:14px}
+.checks{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:4px}
+.fxrow{grid-template-columns:repeat(auto-fill,minmax(128px,1fr))}
+.panel .btn.ghost{margin-top:4px}
