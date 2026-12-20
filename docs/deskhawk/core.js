@@ -1,10 +1,11 @@
 // DeskHawk core: pure logic with no page or network access, so it can be tested on its own.
 
-export const VERSION = "0.1.0";
+export const VERSION = "0.2.0";
 
 // Words the command bar understands. Anything else that looks like a ticker opens that ticker.
 export const VIEWS = {
   mkt: "markets", markets: "markets", home: "markets",
+  world: "world", global: "world", crypto: "world", commod: "world",
   watch: "watch", wl: "watch",
   news: "news",
   earn: "earnings", earnings: "earnings", cal: "earnings",
@@ -20,8 +21,25 @@ export const RANGE_DAYS = {"1M": 23, "3M": 65, "6M": 128, "1Y": 253, "5Y": 1262}
 
 const TICKER = /^[A-Z][A-Z0-9]{0,6}([.-][A-Z0-9]{1,3})?$/;
 const CCY = /^[A-Z]{3}$/;
+// Exchanges outside the US that Alpha Vantage's free key covers (end-of-day prices).
+export const AV_EXCH = {
+  BSE: {name: "BSE India", ccy: "INR"}, LON: {name: "London", ccy: "GBp"}, DEX: {name: "XETRA Germany", ccy: "EUR"},
+  TRT: {name: "Toronto", ccy: "CAD"}, TRV: {name: "Toronto Venture", ccy: "CAD"}, SHH: {name: "Shanghai", ccy: "CNY"}, SHZ: {name: "Shenzhen", ccy: "CNY"},
+};
+const AV_TICKER = new RegExp(`^[A-Z0-9][A-Z0-9&-]{0,14}\\.(${Object.keys(AV_EXCH).join("|")})$`);
+const CRYPTO = /^[A-Z0-9]{2,10}-(USD|USDT|EUR|INR|GBP|BTC)$/;
 
-export function isTicker(s) { return typeof s === "string" && TICKER.test(s); }
+// Which source a symbol needs: "us" (Finnhub), "intl" (Alpha Vantage) or "crypto" (Twelve Data).
+export function market(s) {
+  if (typeof s !== "string") return "";
+  if (CRYPTO.test(s)) return "crypto";
+  if (AV_TICKER.test(s)) return "intl";
+  if (TICKER.test(s)) return "us";
+  return "";
+}
+export function isTicker(s) { return market(s) !== ""; }
+export const exchOf = s => AV_EXCH[String(s).split(".").pop()] || null;
+export const cryptoPair = s => String(s).replace("-", "/");
 export function isCcy(s) { return typeof s === "string" && CCY.test(s); }
 
 // Turns what someone typed into one action. Never throws.
@@ -38,7 +56,7 @@ export function parseCommand(raw) {
   }
   if (head === "alert") return parseAlert(rest);
   if (head === "add" || head === "rm" || head === "del") {
-    const syms = rest.map(s => s.replace(/^\$/, "").toUpperCase()).filter(isTicker);
+    const syms = rest.map(normSym).filter(isTicker);
     if (!syms.length) return {kind: "error", msg: `Type tickers after ${head}, like: ${head} AAPL MSFT`};
     return {kind: head === "add" ? "watchAdd" : "watchRemove", syms};
   }
@@ -49,9 +67,13 @@ export function parseCommand(raw) {
     return {kind: "error", msg: "Use three-letter currency codes, like: fx usd inr"};
   }
   // A leading $ always means a ticker, so a stock called EARN or NEWS can still be opened.
-  if (!head.startsWith("$") && VIEWS[head] && rest.length === 0) return {kind: "view", view: VIEWS[head]};
+  if (!head.startsWith("$") && VIEWS[head] && rest.length === 0) {
+    const view = VIEWS[head];
+    return view === "world" ? {kind: "view", view, tab: {crypto: "crypto", commod: "commodities"}[head] || "countries"} : {kind: "view", view};
+  }
 
-  const sym = parts[0].replace(/^\$/, "").toUpperCase();
+  const sym = normSym(parts[0]);
+  if (/\.(NSE|NS)$/.test(sym)) return {kind: "error", msg: `NSE prices aren't on the free plans. Try ${sym.replace(/\.(NSE|NS)$/, ".BSE")} for the same company on BSE.`};
   if (isTicker(sym)) {
     const sub = rest.length ? SUBS[rest[0].toLowerCase()] : "overview";
     if (!sub) return {kind: "error", msg: `Unknown view "${rest[0].slice(0, 20)}". Try o, c, n or f after the ticker.`};
@@ -60,13 +82,16 @@ export function parseCommand(raw) {
   return {kind: "error", msg: `"${text.slice(0, 30)}" isn't a ticker or a command. Type help for the list.`};
 }
 
+// "$tcs.bse" -> "TCS.BSE", "btc/usd" -> "BTC-USD"
+export function normSym(s) { return String(s || "").replace(/^\$/, "").toUpperCase().replace("/", "-"); }
+
 function parseAlert(rest) {
   // alert AAPL above 200 · alert AAPL < 150 · alert rm AAPL
   if ((rest[0] || "").toLowerCase() === "rm") {
-    const sym = (rest[1] || "").replace(/^\$/, "").toUpperCase();
+    const sym = normSym(rest[1]);
     return isTicker(sym) ? {kind: "alertRemove", sym} : {kind: "error", msg: "Like: alert rm AAPL"};
   }
-  const sym = (rest[0] || "").replace(/^\$/, "").toUpperCase();
+  const sym = normSym(rest[0]);
   const op = (rest[1] || "").toLowerCase();
   const level = Number(rest[2]);
   const dir = op === "above" || op === ">" || op === ">=" ? "above" : op === "below" || op === "<" || op === "<=" ? "below" : "";
@@ -85,13 +110,15 @@ export function parseHash(hash) {
     const sym = b.toUpperCase();
     return isTicker(sym) ? {kind: "sym", sym, sub: SUBS[c] || "overview"} : {kind: "view", view: "markets"};
   }
+  if (a === "world") return {kind: "view", view: "world", tab: ["countries", "commodities", "crypto", "exchanges"].includes(b) ? b : "countries"};
   if (a === "fx" && isCcy(b.toUpperCase()) && isCcy(c.toUpperCase())) return {kind: "view", view: "fx", base: b.toUpperCase(), quote: c.toUpperCase()};
   const view = Object.values(VIEWS).includes(a) ? a : "markets";
   return {kind: "view", view};
 }
 
 export function hashFor(action) {
-  if (action.kind === "sym") return `#/s/${action.sym}/${action.sub}`;
+  if (action.kind === "sym") return `#/s/${encodeURIComponent(action.sym)}/${action.sub}`;
+  if (action.kind === "view" && action.view === "world") return `#/world/${action.tab || "countries"}`;
   if (action.kind === "view" && action.view === "fx" && action.base) return `#/fx/${action.base}/${action.quote}`;
   if (action.kind === "view") return `#/${action.view}`;
   return "";
@@ -158,10 +185,11 @@ export class Bucket {
   }
   refill() { const t = this.now(); this.tokens = Math.min(this.cap, this.tokens + (t - this.t) * this.rate); this.t = t; }
   // How long to wait before the next call, in ms; takes a token when it returns 0.
-  wait() {
+  wait(n = 1) {
+    n = Math.min(n, this.cap);
     this.refill();
-    if (this.tokens >= 1) { this.tokens -= 1; return 0; }
-    return Math.ceil((1 - this.tokens) / this.rate);
+    if (this.tokens >= n) { this.tokens -= n; return 0; }
+    return Math.ceil((n - this.tokens) / this.rate);
   }
 }
 
@@ -208,6 +236,33 @@ export function parseTwelveSeries(json) {
   return json.values.map(v => ({t: String(v.datetime).slice(0, 10), o: +v.open, h: +v.high, l: +v.low, c: +v.close, v: +v.volume || 0}))
     .filter(b => Number.isFinite(b.c) && /^\d{4}-\d{2}-\d{2}$/.test(b.t)).reverse();
 }
+// Alpha Vantage daily prices into oldest-first bars. Its errors come back as 200 with a message.
+export function avError(json) {
+  if (!json || typeof json !== "object") return "format";
+  if (json["Error Message"]) return "nosym";
+  if (json.Information || json.Note) return /premium|subscribe/i.test(json.Information || json.Note || "") && !/rate limit|requests per day/i.test(json.Information || json.Note || "") ? "plan" : "limit";
+  return "";
+}
+export function parseAvDaily(json) {
+  const ts = json && json["Time Series (Daily)"];
+  if (!ts || typeof ts !== "object") return [];
+  return Object.entries(ts).filter(([t]) => /^\d{4}-\d{2}-\d{2}$/.test(t))
+    .map(([t, v]) => ({t, o: +v["1. open"], h: +v["2. high"], l: +v["3. low"], c: +v["4. close"], v: +v["5. volume"] || 0}))
+    .filter(b => Number.isFinite(b.c)).sort((a, b) => a.t < b.t ? -1 : 1);
+}
+// A quote in the same shape as Finnhub's, built from the last two daily bars.
+export function quoteFromBars(bars) {
+  if (bars.length < 2) return null;
+  const a = bars[bars.length - 2], b = bars[bars.length - 1];
+  return {c: b.c, d: b.c - a.c, dp: a.c ? (b.c / a.c - 1) * 100 : 0, h: b.h, l: b.l, o: b.o, pc: a.c, t: Math.floor(Date.parse(b.t + "T00:00:00Z") / 1000), asOf: b.t};
+}
+// Twelve Data quote into the same shape.
+export function quoteFromTwelve(q) {
+  if (!q || q.status === "error" || !Number.isFinite(+q.close)) return null;
+  return {c: +q.close, d: +q.change, dp: +q.percent_change, h: +q.high, l: +q.low, o: +q.open, pc: +q.previous_close,
+    t: +q.timestamp || 0, hi52: q.fifty_two_week ? +q.fifty_two_week.high : NaN, lo52: q.fifty_two_week ? +q.fifty_two_week.low : NaN, name: q.name || ""};
+}
+
 // Frankfurter has answered in a few shapes over time; accept each and return [{date, base, quote, rate}].
 export function parseFx(json, base) {
   const rows = [];

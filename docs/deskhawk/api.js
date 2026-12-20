@@ -1,37 +1,40 @@
 // DeskHawk data calls. Each call goes straight from this browser to the data provider, with the
 // user's own key. DeskHawk has no server, so it never sees, stores or passes on the data.
 import {Bucket, isTicker, isCcy, isoDate, addDays, parseTwelveSeries, parseFx, RANGE_DAYS,
-  demoBars, demoQuote, DEMO_NAMES} from "./core.js?b=003";
+  demoBars, demoQuote, DEMO_NAMES, market, cryptoPair, avError, parseAvDaily, quoteFromBars, quoteFromTwelve} from "./core.js?b=004";
 
 const FINNHUB = "https://finnhub.io/api/v1";
 const TWELVE = "https://api.twelvedata.com";
 const FX = "https://api.frankfurter.dev";
+const ALPHA = "https://www.alphavantage.co";
 
 export class DataError extends Error {
   constructor(code, msg) { super(msg); this.code = code; }
 }
 
-const buckets = {finnhub: new Bucket(25, 55), twelve: new Bucket(8, 7.5), fx: new Bucket(10, 30)};
+const buckets = {finnhub: new Bucket(25, 55), twelve: new Bucket(8, 7.5), fx: new Bucket(10, 30), alpha: new Bucket(3, 5)};
 const cache = new Map();
 const inflight = new Map();
 
-let keys = {finnhub: "", twelve: ""};
-export function setKeys(k) { keys = {finnhub: (k.finnhub || "").trim(), twelve: (k.twelve || "").trim()}; cache.clear(); }
+let keys = {finnhub: "", twelve: "", alpha: ""};
+export function setKeys(k) { keys = {finnhub: (k.finnhub || "").trim(), twelve: (k.twelve || "").trim(), alpha: (k.alpha || "").trim()}; cache.clear(); }
 export const isDemo = () => !keys.finnhub;
 export const hasChartKey = () => Boolean(keys.twelve);
+export const hasKey = name => Boolean(keys[name]);
+const US_ONLY = () => new DataError("plan", "Company details, news and filings on the free plans cover US stocks only.");
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-async function slot(name) {
-  for (let i = 0; i < 40; i++) { const w = buckets[name].wait(); if (!w) return; await sleep(Math.min(w, 3000)); }
+async function slot(name, n = 1) {
+  for (let i = 0; i < 40; i++) { const w = buckets[name].wait(n); if (!w) return; await sleep(Math.min(w, 3000)); }
   throw new DataError("busy", "Too many requests right now. Try again in a minute.");
 }
 
-async function getJson(provider, url, ttlMs) {
+async function getJson(provider, url, ttlMs, credits = 1) {
   const hit = cache.get(url);
   if (hit && Date.now() - hit.t < ttlMs) return hit.v;
   if (inflight.has(url)) return inflight.get(url);
   const p = (async () => {
-    await slot(provider);
+    await slot(provider, credits);
     const ctl = new AbortController();
     const timer = setTimeout(() => ctl.abort(), 12000);
     let res;
@@ -71,6 +74,9 @@ function need(sym) { if (!isTicker(sym)) throw new DataError("input", "That isn'
 // ---------- Stocks (Finnhub free plan, US) ----------
 export async function quote(sym) {
   need(sym);
+  const m = market(sym);
+  if (m === "crypto") return (await cryptoQuotes([sym]))[sym];
+  if (m === "intl") { const q = quoteFromBars(await intlDaily(sym)); if (!q) throw new DataError("nosym", `No prices found for ${sym}.`); return q; }
   if (isDemo()) return demoQuote(sym);
   const q = await fh("/quote", {symbol: sym}, 15000);
   if (!q || !Number.isFinite(q.c) || (q.c === 0 && q.t === 0)) throw new DataError("nosym", `No price found for ${sym}.`);
@@ -78,11 +84,13 @@ export async function quote(sym) {
 }
 export async function profile(sym) {
   need(sym);
+  if (market(sym) !== "us") throw US_ONLY();
   if (isDemo()) return {name: DEMO_NAMES[sym] || "Sample company", ticker: sym, exchange: "DEMO", finnhubIndustry: "Sample industry", country: "–", currency: "USD", marketCapitalization: 12345, ipo: "2001-01-01", weburl: ""};
   return fh("/stock/profile2", {symbol: sym}, 86400000);
 }
 export async function metrics(sym) {
   need(sym);
+  if (market(sym) !== "us") throw US_ONLY();
   if (isDemo()) {
     const b = demoBars(sym, 253);
     return {metric: {"52WeekHigh": Math.max(...b.map(x => x.h)), "52WeekLow": Math.min(...b.map(x => x.l)), peTTM: 18.4, beta: 1.1, dividendYieldIndicatedAnnual: 1.2, epsTTM: 4.2, netProfitMarginTTM: 11.5, roeTTM: 16.2, "10DayAverageTradingVolume": 5.1, "52WeekPriceReturnDaily": (b[b.length - 1].c / b[0].c - 1) * 100}};
@@ -91,6 +99,7 @@ export async function metrics(sym) {
 }
 export async function companyNews(sym) {
   need(sym);
+  if (market(sym) !== "us") throw US_ONLY();
   if (isDemo()) return demoNews(sym);
   const to = new Date(), from = addDays(to, -10);
   return fh("/company-news", {symbol: sym, from: isoDate(from), to: isoDate(to)}, 300000);
@@ -117,6 +126,7 @@ export async function peers(sym) {
 }
 export async function filings(sym) {
   need(sym);
+  if (market(sym) !== "us") throw US_ONLY();
   if (isDemo()) return [];
   return fh("/stock/filings", {symbol: sym}, 3600000);
 }
@@ -138,9 +148,11 @@ export async function search(q) {
 export async function history(sym, range) {
   need(sym);
   const n = RANGE_DAYS[range] || 253;
-  if (isDemo()) return demoBars(sym, 1262).slice(-n);
-  if (!keys.twelve) throw new DataError("nokey", "Charts need a free Twelve Data key. Add it under Settings.");
-  const q = new URLSearchParams({symbol: sym, interval: "1day", outputsize: String(n), apikey: keys.twelve});
+  const m = market(sym);
+  if (m === "intl") return (await intlDaily(sym)).slice(-n);
+  if (m === "us" && isDemo()) return demoBars(sym, 1262).slice(-n);
+  if (!keys.twelve) throw new DataError("nokey", m === "crypto" ? "Crypto prices need a free Twelve Data key. Add it under Settings." : "Charts need a free Twelve Data key. Add it under Settings.");
+  const q = new URLSearchParams({symbol: m === "crypto" ? cryptoPair(sym) : sym, interval: "1day", outputsize: String(n), apikey: keys.twelve});
   const json = await getJson("twelve", `${TWELVE}/time_series?${q}`, 900000);
   if (json && json.status === "error") {
     const code = Number(json.code);
@@ -150,6 +162,54 @@ export async function history(sym, range) {
     throw new DataError("nosym", `No price history found for ${sym}.`);
   }
   return parseTwelveSeries(json);
+}
+
+// ---------- Crypto (Twelve Data free plan) ----------
+// One call for several pairs; each pair uses one of the free plan's 8 credits a minute.
+export async function cryptoQuotes(syms) {
+  syms = syms.filter(x => market(x) === "crypto").slice(0, 8);
+  if (!keys.twelve) throw new DataError("nokey", "Crypto prices need a free Twelve Data key. Add it under Settings.");
+  if (!syms.length) return {};
+  const q = new URLSearchParams({symbol: syms.map(cryptoPair).join(","), apikey: keys.twelve});
+  const json = await getJson("twelve", `${TWELVE}/quote?${q}`, 60000, syms.length);
+  if (json && json.status === "error") {
+    const code = Number(json.code);
+    throw new DataError(code === 401 ? "key" : code === 429 ? "limit" : "nosym", code === 401 ? "Twelve Data refused your key." : code === 429 ? "Twelve Data's free limit was reached (8 a minute, 800 a day)." : "No crypto price came back.");
+  }
+  const out = {};
+  for (const sym of syms) {
+    const raw = syms.length === 1 ? json : json[cryptoPair(sym)];
+    const q2 = quoteFromTwelve(raw);
+    if (q2) out[sym] = q2;
+  }
+  if (syms.length === 1 && !out[syms[0]]) throw new DataError("nosym", `No price found for ${syms[0]}.`);
+  return out;
+}
+
+// ---------- Exchanges outside the US (Alpha Vantage free plan, end of day) ----------
+// The free key allows 25 calls a day, so each ticker's daily prices are kept in this browser for 12 hours.
+const AV_TTL = 12 * 3600 * 1000;
+export async function intlDaily(sym) {
+  if (!keys.alpha) throw new DataError("nokey", "Prices from exchanges outside the US need a free Alpha Vantage key. Add it under Settings.");
+  const ck = "deskhawk.av." + sym;
+  try { const hit = JSON.parse(localStorage.getItem(ck) || "null"); if (hit && Date.now() - hit.t < AV_TTL && Array.isArray(hit.bars) && hit.bars.length) return hit.bars; } catch {}
+  const q = new URLSearchParams({function: "TIME_SERIES_DAILY", symbol: sym, outputsize: "compact", apikey: keys.alpha});
+  const json = await getJson("alpha", `${ALPHA}/query?${q}`, AV_TTL);
+  const err = avError(json);
+  if (err === "limit") throw new DataError("limit", "Alpha Vantage's free limit (25 calls a day) is used up. It resets tomorrow.");
+  if (err === "plan") throw new DataError("plan", "Alpha Vantage's free plan doesn't include this.");
+  if (err) throw new DataError("nosym", `Alpha Vantage has no prices for ${sym}.`);
+  const bars = parseAvDaily(json);
+  if (!bars.length) throw new DataError("nosym", `Alpha Vantage has no prices for ${sym}.`);
+  try { localStorage.setItem(ck, JSON.stringify({t: Date.now(), bars})); } catch {}
+  return bars;
+}
+export async function intlSearch(q) {
+  if (!keys.alpha) return [];
+  const p = new URLSearchParams({function: "SYMBOL_SEARCH", keywords: String(q).slice(0, 40), apikey: keys.alpha});
+  const json = await getJson("alpha", `${ALPHA}/query?${p}`, 86400000);
+  if (avError(json)) return [];
+  return (json.bestMatches || []).map(m => ({symbol: String(m["1. symbol"] || "").toUpperCase(), description: m["2. name"], type: `${m["4. region"] || ""} ${m["8. currency"] || ""}`.trim()}));
 }
 
 // ---------- Currencies (Frankfurter, no key, central bank reference rates) ----------
@@ -177,12 +237,13 @@ function demoNews(about) {
 
 // ---------- Connection check (Settings) ----------
 // One small call per provider, outside the cache, to say whether this browser can reach it and whether the key works.
-// Without a Twelve Data key it uses that provider's public demo key, which only answers for AAPL.
+// Without a key, Twelve Data and Alpha Vantage are tried with their public demo keys (AAPL and IBM only).
 export async function ping(name) {
   const urls = {
     finnhub: `${FINNHUB}/quote?symbol=AAPL&token=${encodeURIComponent(keys.finnhub)}`,
     twelve: `${TWELVE}/quote?symbol=AAPL&apikey=${encodeURIComponent(keys.twelve || "demo")}`,
     fx: `${FX}/v2/rates?base=USD&quotes=INR`,
+    alpha: `${ALPHA}/query?function=GLOBAL_QUOTE&symbol=IBM&apikey=${encodeURIComponent(keys.alpha || "demo")}`,
   };
   try {
     const r = await fetch(urls[name], {credentials: "omit", referrerPolicy: "no-referrer", cache: "no-store"});

@@ -127,3 +127,4 @@ input:focus,select:focus,button:focus-visible,a:focus-visible,tr:focus-visible,c
 .checks{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:4px}
 .fxrow{grid-template-columns:repeat(auto-fill,minmax(128px,1fr))}
 .panel .btn.ghost{margin-top:4px}
+.exrow{margin-top:12px}.exrow>b{display:block;margin-bottom:6px}.exrow .chips{margin-bottom:0}
