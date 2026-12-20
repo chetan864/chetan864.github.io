@@ -25,7 +25,7 @@ main{max-width:560px;margin:0 auto;padding:14px}
 .muted{color:var(--soft)}.small{font-size:14px}.hint{font-size:13px;color:var(--soft);margin:4px 0 0}
 fieldset{border:0;padding:0;margin:14px 0 0}legend{font-weight:650;margin-bottom:8px;padding:0}
 label{display:block;font-weight:650;margin:14px 0 6px}
-input[type=text],input[type=number],input[type=url],textarea,select{width:100%;font:inherit;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);min-height:48px}
+input[type=text],input[type=number],input[type=url],input[type=tel],input[type=email],textarea,select{width:100%;font:inherit;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);min-height:48px}
 input:focus,textarea:focus,select:focus,button:focus-visible,summary:focus-visible{outline:3px solid color-mix(in srgb,var(--brand) 45%,transparent);outline-offset:1px;border-color:var(--brand)}
 textarea{resize:vertical}
 .row{display:flex;gap:10px}.row.two>div{flex:1}.row .cur{width:auto;flex:0 0 96px}
@@ -115,5 +115,5 @@ details.add[open] summary{background:transparent;color:var(--brand);margin-botto
 .top-actions{display:flex;gap:8px}
 .signin .gbtn{min-height:44px;margin:6px 0}
 .or{text-align:center;font-size:13px;color:var(--soft);margin:14px 0 8px}
-.phone-row{display:flex;gap:8px;align-items:stretch}.phone-row .cc{display:grid;place-items:center;padding:0 12px;border:1.5px solid var(--line);border-radius:12px;font-weight:700;background:var(--brand2)}
+.phone-row{display:flex;gap:8px;align-items:stretch;margin-bottom:10px}.phone-row .cc{display:grid;place-items:center;padding:0 12px;border:1.5px solid var(--line);border-radius:12px;font-weight:700;background:var(--brand2)}
 .phone-row input{flex:1}
