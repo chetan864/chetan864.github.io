@@ -4,7 +4,7 @@ import {VERSION, CATEGORIES, CONDITIONS, PAYMENTS, CURRENCIES, STATUSES, SAFE_TI
   buildListing, listingText, quality, safetyCheck, parsePasted, safeLink, encodeShare, decodeShare, newId, hide} from "./core.js?b=020";
 import {load, save, deleteAll, exportJson} from "./store.js?b=020";
 import {$, h, toast, copy, download, twoTap} from "./ui.js?b=020";
-import {initMarket, marketOn, renderBrowse, renderInbox, renderAccount, openListing, postDraft, stopPolling, signOutLocal} from "./market.js?b=020";
+import {initMarket, marketOn, updateTop, renderBrowse, renderInbox, renderAccount, openListing, postDraft, stopPolling, signOutLocal} from "./market.js?b=020";
 
 let state = load();
 const persist = () => { if (!save(state)) toast("Couldn't save. Your browser may be blocking storage."); };
@@ -284,6 +284,6 @@ $("safeTips").replaceChildren(...SAFE_TIPS.map(t => h("li", {text: t})));
 $("shareTips").replaceChildren(...SAFE_TIPS.map(t => h("li", {text: t})));
 writeForm(); syncSell();
 initMarket({go, back, persist, get state() { return state; }, listingCard, addToShortlist: x => { addToShortlist(x); },
-  onSignedChange: () => { if (current === "mine") renderMine(); }}).finally(() => {
+  onSignedChange: () => { updateTop(); if (current === "mine") renderMine(); }}).finally(() => {
   if (!openFromLink()) go(marketOn() ? "browse" : "sell");
 });

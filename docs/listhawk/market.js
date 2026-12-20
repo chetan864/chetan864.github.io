@@ -24,7 +24,7 @@ export async function initMarket(ctx) {
   demo = new URLSearchParams(location.search).has("demo");
   if (demo) {
     const {demoFetch} = await import("./demo.js?b=020");
-    M = new Market({apiBase: "https://demo.invalid", googleClientId: "demo.apps.googleusercontent.com", grievanceName: "Demo", grievanceEmail: "demo@example.invalid"}, demoFetch);
+    M = new Market({apiBase: "https://demo.invalid", googleClientId: "demo.apps.googleusercontent.com", phoneSignIn: true, grievanceName: "Demo", grievanceEmail: "demo@example.invalid"}, demoFetch);
     M.setToken = t => { M.token = t || ""; }; M.token = "";
     document.querySelector("main").prepend(h("div", {cls: "card note small", role: "note"},
       h("b", {text: "Demo marketplace. "}), "Sample listings that live only in this page. Nothing you post or send leaves your phone, and it's gone when you reload. ",
@@ -39,11 +39,14 @@ export async function initMarket(ctx) {
   for (const ul of document.querySelectorAll(".safe-tips")) ul.replaceChildren(...SAFE_TIPS.map(t => h("li", {text: t})));
   $("pRules").replaceChildren(h("b", {text: "The ListHawk rules, in short"}), h("ul", {cls: "tips"}, RULES_SHORT.map(t => h("li", {text: t}))));
   setupBrowse(); setupThread(); setupProfile();
+  $("signInTop").addEventListener("click", () => app.go("mine"));
+  updateTop();
   if (M.on && M.signedIn) { try { await loadMe(); } catch { /* offline: try later */ } }
   if (M.on) checkUnread();
   return M;
 }
 export const marketOn = () => !!(M && M.on);
+export function updateTop() { if (M) $("signInTop").hidden = !M.on || M.signedIn; }
 
 async function loadMe() {
   me = await M.refreshMe();
@@ -51,21 +54,42 @@ async function loadMe() {
   return me;
 }
 
-// ---------- sign-in ----------
+// ---------- sign-in: Google, or a code texted to an Indian mobile number ----------
 function signInBox(after, why) {
-  const box = h("div", {cls: "signin"}, h("p", {cls: "small", text: why || "Sign in to post and send messages."}), h("div", {cls: "gbtn"}),
-    h("p", {cls: "muted small", text: "ListHawk only uses your Google account to know it's you. It doesn't keep your name, email or photo."}));
-  const onCredential = async credential => {
-    try {
-      const d = await M.signIn(credential);
-      await loadMe();
-      app.onSignedChange();
-      if (d.needsProfile || (me && me.rulesDue)) { afterProfile = after; showProfile(); }
-      else { toast("Signed in."); after && after(); }
-    } catch (e) { toast(e.message); }
+  const done = async d => {
+    await loadMe();
+    app.onSignedChange();
+    if (d.needsProfile || (me && me.rulesDue)) { afterProfile = after; showProfile(); }
+    else { toast("Signed in."); after && after(); }
   };
-  if (demo) box.querySelector(".gbtn").append(h("button", {type: "button", cls: "btn ghost", on: {click: () => onCredential("demo")}}, "Sign in (demo)"));
-  else googleButton(box.querySelector(".gbtn"), M.clientId, onCredential).catch(e => { box.querySelector(".gbtn").textContent = e.message; });
+  const onCredential = async credential => { try { await done(await M.signIn(credential)); } catch (e) { toast(e.message); } };
+  const box = h("div", {cls: "signin"}, h("p", {cls: "small", text: why || "Sign in to post and send messages."}));
+  if (M.googleOn) {
+    const g = h("div", {cls: "gbtn"});
+    box.append(g);
+    if (demo) g.append(h("button", {type: "button", cls: "btn ghost", on: {click: () => onCredential("demo")}}, "Sign in with Google (demo)"));
+    else googleButton(g, M.clientId, onCredential).catch(e => { g.textContent = e.message; });
+  }
+  if (M.phoneOn) {
+    if (M.googleOn) box.append(h("p", {cls: "or", text: "or use your mobile number"}));
+    const phone = h("input", {type: "tel", inputmode: "tel", autocomplete: "tel-national", maxlength: "14", placeholder: "10-digit mobile number", "aria-label": "Mobile number"});
+    const code = h("input", {type: "text", inputmode: "numeric", autocomplete: "one-time-code", maxlength: "6", placeholder: "6-digit code", "aria-label": "Code from the text"});
+    const codeRow = h("div", {hidden: true}, h("label", {text: "Code from the text"}), code,
+      h("button", {type: "button", cls: "btn", on: {click: async () => {
+        try { await done(await M.phoneVerify(phone.value, code.value)); } catch (e) { toast(e.message); }
+      }}}, "Sign in"));
+    const note = h("p", {cls: "hint"});
+    const send = h("button", {type: "button", cls: "btn ghost", on: {click: async () => {
+      try {
+        const r = await M.phoneStart(phone.value);
+        codeRow.hidden = false; send.textContent = "Send a new code";
+        note.textContent = `We texted a code to ${r.to}. It works for 10 minutes.` + (r.demoCode ? ` Demo code: ${r.demoCode}.` : "");
+        code.focus();
+      } catch (e) { toast(e.message); }
+    }}}, "Text me a code");
+    box.append(h("div", {cls: "phone-row"}, h("span", {cls: "cc", text: "+91"}), phone), send, note, codeRow);
+  }
+  box.append(h("p", {cls: "muted small", text: "ListHawk keeps only a scrambled id from your Google account or number, never your email, name, photo or phone number."}));
   return box;
 }
 

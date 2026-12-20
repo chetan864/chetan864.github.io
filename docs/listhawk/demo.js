@@ -29,6 +29,15 @@ export async function demoFetch(url, opts = {}) {
   const p = u.pathname, m = opts.method || "GET";
   const b = opts.body ? JSON.parse(opts.body) : {};
   await new Promise(r => setTimeout(r, 150));
+  if (p === "/auth/phone/start") {
+    const d = String(b.phone || "").replace(/\D/g, "").replace(/^(91|0)(?=\d{10}$)/, "");
+    if (!/^[6-9]\d{9}$/.test(d)) return err(400, "Type a 10-digit Indian mobile number.");
+    return ok({sent: true, to: "+91 ••••• " + d.slice(-3), demoCode: "123456"});
+  }
+  if (p === "/auth/phone/verify") {
+    if (String(b.code) !== "123456") return err(400, "That code isn't right. In the demo it's 123456.");
+    signedIn = true; return ok({token: "demo", needsProfile: !profiled, admin: false});
+  }
   if (p === "/auth/google") { signedIn = true; return ok({token: "demo", needsProfile: !profiled, admin: false}); }
   if (p === "/me" && m === "GET") return ok({user: profiled ? {...users.u_you, since: now()} : null, needsProfile: !profiled, admin: false, rulesDue: false});
   if (p === "/me" && m === "POST") {

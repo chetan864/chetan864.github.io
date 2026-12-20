@@ -2,5 +2,6 @@
   "apiBase": "",
   "googleClientId": "",
   "grievanceName": "",
-  "grievanceEmail": ""
+  "grievanceEmail": "",
+  "phoneSignIn": false
 }

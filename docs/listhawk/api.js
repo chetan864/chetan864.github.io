@@ -7,13 +7,16 @@ export class Market {
     this.base = String(cfg.apiBase || "").replace(/\/+$/, "");
     this.clientId = String(cfg.googleClientId || "");
     this.grievance = {name: String(cfg.grievanceName || ""), email: String(cfg.grievanceEmail || "")};
+    this.phoneOn = cfg.phoneSignIn === true;
     this.fetch = fetchFn;
     try { this.token = localStorage.getItem(SESSION_KEY) || ""; } catch { this.token = ""; }
     this.me = null;
   }
   get on() {
-    return /^https:\/\/[^/]+$/.test(this.base) && /\.apps\.googleusercontent\.com$/.test(this.clientId)
+    return /^https:\/\/[^/]+$/.test(this.base) && (this.googleOn || this.phoneOn)
       && this.grievance.name.length > 1 && /@/.test(this.grievance.email);
+  }
+  get googleOn() { return /\.apps\.googleusercontent\.com$/.test(this.clientId);
   }
   get signedIn() { return !!this.token; }
   setToken(t) {
@@ -36,6 +39,12 @@ export class Market {
   }
   async signIn(credential) {
     const d = await this.call("POST", "/auth/google", {credential});
+    this.setToken(d.token);
+    return d;
+  }
+  phoneStart(phone) { return this.call("POST", "/auth/phone/start", {phone}); }
+  async phoneVerify(phone, code) {
+    const d = await this.call("POST", "/auth/phone/verify", {phone, code});
     this.setToken(d.token);
     return d;
   }
