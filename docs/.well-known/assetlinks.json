@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "io.github.chetan864.learnhawk",
+    "sha256_cert_fingerprints": ["8A:DB:89:2A:EE:C8:36:93:AF:46:A8:7A:0F:E9:6B:87:70:82:4B:9F:90:0D:FD:2C:42:E3:F3:AB:4D:92:4E:B9"]
+  }
+}]

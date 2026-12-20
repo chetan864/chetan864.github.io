@@ -43,6 +43,17 @@ async function share(text){
   try { await navigator.clipboard.writeText(text); return " Copied, so you can paste it where you like."; } catch(e){ return ""; }
 }
 const LEVELS = {basics: "Basics", intermediate: "Intermediate", advanced: "Advanced"};
+const WHY = {business_owners: "Small shops lose money to missed GST rules and weak selling.",
+  artisans: "Fair pricing and good photos decide whether makers earn a fair income.",
+  homemakers: "Everyday food and buying choices shape the family's money and health.",
+  data_engineers: "Interviews test concepts and trade-offs, and AI/ML roles now expect the next step.",
+  ai: "Knowing what AI can and can't do keeps you safe and useful with it.",
+  ml: "Most ML work fails in evaluation and production, not in the first model.",
+  architecture: "Seeing how blocks fit together lets you design and explain systems with confidence."};
+const KIND_WHY = {seed_food: "Desi millets grow with little water and are part of local diets; knowing them helps families choose and farmers sell.",
+  bhojan: "Traditional local food keeps farming, culture and food tourism alive.",
+  craft: "Buying local crafts keeps artisans' skills and incomes alive.",
+  event: "Festivals are where people meet farmers and makers directly."};
 async function pickTrack(p, level){ try { const r = await api("/api/track", {pack: p.id, level: level || ""}); home({user: r.user}); } catch(e){ err(e); } }
 function tracks(){
   const box = $("tracks"); box.replaceChildren();
@@ -54,6 +65,7 @@ function tracks(){
       const b = el("button", p.title + ": " + p.audience, "opt");
       b.onclick = () => pickTrack(p, "");
       box.append(b);
+      if (WHY[p.id]) box.append(el("p", "Why it matters: " + WHY[p.id], "muted"));
       if (p.levels && p.levels.length){
         const row = el("div", undefined, "row");
         for (const lv of p.levels){ const lb = el("button", LEVELS[lv] || lv, "ghost"); lb.onclick = () => pickTrack(p, lv); row.append(lb); }
@@ -142,7 +154,7 @@ async function explore(){ try {
     box.append(el("h2", label));
     for (const it of items){
       const d = el("div", undefined, "item");
-      d.append(el("h3", it.title), el("p", it.summary));
+      d.append(el("h3", it.title), el("p", it.summary), el("p", "Why it matters: " + (KIND_WHY[it.kind] || ""), "muted"));
       if (it.status) d.append(el("p", "Status: " + it.status, "status"));
       if (it.health && it.health.length){
         const ul = el("ul");
