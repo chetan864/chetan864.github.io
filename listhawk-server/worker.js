@@ -1,8 +1,8 @@
 // ListHawk marketplace server (Cloudflare Worker + D1).
-// What it does: Google or phone-number sign-in, shared listings searchable by city, private replies between buyer and
+// What it does: Google sign-in, shared listings searchable by city, private replies between buyer and
 // seller, report and block, and a review queue for the owner. What it keeps, on purpose, is very little:
-//   * a person is a scrambled id (HMAC of their Google account id or phone number) plus the nickname and
-//     city they choose; never their email, Google name, photo or phone number;
+//   * a person is a scrambled id (HMAC of their Google account id) plus the nickname and city they choose;
+//     never their email, Google name, photo or phone;
 //   * phone numbers, emails, UPI ids, card and ID numbers are hidden in every listing and message, so
 //     buyer and seller never see each other's contact details through ListHawk;
 //   * listings end after 30 days, conversations go 90 days after the last message, and a daily job
@@ -134,43 +134,6 @@ export async function secrets(env) {
   return secretCache;
 }
 
-// ---------- Phone sign-in (India numbers only, to keep SMS costs and SMS fraud down) ----------
-export const OTP = {ttl: 10 * 60_000, attempts: 5, perDay: 10, gap: 30_000, ipPerHour: 20};
-export function normalizePhone(raw) {
-  let d = String(raw || "").replace(/[\s().-]/g, "");
-  if (/^\+91[6-9]\d{9}$/.test(d)) return d;
-  if (/^91[6-9]\d{9}$/.test(d)) return "+" + d;
-  if (/^0?[6-9]\d{9}$/.test(d)) return "+91" + d.replace(/^0/, "");
-  return "";
-}
-const hex = bytes => Array.from(bytes, x => x.toString(16).padStart(2, "0")).join("");
-export function makeCode() { const a = new Uint32Array(1); crypto.getRandomValues(a); return String(a[0] % 1000000).padStart(6, "0"); }
-
-// Sends the code by SMS. MSG91 needs your own DLT registration (sender id and template); Twilio can use its
-// international route. The message never includes a link.
-export async function sendCode(env, phone, code, fetchFn = fetch) {
-  const text = `${code} is your ListHawk sign-in code. It expires in 10 minutes. Don't share it with anyone.`;
-  if (env.PHONE_PROVIDER === "msg91") {
-    const r = await fetchFn("https://control.msg91.com/api/v5/flow", {method: "POST",
-      headers: {"authkey": env.MSG91_AUTH_KEY, "Content-Type": "application/json", "accept": "application/json"},
-      body: JSON.stringify({template_id: env.MSG91_TEMPLATE_ID, short_url: "0", recipients: [{mobiles: phone.slice(1), otp: code}]})});
-    if (!r.ok) throw new Error("sms failed");
-    return;
-  }
-  if (env.PHONE_PROVIDER === "twilio") {
-    const form = new URLSearchParams({To: phone, Body: text});
-    if (env.TWILIO_MESSAGING_SERVICE_SID) form.set("MessagingServiceSid", env.TWILIO_MESSAGING_SERVICE_SID); else form.set("From", env.TWILIO_FROM || "");
-    const r = await fetchFn(`https://api.twilio.com/2010-04-01/Accounts/${encodeURIComponent(env.TWILIO_ACCOUNT_SID)}/Messages.json`, {method: "POST",
-      headers: {"Authorization": "Basic " + btoa(env.TWILIO_ACCOUNT_SID + ":" + env.TWILIO_AUTH_TOKEN), "Content-Type": "application/x-www-form-urlencoded"},
-      body: form.toString()});
-    if (!r.ok) throw new Error("sms failed");
-    return;
-  }
-  throw new Error("no sms provider");
-}
-export const phoneOn = env => env.PHONE_PROVIDER === "msg91" ? !!(env.MSG91_AUTH_KEY && env.MSG91_TEMPLATE_ID)
-  : env.PHONE_PROVIDER === "twilio" ? !!(env.TWILIO_ACCOUNT_SID && env.TWILIO_AUTH_TOKEN && (env.TWILIO_FROM || env.TWILIO_MESSAGING_SERVICE_SID)) : false;
-
 // ---------- small D1 helpers ----------
 const one = (db, sql, ...a) => db.prepare(sql).bind(...a).first();
 const all = async (db, sql, ...a) => (await db.prepare(sql).bind(...a).all()).results || [];
@@ -234,74 +197,23 @@ async function route(req, env, ctx, deps) {
   };
   const needRules = u => { if (now - u.rules_ok > RULES_DAYS * DAY) fail(403, "Please read and accept the ListHawk rules again."); };
   const needAdmin = () => { if (!session || !session.a) fail(403, "Only the ListHawk owner can do this."); };
-  const finishSignIn = async (uid, admin) => {
-    const user = await one(db, "SELECT * FROM users WHERE id = ?", uid);
-    if (user && user.banned) fail(403, "This account can't use ListHawk any more. Contact the grievance officer if you think that's wrong.");
-    const token = await makeSession({u: uid, a: admin, exp: now + SESSION_DAYS * DAY}, sec.session);
-    return {token, admin, needsProfile: !user, user: user ? {nickname: user.nickname, city: user.city} : null};
-  };
   if (me && now - me.last_seen > 6 * 3600_000) await run(db, "UPDATE users SET last_seen = ? WHERE id = ?", now, me.id);
 
   if (path === "/health") return {ok: true};
 
   // Sign in: a fresh Google ID token in, a ListHawk session out.
   if (path === "/auth/google" && method === "POST") {
-    if (!env.GOOGLE_CLIENT_ID) fail(503, "Google sign-in isn't switched on.");
     let claims;
     try { claims = await (deps.verify || verifyGoogleToken)(body.credential, env.GOOGLE_CLIENT_ID, {now}); }
     catch { fail(401, "Google sign-in didn't work. Try again."); }
     const uid = await userIdFor(claims.sub, sec.salt);
     const admins = String(env.ADMIN_EMAILS || "").toLowerCase().split(",").map(s => s.trim()).filter(Boolean);
-    return finishSignIn(uid, !!claims.email && admins.includes(claims.email));
+    const admin = !!claims.email && admins.includes(claims.email);
+    const user = await one(db, "SELECT * FROM users WHERE id = ?", uid);
+    if (user && user.banned) fail(403, "This account can't use ListHawk any more. Contact the grievance officer if you think that's wrong.");
+    const token = await makeSession({u: uid, a: admin, exp: now + SESSION_DAYS * DAY}, sec.session);
+    return {token, admin, needsProfile: !user, user: user ? {nickname: user.nickname, city: user.city} : null};
   }
-
-  if (path === "/auth/phone/start" && method === "POST") {
-    if (!phoneOn(env)) fail(503, "Phone sign-in isn't switched on yet. Use Google for now.");
-    const phone = normalizePhone(body.phone);
-    if (!phone) fail(400, "Type a 10-digit Indian mobile number.");
-    const key = hex(await hmac(sec.salt, "otp:" + phone));
-    const ipKey = hex(await hmac(sec.salt, "ip:" + (req.headers.get("CF-Connecting-IP") || "unknown")));
-    const ip = await one(db, "SELECT * FROM ip_limits WHERE ip_key = ?", ipKey);
-    if (ip && now - ip.window_start < 3600_000 && ip.n >= OTP.ipPerHour) fail(429, "Too many codes from this network. Try again in an hour.");
-    const row = await one(db, "SELECT * FROM otp WHERE phone_key = ?", key);
-    const fresh = !row || now - row.window_start > DAY;
-    if (row && !fresh && row.sends >= OTP.perDay) fail(429, "That's 10 codes for this number today. Try again tomorrow, or use Google.");
-    if (row && now - row.last_send < OTP.gap) fail(429, "Please wait 30 seconds before asking for another code.");
-    const code = makeCode();
-    try { await (deps.sendCode || sendCode)(env, phone, code); }
-    catch { fail(502, "We couldn't send the text just now. Try again in a minute, or use Google."); }
-    const codeHash = hex(await hmac(sec.session, phone + ":" + code));
-    await run(db, `INSERT INTO otp (phone_key, code_hash, expires, attempts, sends, window_start, last_send) VALUES (?,?,?,0,1,?,?)
-      ON CONFLICT(phone_key) DO UPDATE SET code_hash = excluded.code_hash, expires = excluded.expires, attempts = 0,
-      sends = CASE WHEN ? THEN 1 ELSE otp.sends + 1 END, window_start = CASE WHEN ? THEN excluded.window_start ELSE otp.window_start END,
-      last_send = excluded.last_send`, key, codeHash, now + OTP.ttl, now, now, fresh ? 1 : 0, fresh ? 1 : 0);
-    await run(db, `INSERT INTO ip_limits (ip_key, window_start, n) VALUES (?,?,1) ON CONFLICT(ip_key) DO UPDATE SET
-      n = CASE WHEN ? - ip_limits.window_start > 3600000 THEN 1 ELSE ip_limits.n + 1 END,
-      window_start = CASE WHEN ? - ip_limits.window_start > 3600000 THEN excluded.window_start ELSE ip_limits.window_start END`, ipKey, now, now, now);
-    return {sent: true, to: phone.slice(0, 3) + " ••••• " + phone.slice(-3)};
-  }
-
-  if (path === "/auth/phone/verify" && method === "POST") {
-    if (!phoneOn(env)) fail(503, "Phone sign-in isn't switched on yet. Use Google for now.");
-    const phone = normalizePhone(body.phone);
-    const code = String(body.code || "").replace(/\D/g, "");
-    if (!phone || code.length !== 6) fail(400, "Type the 6-digit code from the text.");
-    const key = hex(await hmac(sec.salt, "otp:" + phone));
-    const row = await one(db, "SELECT * FROM otp WHERE phone_key = ?", key);
-    if (!row || !row.code_hash || row.expires < now) fail(400, "That code has run out. Ask for a new one.");
-    if (row.attempts >= OTP.attempts) fail(429, "Too many wrong tries. Ask for a new code.");
-    const want = hex(await hmac(sec.session, phone + ":" + code));
-    if (want !== row.code_hash) {
-      await run(db, "UPDATE otp SET attempts = attempts + 1 WHERE phone_key = ?", key);
-      fail(400, "That code isn't right. Check the text and try again.");
-    }
-    await run(db, "UPDATE otp SET code_hash = NULL, expires = 0 WHERE phone_key = ?", key);
-    const uid = await userIdFor("phone:" + phone, sec.salt);
-    const admins = String(env.ADMIN_PHONES || "").split(",").map(normalizePhone).filter(Boolean);
-    return finishSignIn(uid, admins.includes(phone));
-  }
-
-  if (path === "/auth/options" && method === "GET") return {google: !!env.GOOGLE_CLIENT_ID, phone: phoneOn(env)};
 
   if (path === "/me" && method === "GET") {
     if (!session) fail(401, "Sign in with Google first.");
@@ -600,8 +512,6 @@ export async function purge(db, now = Date.now()) {
   await run(db, "DELETE FROM reports WHERE status != 'open' AND resolved < ?", now - TOMBSTONE_DAYS * DAY);
   await run(db, "DELETE FROM modlog WHERE at < ?", now - LOG_DAYS * DAY);
   await run(db, "DELETE FROM tombstones WHERE deleted < ?", now - TOMBSTONE_DAYS * DAY);
-  await run(db, "DELETE FROM otp WHERE window_start < ? AND expires < ?", now - DAY, now);
-  await run(db, "DELETE FROM ip_limits WHERE window_start < ?", now - DAY);
   const idle = await all(db, `SELECT * FROM users WHERE last_seen < ? AND banned = 0
     AND NOT EXISTS (SELECT 1 FROM listings WHERE user_id = users.id AND status IN ('active','sold','hidden'))`, now - INACTIVE_DAYS * DAY);
   for (const u of idle) await deleteAccount(db, u, now);
@@ -622,7 +532,7 @@ export default {
       "Access-Control-Allow-Origin": cors, "Access-Control-Allow-Methods": "GET, POST, PATCH, DELETE",
       "Access-Control-Allow-Headers": "Content-Type, Authorization", "Access-Control-Max-Age": "600", "Vary": "Origin"} : {}});
     if (!cors && origin) return respond({error: "ListHawk only."}, 403, "");
-    if ((!env.GOOGLE_CLIENT_ID && !phoneOn(env)) || !env.DB) return respond({error: "The server isn't set up yet."}, 503, cors);
+    if (!env.GOOGLE_CLIENT_ID || !env.DB) return respond({error: "The server isn't set up yet."}, 503, cors);
     if (Number(req.headers.get("Content-Length") || 0) > 16384) return respond({error: "Too big."}, 413, cors);
     try {
       return respond(await route(req, env, ctx, deps), 200, cors);

@@ -102,21 +102,3 @@ CREATE TABLE IF NOT EXISTS settings (
   key TEXT PRIMARY KEY,
   value TEXT NOT NULL
 );
-
--- Phone sign-in codes. Only a scrambled phone key and a scrambled code are kept, for 10 minutes; rows go within a day.
-CREATE TABLE IF NOT EXISTS otp (
-  phone_key TEXT PRIMARY KEY,
-  code_hash TEXT,
-  expires INTEGER NOT NULL DEFAULT 0,
-  attempts INTEGER NOT NULL DEFAULT 0,
-  sends INTEGER NOT NULL DEFAULT 0,      -- codes sent in the current day
-  window_start INTEGER NOT NULL,
-  last_send INTEGER NOT NULL DEFAULT 0
-);
-
--- Per-network limits on asking for codes (scrambled address, hour window).
-CREATE TABLE IF NOT EXISTS ip_limits (
-  ip_key TEXT PRIMARY KEY,
-  window_start INTEGER NOT NULL,
-  n INTEGER NOT NULL DEFAULT 0
-);

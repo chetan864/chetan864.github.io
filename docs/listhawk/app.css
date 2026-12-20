@@ -114,6 +114,3 @@ details.add[open] summary{background:transparent;color:var(--brand);margin-botto
 .report-form{border-top:1px solid var(--line);margin-top:12px;padding-top:4px}
 .top-actions{display:flex;gap:8px}
 .signin .gbtn{min-height:44px;margin:6px 0}
-.or{text-align:center;font-size:13px;color:var(--soft);margin:14px 0 8px}
-.phone-row{display:flex;gap:8px;align-items:stretch;margin-bottom:10px}.phone-row .cc{display:grid;place-items:center;padding:0 12px;border:1.5px solid var(--line);border-radius:12px;font-weight:700;background:var(--brand2)}
-.phone-row input{flex:1}

@@ -1,7 +1,7 @@
 // ListHawk marketplace screens: Browse, one listing, Messages, sign-up, your account and the owner's review queue.
 // Everything shown here goes in with textContent, so nothing in a listing or message can run as code.
 import {CATEGORIES, SAFE_TIPS, categoryOf, formatPrice, safetyCheck} from "./core.js?b=020";
-import {Market, googleButton} from "./api.js?b=020";
+import {Market, googleButton} from "./api.js?b=024";
 import {$, h, toast, ago, download, twoTap} from "./ui.js?b=020";
 
 const REASONS = [["scam", "Looks like a scam"], ["prohibited", "Something that isn't allowed"], ["offensive", "Rude, hateful or threatening"],
@@ -23,8 +23,8 @@ export async function initMarket(ctx) {
   let cfg = {};
   demo = new URLSearchParams(location.search).has("demo");
   if (demo) {
-    const {demoFetch} = await import("./demo.js?b=020");
-    M = new Market({apiBase: "https://demo.invalid", googleClientId: "demo.apps.googleusercontent.com", phoneSignIn: true, grievanceName: "Demo", grievanceEmail: "demo@example.invalid"}, demoFetch);
+    const {demoFetch} = await import("./demo.js?b=024");
+    M = new Market({apiBase: "https://demo.invalid", googleClientId: "demo.apps.googleusercontent.com", grievanceName: "Demo", grievanceEmail: "demo@example.invalid"}, demoFetch);
     M.setToken = t => { M.token = t || ""; }; M.token = "";
     document.querySelector("main").prepend(h("div", {cls: "card note small", role: "note"},
       h("b", {text: "Demo marketplace. "}), "Sample listings that live only in this page. Nothing you post or send leaves your phone, and it's gone when you reload. ",
@@ -54,7 +54,7 @@ async function loadMe() {
   return me;
 }
 
-// ---------- sign-in: Google, or a code texted to an Indian mobile number ----------
+// ---------- sign-in with Google ----------
 function signInBox(after, why) {
   const done = async d => {
     await loadMe();
@@ -64,32 +64,13 @@ function signInBox(after, why) {
   };
   const onCredential = async credential => { try { await done(await M.signIn(credential)); } catch (e) { toast(e.message); } };
   const box = h("div", {cls: "signin"}, h("p", {cls: "small", text: why || "Sign in to post and send messages."}));
-  if (M.googleOn) {
+  {
     const g = h("div", {cls: "gbtn"});
     box.append(g);
     if (demo) g.append(h("button", {type: "button", cls: "btn ghost", on: {click: () => onCredential("demo")}}, "Sign in with Google (demo)"));
     else googleButton(g, M.clientId, onCredential).catch(e => { g.textContent = e.message; });
   }
-  if (M.phoneOn) {
-    if (M.googleOn) box.append(h("p", {cls: "or", text: "or use your mobile number"}));
-    const phone = h("input", {type: "tel", inputmode: "tel", autocomplete: "tel-national", maxlength: "14", placeholder: "10-digit mobile number", "aria-label": "Mobile number"});
-    const code = h("input", {type: "text", inputmode: "numeric", autocomplete: "one-time-code", maxlength: "6", placeholder: "6-digit code", "aria-label": "Code from the text"});
-    const codeRow = h("div", {hidden: true}, h("label", {text: "Code from the text"}), code,
-      h("button", {type: "button", cls: "btn", on: {click: async () => {
-        try { await done(await M.phoneVerify(phone.value, code.value)); } catch (e) { toast(e.message); }
-      }}}, "Sign in"));
-    const note = h("p", {cls: "hint"});
-    const send = h("button", {type: "button", cls: "btn ghost", on: {click: async () => {
-      try {
-        const r = await M.phoneStart(phone.value);
-        codeRow.hidden = false; send.textContent = "Send a new code";
-        note.textContent = `We texted a code to ${r.to}. It works for 10 minutes.` + (r.demoCode ? ` Demo code: ${r.demoCode}.` : "");
-        code.focus();
-      } catch (e) { toast(e.message); }
-    }}}, "Text me a code");
-    box.append(h("div", {cls: "phone-row"}, h("span", {cls: "cc", text: "+91"}), phone), send, note, codeRow);
-  }
-  box.append(h("p", {cls: "muted small", text: "ListHawk keeps only a scrambled id from your Google account or number, never your email, name, photo or phone number."}));
+  box.append(h("p", {cls: "muted small", text: "ListHawk keeps only a scrambled id from your Google account, never your email, name or photo."}));
   return box;
 }
 
