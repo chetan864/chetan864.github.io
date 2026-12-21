@@ -360,7 +360,7 @@ function renderPro() {
       h("li", {text: "See how many people viewed and messaged about each listing"})),
     h("div", {cls: "actions"},
       h("button", {type: "button", cls: "btn", on: {click: () => buy("pro_month")}}, `${rupees(m.inr)} a month`),
-      h("button", {type: "button", cls: "btn ghost", on: {click: () => buy("pro_year")}}, `${rupees(y.inr)} a year (2 months free)`)),
+      h("button", {type: "button", cls: "btn ghost", on: {click: () => buy("pro_year")}}, `${rupees(y.inr)} a year (save 16%)`)),
     h("p", {cls: "muted small", text: "Prices include taxes. Paddle handles the payment and sends the receipt. Cancel any time; Pro stays until the end of the period you paid for."})));
 }
 

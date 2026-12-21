@@ -4,7 +4,7 @@ import {VERSION, CATEGORIES, CONDITIONS, PAYMENTS, CURRENCIES, STATUSES, SAFE_TI
   buildListing, listingText, quality, safetyCheck, parsePasted, safeLink, encodeShare, decodeShare, newId, hide} from "./core.js?b=025";
 import {load, save, deleteAll, exportJson} from "./store.js?b=025";
 import {$, h, toast, copy, download, twoTap} from "./ui.js?b=020";
-import {initMarket, marketOn, updateTop, openShop, renderBrowse, renderInbox, renderAccount, openListing, postDraft, stopPolling, signOutLocal} from "./market.js?b=025";
+import {initMarket, marketOn, updateTop, openShop, renderBrowse, renderInbox, renderAccount, openListing, postDraft, stopPolling, signOutLocal} from "./market.js?b=026";
 
 let state = load();
 const persist = () => { if (!save(state)) toast("Couldn't save. Your browser may be blocking storage."); };
