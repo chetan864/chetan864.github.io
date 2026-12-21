@@ -22,6 +22,24 @@ export const LOG_DAYS = 365;             // keep the moderation log one year
 export const INACTIVE_DAYS = 365;
 export const SESSION_DAYS = 14;
 export const RATE = {listing: 10, thread: 30, message: 150, report: 30};
+export const PURCHASE_DAYS = 3 * 365;     // payment records kept 3 years for refunds and accounts
+
+// ---------- paid plans (Paddle) ----------
+// Everyone can browse, post up to FREE_ACTIVE listings at once, chat and report for free. Paid options only add
+// visibility and room for frequent sellers. They stay off until the Paddle settings below are all set.
+export const FREE_ACTIVE = 5;
+export const PRO_ACTIVE = 50;
+export const PRO_BOOSTS = 4;              // boosts included in Pro every 30 days
+export const PAID = {
+  boost: {label: "Boost to top", inr: 49, env: "PADDLE_PRICE_BOOST", listing: true},
+  feature7: {label: "Featured for 7 days", inr: 99, env: "PADDLE_PRICE_FEATURE7", listing: true, days: 7},
+  feature30: {label: "Featured for 30 days", inr: 249, env: "PADDLE_PRICE_FEATURE30", listing: true, days: 30},
+  pro_month: {label: "ListHawk Pro, monthly", inr: 299, env: "PADDLE_PRICE_PRO_MONTH", pro: true},
+  pro_year: {label: "ListHawk Pro, yearly", inr: 2999, env: "PADDLE_PRICE_PRO_YEAR", pro: true},
+};
+export const paidOn = env => !!(env.PADDLE_WEBHOOK_SECRET && env.PADDLE_CLIENT_TOKEN && Object.values(PAID).every(p => env[p.env]));
+const isPro = (u, now) => !!u && u.pro_until > now;
+const purchaseKey = sec => sec.session + ":purchase"; // purchase tokens can never be used as sign-in sessions
 export const CATEGORIES = ["furniture", "electronics", "vehicles", "home", "clothes", "kids", "books", "housing", "services", "jobs", "free", "other"];
 export const CONDITIONS = ["", "New", "Like new", "Good", "Fair", "For parts"];
 export const PAYMENTS = ["Cash", "UPI", "Card in person", "Bank app in person"];
@@ -144,12 +162,18 @@ async function log(db, actor, action, type, id, detail = "", now = Date.now()) {
 }
 async function countSince(db, sql, uid, since) { return (await one(db, sql, uid, since))?.n || 0; }
 
-function publicListing(r, viewer) {
-  return {id: r.id, title: r.title, details: r.details, price: r.price, currency: r.currency, category: r.category,
+function publicListing(r, viewer, now = Date.now()) {
+  const pro = (r.user_pro_until || 0) > now;
+  const mine = !!viewer && viewer === r.user_id;
+  const out = {id: r.id, title: r.title, details: r.details, price: r.price, currency: r.currency, category: r.category,
     condition: r.condition, city: r.city, area: r.area, payments: JSON.parse(r.payments || "[]"), offers: !!r.offers,
-    ships: !!r.ships, status: r.status, created: r.created, expires: r.expires,
-    seller: {nickname: r.nickname || "Seller", since: r.user_created || null}, mine: !!viewer && viewer === r.user_id};
+    ships: !!r.ships, status: r.status, created: r.created, expires: r.expires, featured: (r.featured_until || 0) > now,
+    featuredUntil: (r.featured_until || 0) > now ? r.featured_until : null, movedUp: r.sort_at && r.sort_at > r.created ? r.sort_at : null,
+    seller: {nickname: r.nickname || "Seller", since: r.user_created || null, pro, shop: pro && r.user_shop ? r.user_shop : null}, mine};
+  if (mine && pro) out.stats = {views: r.views || 0, chats: r.chats || 0};
+  return out;
 }
+const SELLER_COLS = "u.nickname, u.created AS user_created, u.pro_until AS user_pro_until, u.shop_id AS user_shop";
 
 function cleanListing(b) {
   const title = clip(b.title, LIMITS.title);
@@ -197,6 +221,12 @@ async function route(req, env, ctx, deps) {
   };
   const needRules = u => { if (now - u.rules_ok > RULES_DAYS * DAY) fail(403, "Please read and accept the ListHawk rules again."); };
   const needAdmin = () => { if (!session || !session.a) fail(403, "Only the ListHawk owner can do this."); };
+  const needRoom = async u => {
+    const pro = isPro(u, now);
+    const n = (await one(db, "SELECT COUNT(*) AS n FROM listings WHERE user_id = ? AND status = 'active' AND expires > ?", u.id, now)).n;
+    if (n >= (pro ? PRO_ACTIVE : FREE_ACTIVE)) fail(409, pro ? `ListHawk Pro shows up to ${PRO_ACTIVE} listings at once. Mark one as sold first.`
+      : `A free account shows up to ${FREE_ACTIVE} listings at once. Mark one as sold first` + (paidOn(env) ? `, or get ListHawk Pro to show up to ${PRO_ACTIVE}.` : "."));
+  };
   if (me && now - me.last_seen > 6 * 3600_000) await run(db, "UPDATE users SET last_seen = ? WHERE id = ?", now, me.id);
 
   if (path === "/health") return {ok: true};
@@ -218,7 +248,7 @@ async function route(req, env, ctx, deps) {
   if (path === "/me" && method === "GET") {
     if (!session) fail(401, "Sign in with Google first.");
     return {user: me ? {nickname: me.nickname, city: me.city, since: me.created} : null, admin: !!session.a,
-      needsProfile: !me, rulesDue: !!me && now - me.rules_ok > RULES_DAYS * DAY};
+      needsProfile: !me, rulesDue: !!me && now - me.rules_ok > RULES_DAYS * DAY, plan: me ? planOf(me, now) : null};
   }
 
   if (path === "/me" && method === "POST") {
@@ -244,7 +274,11 @@ async function route(req, env, ctx, deps) {
 
   if (path === "/me" && method === "DELETE") {
     if (!session) fail(401, "Sign in with Google first.");
-    if (me) await deleteAccount(db, me, now);
+    if (me) {
+      if (isPro(me, now) && me.pro_sub) await paddleApi(env, deps, "POST", `/subscriptions/${encodeURIComponent(me.pro_sub)}/cancel`,
+        {effective_from: "immediately"}).catch(() => log(db, me.id, "cancel_failed", "user", me.id, "Pro not cancelled on delete", now));
+      await deleteAccount(db, me, now);
+    }
     return {deleted: true};
   }
 
@@ -258,7 +292,8 @@ async function route(req, env, ctx, deps) {
       conversations: threads.map(t => ({listing: t.listing_title, role: t.buyer_id === u.id ? "buyer" : "seller", started: t.created})),
       messagesYouSent: msgs,
       blocked: (await all(db, "SELECT created FROM blocks WHERE blocker_id = ?", u.id)).length,
-      reportsYouMade: await all(db, "SELECT target_type, reason, created, status FROM reports WHERE reporter_id = ?", u.id)};
+      reportsYouMade: await all(db, "SELECT target_type, reason, created, status FROM reports WHERE reporter_id = ?", u.id),
+      plan: planOf(u, now), payments: await all(db, "SELECT kind, listing_id, created, applied FROM purchases WHERE user_id = ?", u.id)};
   }
 
   // Browse: public, newest first, by city.
@@ -267,10 +302,11 @@ async function route(req, env, ctx, deps) {
     if (!city) fail(400, "Pick a city.");
     const q = clip(url.searchParams.get("q"), 60).toLowerCase();
     const cat = url.searchParams.get("cat") || "";
+    const first = !url.searchParams.get("before");
     const before = Number(url.searchParams.get("before")) || now + 1;
-    let sql = `SELECT l.*, u.nickname, u.created AS user_created FROM listings l JOIN users u ON u.id = l.user_id
-      WHERE l.city_key = ? AND l.status = 'active' AND l.expires > ? AND u.banned = 0 AND l.created < ?`;
-    const args = [city, now, before];
+    let sql = `SELECT l.*, ${SELLER_COLS} FROM listings l JOIN users u ON u.id = l.user_id
+      WHERE l.city_key = ? AND l.status = 'active' AND l.expires > ? AND u.banned = 0`;
+    const args = [city, now];
     if (CATEGORIES.includes(cat)) { sql += " AND l.category = ?"; args.push(cat); }
     if (q) {
       for (const w of q.split(/\s+/).filter(Boolean).slice(0, 5)) {
@@ -280,38 +316,43 @@ async function route(req, env, ctx, deps) {
       }
     }
     if (me) { sql += " AND l.user_id NOT IN (SELECT blocked_id FROM blocks WHERE blocker_id = ?)"; args.push(me.id); }
-    sql += " ORDER BY l.created DESC LIMIT 30";
-    const rows = await all(db, sql, ...args);
-    return {listings: rows.map(r => publicListing(r, me && me.id)), next: rows.length === 30 ? rows[rows.length - 1].created : null};
+    // Featured listings (paid, always labelled) show above the rest on the first page, at most 3, in random order.
+    const featured = first ? await all(db, sql + " AND l.featured_until > ? ORDER BY random() LIMIT 3", ...args, now) : [];
+    const rows = await all(db, sql + " AND l.sort_at < ? ORDER BY l.sort_at DESC LIMIT 30", ...args, before);
+    return {featured: featured.map(r => publicListing(r, me && me.id, now)), listings: rows.map(r => publicListing(r, me && me.id, now)),
+      next: rows.length === 30 ? rows[rows.length - 1].sort_at : null};
   }
 
   if (path === "/my/listings" && method === "GET") {
     const u = needUser();
-    const rows = await all(db, `SELECT l.*, u.nickname, u.created AS user_created FROM listings l JOIN users u ON u.id = l.user_id
-      WHERE l.user_id = ? AND l.status != 'removed' ORDER BY l.created DESC`, u.id);
-    return {listings: rows.map(r => publicListing(r, u.id))};
+    const rows = await all(db, `SELECT l.*, ${SELLER_COLS}, (SELECT COUNT(*) FROM threads t WHERE t.listing_id = l.id) AS chats
+      FROM listings l JOIN users u ON u.id = l.user_id WHERE l.user_id = ? AND l.status != 'removed' ORDER BY l.created DESC`, u.id);
+    return {listings: rows.map(r => publicListing(r, u.id, now))};
   }
 
   if (path === "/listings" && method === "POST") {
     const u = needUser(); needRules(u);
     const n = await countSince(db, "SELECT COUNT(*) AS n FROM listings WHERE user_id = ? AND created > ?", u.id, now - DAY);
     if (n >= RATE.listing) fail(429, "That's 10 new listings today. Try again tomorrow.");
+    await needRoom(u);
     const L = cleanListing(body);
     const id = newId();
     await run(db, `INSERT INTO listings (id, user_id, title, details, price, currency, category, condition, city, city_key, area,
-      payments, offers, ships, status, created, updated, expires) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,'active',?,?,?)`,
+      payments, offers, ships, status, created, updated, expires, sort_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,'active',?,?,?,?)`,
       id, u.id, L.title, L.details, L.price, L.currency, L.category, L.condition, L.city, L.city_key, L.area,
-      L.payments, L.offers, L.ships, now, now, now + LISTING_DAYS * DAY);
+      L.payments, L.offers, L.ships, now, now, now + LISTING_DAYS * DAY, now);
     return {id, listing: publicListing({...L, id, user_id: u.id, status: "active", created: now, expires: now + LISTING_DAYS * DAY,
-      nickname: u.nickname, user_created: u.created}, u.id)};
+      sort_at: now, nickname: u.nickname, user_created: u.created, user_pro_until: u.pro_until, user_shop: u.shop_id}, u.id, now)};
   }
 
   let m = path.match(/^\/listings\/([a-f0-9]{24})$/);
   if (m && method === "GET") {
-    const r = await one(db, `SELECT l.*, u.nickname, u.created AS user_created, u.banned FROM listings l JOIN users u ON u.id = l.user_id WHERE l.id = ?`, m[1]);
+    const r = await one(db, `SELECT l.*, ${SELLER_COLS}, u.banned, (SELECT COUNT(*) FROM threads t WHERE t.listing_id = l.id) AS chats
+      FROM listings l JOIN users u ON u.id = l.user_id WHERE l.id = ?`, m[1]);
     const mine = r && me && r.user_id === me.id;
     if (!r || (!mine && (r.status !== "active" && r.status !== "sold" || r.banned || r.expires < now))) fail(404, "This listing isn't available any more.");
-    return {listing: publicListing(r, me && me.id)};
+    if (!mine && r.status === "active") await run(db, "UPDATE listings SET views = views + 1 WHERE id = ?", r.id);
+    return {listing: publicListing(r, me && me.id, now)};
   }
   if (m && (method === "PATCH" || method === "DELETE")) {
     const u = needUser();
@@ -326,6 +367,7 @@ async function route(req, env, ctx, deps) {
     if (body.status === "sold" || body.status === "active") status = body.status;
     if (body.renew) { needRules(u); status = "active"; expires = now + LISTING_DAYS * DAY; }
     if (status === "active" && expires < now) fail(409, "This listing ended. Renew it to show it again.");
+    if (status === "active" && !(r.status === "active" && r.expires > now)) await needRoom(u);
     const L = body.title != null ? cleanListing({...r, payments: JSON.parse(r.payments), ...body}) : null;
     if (L) await run(db, `UPDATE listings SET title=?, details=?, price=?, currency=?, category=?, condition=?, city=?, city_key=?, area=?,
       payments=?, offers=?, ships=?, status=?, expires=?, updated=? WHERE id = ?`, L.title, L.details, L.price, L.currency, L.category,
@@ -434,6 +476,63 @@ async function route(req, env, ctx, deps) {
   }
 
   // Owner's review queue.
+  // ---------- paid options ----------
+  if (path === "/plans" && method === "GET") {
+    const on = paidOn(env);
+    return {on, env: env.PADDLE_ENV === "sandbox" ? "sandbox" : "production", token: on ? env.PADDLE_CLIENT_TOKEN : "",
+      freeActive: FREE_ACTIVE, proActive: PRO_ACTIVE, proBoosts: PRO_BOOSTS,
+      items: Object.entries(PAID).map(([kind, p]) => ({kind, label: p.label, inr: p.inr, listing: !!p.listing, pro: !!p.pro}))};
+  }
+
+  if (path === "/checkout" && method === "POST") {
+    const u = needUser(); needRules(u);
+    if (!paidOn(env)) fail(503, "Paid options aren't switched on yet.");
+    const kind = Object.hasOwn(PAID, body.kind) ? body.kind : fail(400, "Pick what to buy.");
+    let listingId = "";
+    if (PAID[kind].listing) {
+      const l = await one(db, "SELECT * FROM listings WHERE id = ? AND user_id = ?", String(body.listingId || ""), u.id);
+      if (!l || l.status !== "active" || l.expires < now) fail(409, "Only a listing that's showing now can be boosted or featured.");
+      if (kind === "boost" && l.sort_at > now - 3600_000) fail(409, "This listing moved to the top less than an hour ago.");
+      listingId = l.id;
+    } else if (isPro(u, now) && u.pro_sub) fail(409, "You already have ListHawk Pro.");
+    const t = await makeSession({u: u.id, k: kind, l: listingId, exp: now + DAY}, purchaseKey(sec));
+    return {priceId: env[PAID[kind].env], customData: {t}};
+  }
+
+  m = path.match(/^\/listings\/([a-f0-9]{24})\/boost$/);
+  if (m && method === "POST") {
+    const u = needUser(); needRules(u);
+    if (!isPro(u, now)) fail(403, "Free boosts come with ListHawk Pro.");
+    const fresh = now - u.boost_period > 30 * DAY;
+    const used = fresh ? 0 : u.boosts_used;
+    if (used >= PRO_BOOSTS) fail(409, `You've used your ${PRO_BOOSTS} Pro boosts for this month.`);
+    const l = await one(db, "SELECT * FROM listings WHERE id = ? AND user_id = ?", m[1], u.id);
+    if (!l || l.status !== "active" || l.expires < now) fail(409, "Only a listing that's showing now can be boosted.");
+    if (l.sort_at > now - 3600_000) fail(409, "This listing moved to the top less than an hour ago.");
+    await run(db, "UPDATE listings SET sort_at = ? WHERE id = ?", now, l.id);
+    await run(db, "UPDATE users SET boosts_used = ?, boost_period = ? WHERE id = ?", used + 1, fresh ? now : u.boost_period, u.id);
+    return {ok: true, boostsLeft: PRO_BOOSTS - used - 1};
+  }
+
+  if (path === "/me/billing" && method === "POST") {
+    const u = needUser();
+    if (!u.paddle_customer || !env.PADDLE_API_KEY) fail(409, "Use the link in your Paddle receipt email to manage or cancel Pro.");
+    const d = await paddleApi(env, deps, "POST", `/customers/${encodeURIComponent(u.paddle_customer)}/portal-sessions`,
+      u.pro_sub ? {subscription_ids: [u.pro_sub]} : {}).catch(() => fail(502, "Paddle didn't answer. Use the link in your receipt email."));
+    const link = d?.data?.urls?.general?.overview;
+    if (!/^https:\/\/[a-z0-9.-]+\.paddle\.com\//.test(link || "")) fail(502, "Paddle didn't answer. Use the link in your receipt email.");
+    return {url: link};
+  }
+
+  m = path.match(/^\/shops\/(s_[a-f0-9]{16})$/);
+  if (m && method === "GET") {
+    const s = await one(db, "SELECT * FROM users WHERE shop_id = ? AND banned = 0 AND pro_until > ?", m[1], now);
+    if (!s) fail(404, "This shop isn't open any more.");
+    const rows = await all(db, `SELECT l.*, ${SELLER_COLS} FROM listings l JOIN users u ON u.id = l.user_id
+      WHERE l.user_id = ? AND l.status = 'active' AND l.expires > ? ORDER BY l.sort_at DESC LIMIT 50`, s.id, now);
+    return {shop: {nickname: s.nickname, city: s.city, since: s.created}, listings: rows.map(r => publicListing(r, me && me.id, now))};
+  }
+
   if (path === "/admin/queue" && method === "GET") {
     needAdmin();
     const rows = await all(db, `SELECT r.target_type, r.target_id, r.reason, COUNT(*) AS n, MIN(r.created) AS first,
@@ -491,6 +590,89 @@ async function addMessage(db, threadId, u, text, now) {
   await run(db, "UPDATE threads SET updated = ? WHERE id = ?", now, threadId);
 }
 
+export function planOf(u, now) {
+  const fresh = now - u.boost_period > 30 * DAY;
+  const pro = isPro(u, now);
+  return {pro, proUntil: pro ? u.pro_until : null, shop: pro && u.shop_id ? u.shop_id : null,
+    boostsLeft: pro ? PRO_BOOSTS - (fresh ? 0 : u.boosts_used) : 0, canManage: !!u.paddle_customer};
+}
+
+function paddleBase(env) { return env.PADDLE_ENV === "sandbox" ? "https://sandbox-api.paddle.com" : "https://api.paddle.com"; }
+async function paddleApi(env, deps, method, path, body) {
+  if (!env.PADDLE_API_KEY) throw new Error("no api key");
+  const r = await (deps.fetch || fetch)(paddleBase(env) + path, {method, headers: {"Authorization": "Bearer " + env.PADDLE_API_KEY,
+    "Content-Type": "application/json"}, body: body ? JSON.stringify(body) : undefined});
+  if (!r.ok) throw new Error("paddle " + r.status);
+  return r.json();
+}
+
+// Checks Paddle's signature: header "ts=...;h1=...", HMAC-SHA256 of "ts:body" with the notification secret.
+export async function verifyPaddle(raw, header, secret, now = Date.now()) {
+  const parts = String(header || "").split(";").map(p => p.split("="));
+  const ts = (parts.find(p => p[0] === "ts") || [])[1];
+  const sigs = parts.filter(p => p[0] === "h1").map(p => p[1] || "");
+  if (!ts || !sigs.length || Math.abs(now / 1000 - Number(ts)) > 300) return false;
+  const want = Array.from(await hmac(secret, ts + ":" + raw), x => x.toString(16).padStart(2, "0")).join("");
+  return sigs.some(sig => {
+    if (sig.length !== want.length) return false;
+    let diff = 0;
+    for (let i = 0; i < want.length; i++) diff |= want.charCodeAt(i) ^ sig.charCodeAt(i);
+    return !diff;
+  });
+}
+
+// Applies a Paddle event. Only signed events get here. Unknown or unmatched payments are logged for the owner to refund.
+export async function handlePaddle(db, env, sec, ev, now) {
+  const d = ev && ev.data || {};
+  const type = String(ev && ev.event_type || "");
+  if (type === "transaction.completed") {
+    if (await one(db, "SELECT id FROM purchases WHERE id = ?", String(d.id))) return "duplicate";
+    const t = await readSession(d.custom_data && d.custom_data.t, purchaseKey(sec), now - 7 * DAY);
+    const renewal = !t && d.subscription_id ? await one(db, "SELECT * FROM users WHERE pro_sub = ?", String(d.subscription_id)) : null;
+    if (!t && !renewal) { await log(db, "paddle", "unmatched_payment", "payment", String(d.id), "no ListHawk token", now); return "unmatched"; }
+    const prices = (d.items || []).map(i => i && i.price && i.price.id);
+    const kind = t ? t.k : prices.includes(env.PADDLE_PRICE_PRO_YEAR) ? "pro_year" : "pro_month";
+    const P = PAID[kind];
+    if (!P || (t && !prices.includes(env[P.env])) || (!t && !prices.some(id => id === env.PADDLE_PRICE_PRO_MONTH || id === env.PADDLE_PRICE_PRO_YEAR))) {
+      await log(db, "paddle", "price_mismatch", "payment", String(d.id), kind, now); return "mismatch";
+    }
+    const uid = t ? t.u : renewal.id;
+    const u = await one(db, "SELECT * FROM users WHERE id = ?", uid);
+    let applied = 0;
+    if (u && P.listing) {
+      const l = await one(db, "SELECT * FROM listings WHERE id = ? AND user_id = ?", t.l, uid);
+      if (l && l.status === "active" && l.expires > now) {
+        if (P.days) await run(db, "UPDATE listings SET featured_until = ?, sort_at = ? WHERE id = ?", Math.max(l.featured_until, now) + P.days * DAY, now, l.id);
+        else await run(db, "UPDATE listings SET sort_at = ? WHERE id = ?", now, l.id);
+        applied = 1;
+      }
+    }
+    if (u && P.pro) {
+      const ends = Date.parse(d.billing_period && d.billing_period.ends_at) || now + (kind === "pro_year" ? 366 : 31) * DAY;
+      const shop = u.shop_id || "s_" + newId().slice(0, 16);
+      await run(db, "UPDATE users SET pro_until = ?, pro_sub = ?, paddle_customer = ?, shop_id = ? WHERE id = ?",
+        Math.max(u.pro_until, ends + DAY), String(d.subscription_id || u.pro_sub || ""), String(d.customer_id || u.paddle_customer || ""), shop, u.id);
+      applied = 1;
+    }
+    await run(db, "INSERT INTO purchases (id, user_id, kind, listing_id, created, applied) VALUES (?,?,?,?,?,?)",
+      String(d.id), u ? uid : "deleted", kind, t ? t.l : "", now, applied);
+    if (!applied) await log(db, "paddle", "paid_not_applied", "payment", String(d.id), "refund in Paddle", now);
+    return applied ? "applied" : "not_applied";
+  }
+  if (type.startsWith("subscription.")) {
+    const u = await one(db, "SELECT * FROM users WHERE pro_sub = ?", String(d.id));
+    if (!u) return "unknown_subscription";
+    const status = String(d.status || "");
+    if (status === "canceled" || status === "paused") await run(db, "UPDATE users SET pro_until = ? WHERE id = ?", Math.min(u.pro_until, now), u.id);
+    else if (status === "active" || status === "trialing" || status === "past_due") {
+      const ends = Date.parse(d.current_billing_period && d.current_billing_period.ends_at);
+      if (ends) await run(db, "UPDATE users SET pro_until = ? WHERE id = ?", ends + (status === "past_due" ? 3 : 1) * DAY, u.id);
+    }
+    return "subscription_" + status;
+  }
+  return "ignored";
+}
+
 export async function deleteAccount(db, u, now) {
   await run(db, "INSERT OR REPLACE INTO tombstones (user_id, nickname, created, deleted) VALUES (?,?,?,?)", u.id, u.nickname, u.created, now);
   // Listings the owner removed after a report stay until their 180 days are up; everything else goes now.
@@ -499,6 +681,7 @@ export async function deleteAccount(db, u, now) {
   await run(db, "DELETE FROM threads WHERE buyer_id = ? OR seller_id = ?", u.id, u.id);
   await run(db, "DELETE FROM blocks WHERE blocker_id = ? OR blocked_id = ?", u.id, u.id);
   await run(db, "UPDATE reports SET reporter_id = 'deleted' WHERE reporter_id = ?", u.id);
+  await run(db, "UPDATE purchases SET user_id = 'deleted' WHERE user_id = ?", u.id);
   await run(db, "DELETE FROM users WHERE id = ?", u.id);
 }
 
@@ -512,6 +695,7 @@ export async function purge(db, now = Date.now()) {
   await run(db, "DELETE FROM reports WHERE status != 'open' AND resolved < ?", now - TOMBSTONE_DAYS * DAY);
   await run(db, "DELETE FROM modlog WHERE at < ?", now - LOG_DAYS * DAY);
   await run(db, "DELETE FROM tombstones WHERE deleted < ?", now - TOMBSTONE_DAYS * DAY);
+  await run(db, "DELETE FROM purchases WHERE created < ?", now - PURCHASE_DAYS * DAY);
   const idle = await all(db, `SELECT * FROM users WHERE last_seen < ? AND banned = 0
     AND NOT EXISTS (SELECT 1 FROM listings WHERE user_id = users.id AND status IN ('active','sold','hidden'))`, now - INACTIVE_DAYS * DAY);
   for (const u of idle) await deleteAccount(db, u, now);
@@ -523,6 +707,18 @@ function respond(data, status, cors) {
     "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", ...(cors ? {"Access-Control-Allow-Origin": cors, "Vary": "Origin"} : {})}});
 }
 
+async function paddleWebhook(req, env, deps) {
+  if (!env.PADDLE_WEBHOOK_SECRET || !env.DB) return respond({error: "Not set up."}, 503, "");
+  if (Number(req.headers.get("Content-Length") || 0) > 262144) return respond({error: "Too big."}, 413, "");
+  const raw = await req.text();
+  const now = deps.now ? deps.now() : Date.now();
+  if (!(await verifyPaddle(raw, req.headers.get("Paddle-Signature"), env.PADDLE_WEBHOOK_SECRET, now))) return respond({error: "Bad signature."}, 401, "");
+  let ev;
+  try { ev = JSON.parse(raw); } catch { return respond({error: "Bad body."}, 400, ""); }
+  try { return respond({ok: true, result: await handlePaddle(env.DB, env, await secrets(env), ev, now)}, 200, ""); }
+  catch { return respond({error: "Try again."}, 500, ""); }
+}
+
 export default {
   async fetch(req, env, ctx, deps = {}) {
     const origin = req.headers.get("Origin") || "";
@@ -531,6 +727,7 @@ export default {
     if (req.method === "OPTIONS") return new Response(null, {status: cors ? 204 : 403, headers: cors ? {
       "Access-Control-Allow-Origin": cors, "Access-Control-Allow-Methods": "GET, POST, PATCH, DELETE",
       "Access-Control-Allow-Headers": "Content-Type, Authorization", "Access-Control-Max-Age": "600", "Vary": "Origin"} : {}});
+    if (new URL(req.url).pathname === "/paddle/webhook" && req.method === "POST") return paddleWebhook(req, env, deps);
     if (!cors && origin) return respond({error: "ListHawk only."}, 403, "");
     if (!env.GOOGLE_CLIENT_ID || !env.DB) return respond({error: "The server isn't set up yet."}, 503, cors);
     if (Number(req.headers.get("Content-Length") || 0) > 16384) return respond({error: "Too big."}, 413, cors);

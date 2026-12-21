@@ -66,6 +66,41 @@ Put the four values in `docs/listhawk/config.json` (or send them to Claude to do
 The app's security rules already allow any `*.workers.dev` address. A custom domain needs a one-line change to the
 `Content-Security-Policy` in `docs/listhawk/index.html`.
 
+### E. Paid extras with Paddle (optional, off until every value is set)
+
+ListHawk stays free for ordinary use: browse, post up to 5 listings at once, messages, reports. The paid extras are:
+
+| Extra | Price (incl. tax) | Paddle price type |
+|---|---|---|
+| Boost to top | ₹49 | one-time |
+| Featured for 7 days | ₹99 | one-time |
+| Featured for 30 days | ₹249 | one-time |
+| ListHawk Pro, monthly | ₹299 a month | recurring, monthly, no trial |
+| ListHawk Pro, yearly | ₹2,999 a year | recurring, yearly, no trial |
+
+Pro: up to 50 listings at once, 4 boosts a month, Pro seller badge, a shop page, view and chat counts.
+Paddle may ask to review ListHawk before you can sell; ListHawk sells only these extras, never the goods people list.
+
+1. In Paddle (the same account as the other Hawks), open **Catalog → Products → New product**. Make **ListHawk Boost to top**,
+   **ListHawk Featured 7 days**, **ListHawk Featured 30 days** and **ListHawk Pro** (tax category: standard digital goods).
+   Add the prices in the table in **INR**, with tax **included in the price**. Pro gets two prices, monthly and yearly.
+   Copy each price id (starts with `pri_`).
+2. **Developer tools → Authentication**: make a **client-side token** (starts with `live_`) named ListHawk web.
+   Optional: make an **API key** with write access to customer portal sessions and subscriptions, so people can open
+   "Manage or cancel Pro" from the app, and so deleting an account cancels Pro.
+3. **Developer tools → Notifications → New destination**: URL `https://listhawk-api.yourname.workers.dev/paddle/webhook`,
+   events `transaction.completed`, `subscription.activated`, `subscription.updated`, `subscription.past_due`,
+   `subscription.paused`, `subscription.canceled`. Copy its **secret key** (starts with `pdl_ntfset_`).
+4. **Checkout → Website approval**: make sure `chetan864.github.io` is approved (it is for the other Hawks).
+5. In the Worker's **Settings → Variables and Secrets**, add:
+   - `PADDLE_CLIENT_TOKEN`, `PADDLE_PRICE_BOOST`, `PADDLE_PRICE_FEATURE7`, `PADDLE_PRICE_FEATURE30`,
+     `PADDLE_PRICE_PRO_MONTH`, `PADDLE_PRICE_PRO_YEAR` as text
+   - `PADDLE_WEBHOOK_SECRET` and (optional) `PADDLE_API_KEY` as **Secrets**
+   - to test with Paddle's sandbox first, use sandbox values and add `PADDLE_ENV` = `sandbox`
+6. Open ListHawk, sign in, and check that Mine shows **Sell faster with ListHawk Pro** and each listing shows **Sell faster**.
+   Buy one boost yourself and check it moves the listing up. A payment that can't be applied (for example the listing
+   was deleted first) shows in the server's moderation log as `paid_not_applied`: refund it in Paddle.
+
 ## What the server keeps, and for how long
 
 | Data | Kept |
@@ -76,6 +111,7 @@ The app's security rules already allow any `*.workers.dev` address. A custom dom
 | Closed reports | 180 days |
 | Moderation record | 1 year |
 | Record of a deleted account, posts removed for breaking rules | 180 days (IT Rules) |
+| Payment records (which extra, when, Paddle ids) | 3 years |
 
 Phone numbers, emails, UPI ids, card and ID numbers are hidden in every listing and message. No text goes to an AI model.
 

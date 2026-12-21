@@ -2,7 +2,7 @@
 // Nothing here reads, copies or posts to any classifieds site. It only works on text the user types or pastes.
 import {mask} from "./pii.js?b=020";
 
-export const VERSION = "0.2.0";
+export const VERSION = "0.3.0";
 
 export const CATEGORIES = [
   {id: "furniture", label: "Furniture", icon: "🛋️"},

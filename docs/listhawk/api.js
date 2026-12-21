@@ -64,8 +64,34 @@ export class Market {
   send(id, body) { return this.call("POST", "/threads/" + encodeURIComponent(id), {body}); }
   report(type, id, reason, note) { return this.call("POST", "/reports", {type, id, reason, note}); }
   block(userId) { return this.call("POST", "/blocks", {userId}); }
+  plans() { return this.call("GET", "/plans"); }
+  checkout(kind, listingId) { return this.call("POST", "/checkout", {kind, listingId}); }
+  proBoost(id) { return this.call("POST", "/listings/" + encodeURIComponent(id) + "/boost", {}); }
+  billing() { return this.call("POST", "/me/billing", {}); }
+  shop(id) { return this.call("GET", "/shops/" + encodeURIComponent(id)); }
   queue() { return this.call("GET", "/admin/queue"); }
   act(type, id, action, note) { return this.call("POST", "/admin/act", {type, id, action, note}); }
+}
+
+// Paddle's checkout (the payment page) is only loaded when someone taps a paid option. ListHawk never sees card or UPI details.
+let paddleLoading = null, paddleEvents = () => {};
+export function loadPaddle(env, token, onEvent) {
+  paddleEvents = onEvent || (() => {});
+  if (globalThis.Paddle?.Initialized) return Promise.resolve(globalThis.Paddle);
+  if (!paddleLoading) paddleLoading = new Promise((ok, no) => {
+    const s = document.createElement("script");
+    s.src = "https://cdn.paddle.com/paddle/v2/paddle.js"; s.async = true;
+    s.onload = () => {
+      try {
+        if (env === "sandbox") Paddle.Environment.set("sandbox");
+        Paddle.Initialize({token, eventCallback: e => paddleEvents(e)});
+        ok(Paddle);
+      } catch (e) { paddleLoading = null; no(new Error("The payment page didn't load. Try again.")); }
+    };
+    s.onerror = () => { paddleLoading = null; no(new Error("The payment page needs an internet connection.")); };
+    document.head.append(s);
+  });
+  return paddleLoading;
 }
 
 // Loads Google's sign-in button into a container. Google's script is only fetched once the marketplace is on.

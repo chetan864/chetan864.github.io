@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' https://accounts.google.com/gsi/style; img-src 'self' data:; connect-src 'self' https://*.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; frame-ancestors 'none'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client https://cdn.paddle.com; style-src 'self' https://accounts.google.com/gsi/style; img-src 'self' data:; connect-src 'self' https://*.workers.dev https://accounts.google.com/gsi/ https://*.paddle.com; frame-src https://accounts.google.com/gsi/ https://buy.paddle.com https://sandbox-buy.paddle.com; frame-ancestors 'none'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#c2410c">
 <meta name="description" content="ListHawk: buy and sell near you. Clear listings, private replies with your number hidden, and a scam check on every message. Free.">
@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<link rel="stylesheet" href="app.css?b=024">
+<link rel="stylesheet" href="app.css?b=025">
 <title>ListHawk · buy and sell locally, the easy way</title>
 </head>
 <body>
@@ -62,6 +62,13 @@
     <div id="lvFlags"></div>
     <div class="card" id="lvActions"></div>
     <div class="card note"><h2>Before you buy</h2><ul class="tips safe-tips"></ul></div>
+  </section>
+
+  <!-- A Pro seller's shop page -->
+  <section id="view-shop" class="view" hidden aria-label="Seller's shop">
+    <button type="button" class="back" data-back>← Back</button>
+    <div class="card" id="shopHead"></div>
+    <div id="shopList"></div>
   </section>
 
   <!-- Inbox: private replies -->
@@ -228,6 +235,7 @@
   <!-- Mine: saved listings and settings -->
   <section id="tab-mine" class="view" hidden aria-labelledby="mine-h">
     <div class="card" id="acctCard"></div>
+    <div id="proCard"></div>
     <div id="adminCard"></div>
     <h1 id="mine-h" class="pad">My listings</h1>
     <div id="mkMine"></div>
@@ -249,7 +257,7 @@
       <h2>About ListHawk</h2>
       <p class="small">Version <span id="ver"></span>. Free. No ads, no tracking. You only sign in to post or send messages. Writing listings works offline once opened.</p>
       <p class="small">ListHawk isn't connected to craigslist or any other classifieds site. It doesn't read, copy, frame or post to any other site.</p>
-      <p class="small"><a href="rules.html">Rules</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="grievance.html">Grievances</a></p>
+      <p class="small"><a href="rules.html">Rules</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="pricing.html">Pricing</a> · <a href="grievance.html">Grievances</a></p>
       <p class="small">Part of the Hawk family: <a href="https://chetan864.github.io/" target="_blank" rel="noopener">TokenHawk</a>, <a href="https://chetan864.github.io/answerhawk/" target="_blank" rel="noopener">AnswerHawk</a>, <a href="https://chetan864.github.io/triagehawk/" target="_blank" rel="noopener">TriageHawk</a>, <a href="https://chetan864.github.io/pipehawk/" target="_blank" rel="noopener">PipeHawk</a>, <a href="https://chetan864.github.io/parityhawk/" target="_blank" rel="noopener">ParityHawk</a> and <a href="https://chetan864.github.io/learnhawk/" target="_blank" rel="noopener">LearnHawk</a>.</p>
     </div>
   </section>
@@ -263,6 +271,6 @@
   <button type="button" data-tab="mine"><span aria-hidden="true">📦</span>Mine</button>
 </nav>
 <div id="toast" role="status" aria-live="polite"></div>
-<script type="module" src="app.js?b=024"></script>
+<script type="module" src="app.js?b=025"></script>
 </body>
 </html>

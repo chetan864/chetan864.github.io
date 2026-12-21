@@ -8,7 +8,14 @@ CREATE TABLE IF NOT EXISTS users (
   created INTEGER NOT NULL,
   last_seen INTEGER NOT NULL,
   rules_ok INTEGER NOT NULL DEFAULT 0, -- when they last read and accepted the rules (re-shown every 90 days)
-  banned INTEGER NOT NULL DEFAULT 0
+  banned INTEGER NOT NULL DEFAULT 0,
+  -- ListHawk Pro (paid through Paddle). Paddle keeps the buyer's name, email and payment details; ListHawk keeps only these.
+  pro_until INTEGER NOT NULL DEFAULT 0,
+  pro_sub TEXT NOT NULL DEFAULT '',          -- Paddle subscription id
+  paddle_customer TEXT NOT NULL DEFAULT '',  -- Paddle customer id, only to open the billing page
+  shop_id TEXT NOT NULL DEFAULT '',          -- public id of a Pro seller's shop page
+  boosts_used INTEGER NOT NULL DEFAULT 0,    -- Pro boosts used in the current 30 days
+  boost_period INTEGER NOT NULL DEFAULT 0
 );
 
 CREATE TABLE IF NOT EXISTS listings (
@@ -29,9 +36,12 @@ CREATE TABLE IF NOT EXISTS listings (
   status TEXT NOT NULL DEFAULT 'active', -- active, sold, hidden (waiting for review), removed, expired
   created INTEGER NOT NULL,
   updated INTEGER NOT NULL,
-  expires INTEGER NOT NULL
+  expires INTEGER NOT NULL,
+  sort_at INTEGER NOT NULL DEFAULT 0,        -- when it was posted or last moved to the top (Boost)
+  featured_until INTEGER NOT NULL DEFAULT 0, -- paid Featured placement, always labelled in the app
+  views INTEGER NOT NULL DEFAULT 0
 );
-CREATE INDEX IF NOT EXISTS listings_city ON listings (city_key, status, created);
+CREATE INDEX IF NOT EXISTS listings_city ON listings (city_key, status, sort_at);
 CREATE INDEX IF NOT EXISTS listings_user ON listings (user_id);
 
 CREATE TABLE IF NOT EXISTS threads (
@@ -102,3 +112,14 @@ CREATE TABLE IF NOT EXISTS settings (
   key TEXT PRIMARY KEY,
   value TEXT NOT NULL
 );
+
+-- Paid boosts, Featured and Pro, one row per Paddle payment, kept 3 years for refunds and accounts, then deleted.
+CREATE TABLE IF NOT EXISTS purchases (
+  id TEXT PRIMARY KEY,            -- Paddle transaction id
+  user_id TEXT NOT NULL,
+  kind TEXT NOT NULL,             -- boost, feature7, feature30, pro_month, pro_year
+  listing_id TEXT NOT NULL DEFAULT '',
+  created INTEGER NOT NULL,
+  applied INTEGER NOT NULL DEFAULT 0  -- 0 means paid but not applied (listing gone): refund it from Paddle
+);
+CREATE INDEX IF NOT EXISTS purchases_user ON purchases (user_id);

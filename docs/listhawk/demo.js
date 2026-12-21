@@ -1,6 +1,6 @@
 // ListHawk demo mode (?demo=1): a pretend marketplace that lives in this page only, so you can try
 // Browse, posting and Messages before the real server is set up. Nothing is saved or sent anywhere.
-import {hide} from "./core.js?b=020";
+import {hide} from "./core.js?b=025";
 
 const DAY = 86400000;
 const now = () => Date.now();
@@ -17,10 +17,24 @@ const sample = [
 const listings = sample.map(([u, t, d, p, c, cond, area], i) => ({id: id(), user_id: u, title: t, details: d, price: p, currency: "INR", category: c,
   condition: cond, city: "Hyderabad", area, payments: ["Cash", "UPI"], offers: true, ships: false, status: "active",
   created: now() - (i + 1) * 3 * 3600_000, expires: now() + 25 * DAY}));
+for (const l of listings) { l.sort_at = l.created; l.featured_until = 0; l.views = 0; }
+listings[1].featured_until = now() + 5 * DAY;          // a sample paid Featured listing
+users.u_ravi.pro_until = now() + 20 * DAY; users.u_ravi.shop = "s_00000000000000a1";
 const threads = [], messages = [];
 let signedIn = false, profiled = false;
+const plan = {pro_until: 0, boosts_used: 0};
+const PLANS = {on: true, env: "sandbox", token: "", freeActive: 5, proActive: 50, proBoosts: 4, items: [
+  {kind: "boost", label: "Boost to top", inr: 49, listing: true}, {kind: "feature7", label: "Featured for 7 days", inr: 99, listing: true},
+  {kind: "feature30", label: "Featured for 30 days", inr: 249, listing: true}, {kind: "pro_month", label: "ListHawk Pro, monthly", inr: 299, pro: true},
+  {kind: "pro_year", label: "ListHawk Pro, yearly", inr: 2999, pro: true}]};
+users.u_you.pro_until = 0; users.u_you.shop = "s_00000000000000b2";
 
-const pub = l => ({...l, seller: {nickname: users[l.user_id].nickname || "You", since: now() - 40 * DAY}, mine: l.user_id === "u_you"});
+const pub = l => { const s = users[l.user_id]; const pro = (s.pro_until || 0) > now(); const mine = l.user_id === "u_you";
+  return {...l, featured: l.featured_until > now(), featuredUntil: l.featured_until > now() ? l.featured_until : null,
+    seller: {nickname: s.nickname || "You", since: now() - 40 * DAY, pro, shop: pro ? s.shop : null}, mine,
+    stats: mine && pro ? {views: l.views, chats: threads.filter(t => t.listing_id === l.id).length} : undefined}; };
+const planOut = () => { const pro = users.u_you.pro_until > now();
+  return {pro, proUntil: pro ? users.u_you.pro_until : null, shop: pro ? users.u_you.shop : null, boostsLeft: pro ? 4 - plan.boosts_used : 0, canManage: false}; };
 const ok = d => new Response(JSON.stringify(d), {status: 200});
 const err = (s, m) => new Response(JSON.stringify({error: m}), {status: s});
 
@@ -30,7 +44,29 @@ export async function demoFetch(url, opts = {}) {
   const b = opts.body ? JSON.parse(opts.body) : {};
   await new Promise(r => setTimeout(r, 150));
   if (p === "/auth/google") { signedIn = true; return ok({token: "demo", needsProfile: !profiled, admin: false}); }
-  if (p === "/me" && m === "GET") return ok({user: profiled ? {...users.u_you, since: now()} : null, needsProfile: !profiled, admin: false, rulesDue: false});
+  if (p === "/me" && m === "GET") return ok({user: profiled ? {...users.u_you, since: now()} : null, needsProfile: !profiled, admin: false, rulesDue: false, plan: profiled ? planOut() : null});
+  if (p === "/plans") return ok(PLANS);
+  if (p === "/checkout") {
+    if (!signedIn) return err(401, "Sign in first.");
+    if (b.kind.startsWith("pro") && users.u_you.pro_until > now()) return err(409, "You already have ListHawk Pro.");
+    return ok({priceId: "demo", customData: {t: "demo"}});
+  }
+  if (p === "/demo/pay") {
+    if (b.kind.startsWith("pro")) { users.u_you.pro_until = now() + (b.kind === "pro_year" ? 365 : 30) * DAY; plan.boosts_used = 0; return ok({ok: true}); }
+    const l = listings.find(x => x.id === b.listingId);
+    if (l) { l.sort_at = now(); if (b.kind !== "boost") l.featured_until = Math.max(l.featured_until, now()) + (b.kind === "feature7" ? 7 : 30) * DAY; }
+    return ok({ok: true});
+  }
+  if (p === "/me/billing") return err(409, "The demo has no billing page. In the real app this opens Paddle's page to manage or cancel Pro.");
+  let sm = p.match(/^\/shops\/(s_\w+)$/);
+  if (sm) { const uid = Object.keys(users).find(k => users[k].shop === sm[1] && users[k].pro_until > now());
+    if (!uid) return err(404, "This shop isn't open any more.");
+    return ok({shop: {nickname: users[uid].nickname || "You", city: users[uid].city, since: now() - 40 * DAY},
+      listings: listings.filter(l => l.user_id === uid && l.status === "active").map(pub)}); }
+  sm = p.match(/^\/listings\/(\w+)\/boost$/);
+  if (sm) { if (!(users.u_you.pro_until > now())) return err(403, "Free boosts come with ListHawk Pro.");
+    if (plan.boosts_used >= 4) return err(409, "You've used your 4 Pro boosts for this month.");
+    const l = listings.find(x => x.id === sm[1]); l.sort_at = now(); plan.boosts_used++; return ok({ok: true, boostsLeft: 4 - plan.boosts_used}); }
   if (p === "/me" && m === "POST") {
     if (!profiled && b.adult !== true) return err(400, "ListHawk is for people aged 18 and over.");
     users.u_you.nickname = String(b.nickname || users.u_you.nickname || "You").slice(0, 24); users.u_you.city = b.city || users.u_you.city; profiled = true;
@@ -41,14 +77,17 @@ export async function demoFetch(url, opts = {}) {
   if (p === "/listings" && m === "GET") {
     const city = (u.searchParams.get("city") || "").toLowerCase(), q = (u.searchParams.get("q") || "").toLowerCase(), cat = u.searchParams.get("cat");
     const rows = listings.filter(l => l.status === "active" && l.city.toLowerCase() === city && (!cat || l.category === cat)
-      && (!q || (l.title + " " + l.details).toLowerCase().includes(q))).sort((a, b2) => b2.created - a.created);
-    return ok({listings: rows.map(pub), next: null});
+      && (!q || (l.title + " " + l.details).toLowerCase().includes(q))).sort((a, b2) => b2.sort_at - a.sort_at);
+    return ok({featured: rows.filter(l => l.featured_until > now()).slice(0, 3).map(pub), listings: rows.map(pub), next: null});
   }
   if (p === "/listings" && m === "POST") {
     if (!signedIn) return err(401, "Sign in first.");
+    const cap = users.u_you.pro_until > now() ? 50 : 5;
+    if (listings.filter(l => l.user_id === "u_you" && l.status === "active").length >= cap)
+      return err(409, cap === 5 ? "A free account shows up to 5 listings at once. Mark one as sold first, or get ListHawk Pro to show up to 50." : "ListHawk Pro shows up to 50 listings at once. Mark one as sold first.");
     const l = {id: id(), user_id: "u_you", title: hide(b.title), details: hide(b.details), price: b.price === "" ? null : Number(b.price), currency: b.currency,
       category: b.category, condition: b.condition, city: b.city, area: hide(b.area), payments: b.payments, offers: !!b.offers, ships: !!b.ships,
-      status: "active", created: now(), expires: now() + 30 * DAY};
+      status: "active", created: now(), expires: now() + 30 * DAY, sort_at: now(), featured_until: 0, views: 0};
     listings.unshift(l); return ok({id: l.id, listing: pub(l)});
   }
   if (p === "/my/listings") return ok({listings: listings.filter(l => l.user_id === "u_you").map(pub)});
@@ -56,7 +95,7 @@ export async function demoFetch(url, opts = {}) {
   if (mm) {
     const l = listings.find(x => x.id === mm[1]);
     if (!l) return err(404, "This listing isn't available any more.");
-    if (m === "GET") return ok({listing: pub(l)});
+    if (m === "GET") { if (l.user_id !== "u_you") l.views++; return ok({listing: pub(l)}); }
     if (m === "DELETE") { listings.splice(listings.indexOf(l), 1); return ok({deleted: true}); }
     if (b.status) l.status = b.status;
     if (b.renew) { l.status = "active"; l.expires = now() + 30 * DAY; }

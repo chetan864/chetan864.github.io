@@ -1,7 +1,7 @@
 // ListHawk marketplace screens: Browse, one listing, Messages, sign-up, your account and the owner's review queue.
 // Everything shown here goes in with textContent, so nothing in a listing or message can run as code.
-import {CATEGORIES, SAFE_TIPS, categoryOf, formatPrice, safetyCheck} from "./core.js?b=020";
-import {Market, googleButton} from "./api.js?b=024";
+import {CATEGORIES, SAFE_TIPS, categoryOf, formatPrice, safetyCheck} from "./core.js?b=025";
+import {Market, googleButton, loadPaddle} from "./api.js?b=025";
 import {$, h, toast, ago, download, twoTap} from "./ui.js?b=020";
 
 const REASONS = [["scam", "Looks like a scam"], ["prohibited", "Something that isn't allowed"], ["offensive", "Rude, hateful or threatening"],
@@ -14,7 +14,9 @@ const RULES_SHORT = [
   "Breaking the rules can get a listing removed or an account closed, and illegal posts may be reported to the authorities.",
 ];
 
-let M = null, app = null, me = null, demo = false;
+let M = null, app = null, me = null, demo = false, plans = null;
+const rupees = n => "₹" + Number(n).toLocaleString("en-IN");
+const item = kind => plans && plans.items.find(i => i.kind === kind);
 let browseState = {city: "", q: "", cat: "", next: null};
 let currentThread = null, pollTimer = null, afterProfile = null;
 
@@ -23,7 +25,7 @@ export async function initMarket(ctx) {
   let cfg = {};
   demo = new URLSearchParams(location.search).has("demo");
   if (demo) {
-    const {demoFetch} = await import("./demo.js?b=024");
+    const {demoFetch} = await import("./demo.js?b=025");
     M = new Market({apiBase: "https://demo.invalid", googleClientId: "demo.apps.googleusercontent.com", grievanceName: "Demo", grievanceEmail: "demo@example.invalid"}, demoFetch);
     M.setToken = t => { M.token = t || ""; }; M.token = "";
     document.querySelector("main").prepend(h("div", {cls: "card note small", role: "note"},
@@ -41,6 +43,7 @@ export async function initMarket(ctx) {
   setupBrowse(); setupThread(); setupProfile();
   $("signInTop").addEventListener("click", () => app.go("mine"));
   updateTop();
+  if (M.on) { try { plans = await M.plans(); } catch { plans = null; } }
   if (M.on && M.signedIn) { try { await loadMe(); } catch { /* offline: try later */ } }
   if (M.on) checkUnread();
   return M;
@@ -135,8 +138,10 @@ async function search(more = false) {
   try {
     const r = await M.browse({city, q: browseState.q, cat: browseState.cat, before: more ? browseState.next : null});
     const cards = r.listings.map(resultCard);
+    const feat = !more && r.featured && r.featured.length ? [h("div", {cls: "featured-strip"},
+      h("p", {cls: "small muted", text: "Featured · sellers paid to show these first"}), ...r.featured.map(resultCard))] : [];
     if (more) $("bList").append(...cards);
-    else $("bList").replaceChildren(...(cards.length ? cards : [h("div", {cls: "empty"}, h("span", {"aria-hidden": "true", text: "🔎"}),
+    else $("bList").replaceChildren(...feat, ...(cards.length ? cards : [h("div", {cls: "empty"}, h("span", {"aria-hidden": "true", text: "🔎"}),
       `Nothing ${browseState.q ? "matching that " : ""}in ${city} yet. Try another word, or be the first to post on the Sell tab.`)]));
     browseState.next = r.next; $("bMore").hidden = !r.next;
   } catch (e) { $("bList").replaceChildren(h("div", {cls: "empty", text: e.message})); }
@@ -148,7 +153,27 @@ function resultCard(l) {
   return h("button", {type: "button", cls: "result", on: {click: () => openListing(l.id, l)}},
     h("span", {cls: "ico", "aria-hidden": "true", text: cat.icon}),
     h("span", {}, h("b", {text: l.title}), price ? h("span", {cls: "price", text: price}) : null,
-      h("span", {cls: "sub", text: [l.area, ago(l.created)].filter(Boolean).join(" · ")})));
+      h("span", {cls: "sub", text: [l.area, ago(l.created)].filter(Boolean).join(" · ")}),
+      l.featured || (l.seller && l.seller.pro) ? h("span", {cls: "chips-row"},
+        l.featured ? h("span", {cls: "tag paid", text: "Featured"}) : null,
+        l.seller && l.seller.pro ? h("span", {cls: "tag pro", text: "Pro seller"}) : null) : null));
+}
+
+// ---------- A Pro seller's shop ----------
+export async function openShop(id) {
+  app.go("shop");
+  $("shopHead").replaceChildren(h("p", {cls: "muted", text: "Loading…"})); $("shopList").replaceChildren();
+  try {
+    const d = await M.shop(id);
+    $("shopHead").replaceChildren(h("h1", {text: `${d.shop.nickname}'s listings`}),
+      h("p", {cls: "muted small"}, h("span", {cls: "tag pro", text: "Pro seller"}), ` ${d.shop.city ? d.shop.city + " · " : ""}on ListHawk since ${new Date(d.shop.since).toLocaleDateString()}`),
+      h("button", {type: "button", cls: "btn ghost", on: {click: () => copyShop(id)}}, "Copy this shop's link"));
+    $("shopList").replaceChildren(...(d.listings.length ? d.listings.map(resultCard) : [h("div", {cls: "empty", text: "Nothing for sale right now."})]));
+  } catch (e) { $("shopHead").replaceChildren(h("div", {cls: "empty", text: e.message})); }
+}
+const shopLink = id => `${location.origin}${location.pathname}${demo ? "?demo=1" : ""}#shop=${id}`;
+async function copyShop(id) {
+  try { await navigator.clipboard.writeText(shopLink(id)); toast("Shop link copied."); } catch { toast(shopLink(id)); }
 }
 
 // ---------- One listing ----------
@@ -162,7 +187,10 @@ export async function openListing(id, preview) {
 
 function drawListing(l) {
   $("lvCard").replaceChildren(app.listingCard({...l, showContact: true}, {showContact: true}),
-    h("p", {cls: "muted small pad", text: `Posted by ${l.seller.nickname} · ${ago(l.created)}${l.status === "sold" ? " · Sold" : ""}`}));
+    h("p", {cls: "muted small pad"}, l.featured ? h("span", {cls: "tag paid", text: "Featured"}) : null, l.featured ? " " : null,
+      l.seller.pro ? h("span", {cls: "tag pro", text: "Pro seller"}) : null, l.seller.pro ? " " : null,
+      `Posted by ${l.seller.nickname} · ${ago(l.created)}${l.status === "sold" ? " · Sold" : ""}`),
+    l.seller.shop ? h("button", {type: "button", cls: "btn text", on: {click: () => openShop(l.seller.shop)}}, `See all from ${l.seller.nickname}`) : null);
   const check = safetyCheck(`${l.title}\n${l.details}`, {});
   $("lvFlags").replaceChildren(...(check.flags.filter(f => f.level !== "low").length ? [h("div", {cls: "risk " + check.level},
     h("h2", {text: check.level === "high" ? "Be very careful with this one" : "A few things to check"}),
@@ -300,9 +328,79 @@ export async function renderAccount() {
       exportBtn,
       h("button", {type: "button", cls: "btn text", on: {click: () => { M.signOut(); me = null; app.onSignedChange(); renderAccount(); toast("Signed out."); }}}, "Sign out"),
       delBtn),
-    h("p", {cls: "muted small", text: "Deleting your account removes your listings and messages at once. A small record (a scrambled id, your nickname and dates) stays 180 days because India's IT Rules ask for it."}));
+    h("p", {cls: "muted small", text: "Deleting your account removes your listings and messages at once. A small record (a scrambled id, your nickname and dates) stays 180 days because India's IT Rules ask for it."
+      + (me.plan && me.plan.pro ? " It also cancels ListHawk Pro." : "")}));
+  renderPro();
   renderMyPosted();
   if (me.admin) renderQueue(); else $("adminCard").replaceChildren();
+}
+
+// ---------- Paid options ----------
+function renderPro() {
+  const box = $("proCard");
+  const plan = me && me.plan;
+  if (!plans || !plans.on || !plan) { box.replaceChildren(); return; }
+  if (plan.pro) {
+    box.replaceChildren(h("div", {cls: "card pro-card"},
+      h("h2", {}, h("span", {cls: "tag pro", text: "Pro"}), " ListHawk Pro"),
+      h("p", {text: `Active until ${new Date(plan.proUntil).toLocaleDateString()}. ${plan.boostsLeft} of ${plans.proBoosts} free boosts left this month.`}),
+      h("div", {cls: "actions"},
+        plan.shop ? h("button", {type: "button", cls: "btn ghost", on: {click: () => openShop(plan.shop)}}, "Open my shop page") : null,
+        plan.shop ? h("button", {type: "button", cls: "btn ghost", on: {click: () => copyShop(plan.shop)}}, "Copy my shop link") : null,
+        h("button", {type: "button", cls: "btn text", on: {click: manageBilling}}, "Manage or cancel Pro"))));
+    return;
+  }
+  const m = item("pro_month"), y = item("pro_year");
+  box.replaceChildren(h("div", {cls: "card pro-card"},
+    h("h2", {text: "Sell more with ListHawk Pro"}),
+    h("ul", {cls: "tips"},
+      h("li", {text: `Show up to ${plans.proActive} listings at once (free accounts: ${plans.freeActive})`}),
+      h("li", {text: `${plans.proBoosts} free boosts to the top every month`}),
+      h("li", {text: "A Pro seller badge, and your own shop page to share"}),
+      h("li", {text: "See how many people viewed and messaged about each listing"})),
+    h("div", {cls: "actions"},
+      h("button", {type: "button", cls: "btn", on: {click: () => buy("pro_month")}}, `${rupees(m.inr)} a month`),
+      h("button", {type: "button", cls: "btn ghost", on: {click: () => buy("pro_year")}}, `${rupees(y.inr)} a year (2 months free)`)),
+    h("p", {cls: "muted small", text: "Prices include taxes. Paddle handles the payment and sends the receipt. Cancel any time; Pro stays until the end of the period you paid for."})));
+}
+
+async function manageBilling() {
+  try {
+    const {url} = await M.billing();
+    if (/^https:\/\/[a-z0-9.-]+\.paddle\.com\//.test(url)) window.open(url, "_blank", "noopener");
+  } catch (e) { toast(e.message); }
+}
+
+// Opens Paddle's checkout for one paid option. In the demo nothing is charged: the option is just applied.
+async function buy(kind, listingId) {
+  try {
+    const d = await M.checkout(kind, listingId);
+    if (demo) { await M.call("POST", "/demo/pay", {kind, listingId}); await afterPaid(true); return; }
+    const P = await loadPaddle(plans.env, plans.token, e => { if (e && e.name === "checkout.completed") afterPaid(false); });
+    P.Checkout.open({items: [{priceId: d.priceId, quantity: 1}], customData: d.customData,
+      settings: {displayMode: "overlay", theme: "light", locale: "en", allowLogout: true}});
+  } catch (e) { toast(e.message); }
+}
+async function afterPaid(now) {
+  toast(now ? "Done. (Demo: nothing was charged.)" : "Payment done. It shows on ListHawk within a minute.");
+  const refresh = async () => { try { await loadMe(); } catch { /* try later */ } renderPro(); renderMyPosted(); };
+  if (now) refresh(); else { setTimeout(refresh, 4000); setTimeout(refresh, 15000); }
+}
+
+function sellFaster(l, box) {
+  if (!box.hidden) { box.hidden = true; return; }
+  const plan = me && me.plan;
+  const opt = (kind, what) => { const i = item(kind);
+    return h("button", {type: "button", cls: "opt", on: {click: () => buy(kind, l.id)}}, h("b", {text: `${i.label} · ${rupees(i.inr)}`}), h("span", {cls: "small muted", text: what})); };
+  box.replaceChildren(
+    plan && plan.pro && plan.boostsLeft > 0 ? h("button", {type: "button", cls: "opt", on: {click: async () => {
+      try { const r = await M.proBoost(l.id); toast(`Moved to the top. ${r.boostsLeft} Pro boosts left this month.`); await loadMe(); renderPro(); renderMyPosted(); }
+      catch (e) { toast(e.message); } }}}, h("b", {text: `Use a Pro boost (${plan.boostsLeft} left)`}), h("span", {cls: "small muted", text: "Moves it to the top of the newest listings, free with Pro."})) : null,
+    opt("boost", "Moves it to the top of the newest listings in your city, once."),
+    opt("feature7", "Shown above other listings in your city, marked Featured, for 7 days."),
+    opt("feature30", "Same, for 30 days."),
+    h("p", {cls: "muted small", text: "Prices include taxes. If your listing is removed for breaking the rules, the payment isn't refunded."}));
+  box.hidden = false;
 }
 
 async function renderMyPosted() {
@@ -317,11 +415,16 @@ async function renderMyPosted() {
       const del = h("button", {type: "button", cls: "del"});
       twoTap(del, "Delete", "Tap again", async () => { try { await M.remove(l.id); toast("Deleted from ListHawk."); renderMyPosted(); } catch (e) { toast(e.message); } });
       const act = async change => { try { await M.update(l.id, change); renderMyPosted(); } catch (e) { toast(e.message); } };
+      const fasterBox = h("div", {cls: "faster-box", hidden: true});
       return h("div", {cls: "item"},
         h("div", {cls: "between"}, h("h3", {}, `${categoryOf(l.category).icon} ${l.title}`), h("span", {cls: "badge", text: label})),
         price ? h("div", {cls: "price", text: price}) : null,
         h("div", {cls: "small muted", text: l.status === "active" ? `Ends in ${daysLeft} day${daysLeft === 1 ? "" : "s"} · ${l.city}` : l.city}),
+        l.featured ? h("div", {cls: "small"}, h("span", {cls: "tag paid", text: "Featured"}), ` until ${new Date(l.featuredUntil).toLocaleDateString()}`) : null,
+        l.stats ? h("div", {cls: "small muted", text: `👁 ${l.stats.views} view${l.stats.views === 1 ? "" : "s"} · 💬 ${l.stats.chats} chat${l.stats.chats === 1 ? "" : "s"}`}) : null,
+        fasterBox,
         h("div", {cls: "tools"},
+          l.status === "active" && plans && plans.on ? h("button", {type: "button", cls: "faster", on: {click: () => sellFaster(l, fasterBox)}}, "Sell faster") : null,
           l.status === "active" ? h("button", {type: "button", on: {click: () => openListing(l.id, l)}}, "View") : null,
           l.status === "active" ? h("button", {type: "button", on: {click: () => act({status: "sold"})}}, "Mark sold") : null,
           l.status === "sold" ? h("button", {type: "button", on: {click: () => act({status: "active"})}}, "Mark for sale") : null,

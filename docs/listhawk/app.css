@@ -114,3 +114,14 @@ details.add[open] summary{background:transparent;color:var(--brand);margin-botto
 .report-form{border-top:1px solid var(--line);margin-top:12px;padding-top:4px}
 .top-actions{display:flex;gap:8px}
 .signin .gbtn{min-height:44px;margin:6px 0}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;line-height:1.4}
+.tag.paid{background:light-dark(#fff1c2,#3a2e08);color:light-dark(#7a5200,#ffd66b)}
+.tag.pro{background:var(--brand);color:var(--brand-ink)}
+.chips-row{display:flex;gap:6px;margin-top:4px}
+.featured-strip{border:2px dashed #e8c766;border-radius:16px;padding:8px;margin-bottom:10px}
+.featured-strip>p{margin:0 4px 6px}
+.faster-box{margin:8px 0;display:grid;gap:8px}
+.faster-box .opt{display:grid;gap:2px;text-align:left;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;cursor:pointer}
+.faster-box .opt:hover{border-color:var(--brand)}
+.tools .faster{font-weight:700;color:var(--brand)}
+.pro-card{border:2px solid var(--brand)}

@@ -1,10 +1,10 @@
 // ListHawk page logic. All text is put on the page with textContent, never as HTML,
 // so a pasted, shared or posted listing can't run code here.
 import {VERSION, CATEGORIES, CONDITIONS, PAYMENTS, CURRENCIES, STATUSES, SAFE_TIPS, categoryOf, formatPrice,
-  buildListing, listingText, quality, safetyCheck, parsePasted, safeLink, encodeShare, decodeShare, newId, hide} from "./core.js?b=020";
-import {load, save, deleteAll, exportJson} from "./store.js?b=020";
+  buildListing, listingText, quality, safetyCheck, parsePasted, safeLink, encodeShare, decodeShare, newId, hide} from "./core.js?b=025";
+import {load, save, deleteAll, exportJson} from "./store.js?b=025";
 import {$, h, toast, copy, download, twoTap} from "./ui.js?b=020";
-import {initMarket, marketOn, updateTop, renderBrowse, renderInbox, renderAccount, openListing, postDraft, stopPolling, signOutLocal} from "./market.js?b=024";
+import {initMarket, marketOn, updateTop, openShop, renderBrowse, renderInbox, renderAccount, openListing, postDraft, stopPolling, signOutLocal} from "./market.js?b=025";
 
 let state = load();
 const persist = () => { if (!save(state)) toast("Couldn't save. Your browser may be blocking storage."); };
@@ -12,7 +12,7 @@ const persist = () => { if (!save(state)) toast("Couldn't save. Your browser may
 // ---------- Screens ----------
 const TABS = ["browse", "sell", "inbox", "watch", "mine"];
 const VIEWS = {browse: "tab-browse", sell: "tab-sell", inbox: "tab-inbox", watch: "tab-watch", mine: "tab-mine", safe: "tab-safe",
-  listing: "view-listing", thread: "view-thread", profile: "view-profile", share: "view-share"};
+  listing: "view-listing", thread: "view-thread", profile: "view-profile", share: "view-share", shop: "view-shop"};
 const BASE_TITLE = document.title;
 let current = "sell", lastTab = "sell";
 function go(name) {
@@ -260,6 +260,8 @@ twoTap($("wipeBtn"), "Delete everything on this phone", "Tap again to delete eve
 function openFromLink() {
   const mk = location.hash.match(/^#listing=([a-f0-9]{24})$/);
   if (mk && marketOn()) { openListing(mk[1]); return true; }
+  const sh = location.hash.match(/^#shop=(s_[a-f0-9]{16})$/);
+  if (sh && marketOn()) { openShop(sh[1]); return true; }
   const m = location.hash.match(/^#l=([A-Za-z0-9_-]+)$/);
   if (!m) return false;
   const l = decodeShare(m[1]);
