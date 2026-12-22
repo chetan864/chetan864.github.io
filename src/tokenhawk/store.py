@@ -20,14 +20,49 @@ CREATE TABLE IF NOT EXISTS calls (
 CREATE INDEX IF NOT EXISTS calls_ts ON calls(ts);
 """
 
+# Running totals per local day and customer, kept by the database itself on every insert and
+# delete (retention and purge too), so a budget check reads a few rows, not every call this month.
+_TOTALS = """
+CREATE TABLE IF NOT EXISTS day_totals (
+    day TEXT NOT NULL, customer TEXT NOT NULL, calls INTEGER NOT NULL, cost_usd REAL NOT NULL,
+    PRIMARY KEY (day, customer)
+);
+CREATE TRIGGER IF NOT EXISTS calls_add AFTER INSERT ON calls BEGIN
+    INSERT INTO day_totals (day, customer, calls, cost_usd)
+    VALUES (date(NEW.ts, 'unixepoch', 'localtime'), COALESCE(NEW.customer, char(0)), 1, COALESCE(NEW.cost_usd, 0))
+    ON CONFLICT (day, customer) DO UPDATE SET calls = calls + 1, cost_usd = cost_usd + excluded.cost_usd;
+END;
+CREATE TRIGGER IF NOT EXISTS calls_remove AFTER DELETE ON calls BEGIN
+    UPDATE day_totals SET calls = calls - 1, cost_usd = cost_usd - COALESCE(OLD.cost_usd, 0)
+    WHERE day = date(OLD.ts, 'unixepoch', 'localtime') AND customer = COALESCE(OLD.customer, char(0));
+    DELETE FROM day_totals WHERE day = date(OLD.ts, 'unixepoch', 'localtime')
+        AND customer = COALESCE(OLD.customer, char(0)) AND calls <= 0;
+END;
+"""
+
+
+_ready: set = set()   # database files already checked in this process
+
 
 def connect() -> sqlite3.Connection:
-    con = sqlite3.connect(home() / "usage.db")
+    path = home() / "usage.db"
+    con = sqlite3.connect(path, timeout=30)   # many processes may write: wait for the lock
     con.execute("PRAGMA secure_delete = ON")  # deleted rows are overwritten, not left in free pages
+    if str(path) in _ready and path.exists():
+        return con
     con.executescript(_SCHEMA)
     cols = {r[1] for r in con.execute("PRAGMA table_info(calls)")}
     if "customer" not in cols:  # databases created before 0.3.0
         con.execute("ALTER TABLE calls ADD COLUMN customer TEXT")
+    has_totals = con.execute("SELECT 1 FROM sqlite_master WHERE name = 'day_totals'").fetchone()
+    if not has_totals:  # databases created before 0.6.0: add the totals once, from the calls
+        con.executescript("BEGIN IMMEDIATE;" + _TOTALS +
+                          "DELETE FROM day_totals;"
+                          "INSERT INTO day_totals (day, customer, calls, cost_usd) "
+                          "SELECT date(ts, 'unixepoch', 'localtime'), COALESCE(customer, char(0)), COUNT(*), "
+                          "COALESCE(SUM(cost_usd), 0) FROM calls GROUP BY 1, 2;"
+                          "COMMIT;")
+    _ready.add(str(path))
     return con
 
 
@@ -103,14 +138,30 @@ def period_start(period: str) -> float:
     raise ValueError(f"unknown period: {period}")
 
 
+def _local_midnight(ts: float) -> bool:
+    d = datetime.fromtimestamp(ts)
+    return (d.hour, d.minute, d.second, d.microsecond) == (0, 0, 0, 0)
+
+
 def spent(since: float, customer: Optional[str] = None) -> float:
-    sql, args = "SELECT COALESCE(SUM(cost_usd), 0) FROM calls WHERE ts >= ?", [since]
-    if customer is not None:
-        sql += " AND customer = ?"
-        args.append(customer)
+    """Cost since `since`. From a local midnight (today, this week, this month: what budgets
+    use) it reads the running day totals, so it stays fast with millions of calls."""
+    if since <= 0 or _local_midnight(since):
+        sql, args = "SELECT COALESCE(SUM(cost_usd), 0) FROM day_totals", []
+        if since > 0:
+            sql += " WHERE day >= date(?, 'unixepoch', 'localtime')"
+            args.append(since)
+        if customer is not None:
+            sql += (" AND" if args else " WHERE") + " customer = ?"
+            args.append(customer)
+    else:
+        sql, args = "SELECT COALESCE(SUM(cost_usd), 0) FROM calls WHERE ts >= ?", [since]
+        if customer is not None:
+            sql += " AND customer = ?"
+            args.append(customer)
     with connect() as con:
         (total,) = con.execute(sql, args).fetchone()
-    return float(total)
+    return round(float(total), 6)   # running totals add and subtract; drop float dust (a millionth of a dollar)
 
 
 def summary(since: float, by: str = "model") -> list[tuple]:

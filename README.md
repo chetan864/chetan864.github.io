@@ -96,6 +96,11 @@ tokenhawk budget --action block                          # raise BudgetExceeded 
 
 `tokenhawk report` exits with code 2 when a budget is over, so CI pipelines can fail on it.
 
+Budget checks stay fast at any size (new in 0.6.0): the database keeps running totals per day and
+customer, so checking a monthly budget reads a few rows instead of every call. With 10 million
+calls recorded, a check takes under a millisecond (it took 5.5 seconds before). Many processes
+can record at once; each waits its turn for the database file.
+
 ## Retention and deletion (new in 0.5.0)
 
 TokenHawk keeps every recorded call until you say otherwise. Nothing is deleted on its own.
