@@ -114,7 +114,7 @@ section{scroll-margin-top:70px}
 .plans{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}@media(max-width:860px){.plans{grid-template-columns:1fr}}
 .plan{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:22px;box-shadow:var(--shadow)}
 .plan.hot{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}.plan h3{margin:0;color:var(--text);font-size:17px}
-.plan ul{padding-left:18px;color:var(--text-2);font-size:13.5px}.plan .price{font-size:13px;color:var(--text-3);margin:6px 0 10px}
+.plan ul{padding-left:18px;color:var(--text-2);font-size:13.5px}.plan{display:flex;flex-direction:column}.plan .buyrow{margin-top:auto;padding-top:12px;display:flex;gap:8px;flex-wrap:wrap}.plan .buyrow .btn{flex:1;text-align:center;justify-content:center}.plan .buy[disabled]{opacity:.55;cursor:default}.plan .price{font-size:13px;color:var(--text-3);margin:6px 0 10px}
 .doc{max-width:820px}.doc h1{font-size:32px;margin-top:20px}.doc h2{border-top:1px solid var(--line);padding-top:24px}
 .doc pre{font:13px/1.6 var(--mono);background:#0b0c0f;color:#e6e6ef;border-radius:var(--r);padding:14px 16px;overflow:auto}
 .doc pre code{background:none;border:0;color:inherit;padding:0}.doc table{margin:10px 0 16px}.doc td,.doc th{font-size:13.5px}
@@ -166,11 +166,10 @@ law by law, with a suggested fix for every finding.</p>
 
 <div class="wrap" id="plans"><h2>Plans</h2><p class="muted">Each plan is its own plug-in on the same core, switched on by an offline key. Prices in US dollars, exclusive of tax; tax is added at checkout. No free trial: the Free plan is the way to try it.</p>
 <div class="plans">
-<div class="plan"><h3>Free</h3><div class="price"><b style="font-size:26px;color:var(--text)">$0</b> · open source, Apache-2.0</div><ul><li>All 26 sources</li><li>Local / Global / Both</li><li>Masked data map, summary, leader page</li><li>Suggested fix and script per finding</li><li>Guided app and feedback</li></ul></div>
-<div class="plan hot"><h3>Pro</h3><div class="price"><b style="font-size:26px;color:var(--text)">$399</b> a month, or $3,990 a year (two months free)</div><ul><li>Source tracking: value matching and lineage</li><li>Tamper-evident audit log, scan diffs</li><li>Triage dashboard with "do this next"</li><li>Slack alerts (off by default)</li><li>Data requests, breach impact, consent check, data-outside-India flag</li></ul></div>
-<div class="plan"><h3>Enterprise</h3><div class="price"><b style="font-size:26px;color:var(--text)">From $15,000</b> a year · 60-day pilot $2,500</div><ul><li>Everything in Pro</li><li>RBI, SEBI and IRDAI mapping</li><li>One-click fixes, opt-in: preview, approver, backup, undo</li><li>Evidence pack for auditors</li><li>Policy packs, teams and owners</li></ul></div>
-</div><p style="margin-top:18px"><a class="btn primary" href="mailto:chetan.vs9202@gmail.com?subject=PrivacyHawk%20pilot">Ask for a pilot or to buy</a>
-<span class="muted" style="margin-left:10px">Online checkout opens soon; until then, email and we'll send an invoice.</span></p></div></main>
+<div class="plan"><h3>Free</h3><div class="price"><b style="font-size:26px;color:var(--text)">$0</b> · open source, Apache-2.0</div><ul><li>All 26 sources</li><li>Local / Global / Both</li><li>Masked data map, summary, leader page</li><li>Suggested fix and script per finding</li><li>Guided app and feedback</li></ul><div class="buyrow"><a class="btn" href="/privacyhawk/docs/walkthrough.html">Install free</a></div></div>
+<div class="plan hot"><h3>Pro</h3><div class="price"><b style="font-size:26px;color:var(--text)">$399</b> a month, or $3,990 a year (two months free)</div><ul><li>Source tracking: value matching and lineage</li><li>Tamper-evident audit log, scan diffs</li><li>Triage dashboard with "do this next"</li><li>Slack alerts (off by default)</li><li>Data requests, breach impact, consent check, data-outside-India flag</li></ul><div class="buyrow"><button class="btn primary buy" type="button" data-plan="pro_monthly" disabled>Buy monthly</button><button class="btn buy" type="button" data-plan="pro_yearly" disabled>Buy yearly</button></div></div>
+<div class="plan"><h3>Enterprise</h3><div class="price"><b style="font-size:26px;color:var(--text)">From $15,000</b> a year · 60-day pilot $2,500</div><ul><li>Everything in Pro</li><li>RBI, SEBI and IRDAI mapping</li><li>One-click fixes, opt-in: preview, approver, backup, undo</li><li>Evidence pack for auditors</li><li>Policy packs, teams and owners</li></ul><div class="buyrow"><button class="btn primary buy" type="button" data-plan="enterprise" disabled>Buy Enterprise</button><button class="btn buy" type="button" data-plan="pilot" disabled>Buy the pilot</button></div></div>
+</div><p class="muted" style="margin-top:16px">Pay by card through Paddle's secure checkout; Paddle adds any VAT, GST or sales tax for your country and shows the total before you pay. Your licence key arrives by email. Prefer an invoice or a purchase order? <a href="mailto:chetan.vs9202@gmail.com?subject=PrivacyHawk%20pilot">Email us</a>.</p></div></main>
 <script>
 const TAG={local:"DPDP fines go up to ₹250 crore, and most firms don't know where their personal data lives.",
 global:"GDPR fines go up to €20 million or 4% of worldwide yearly revenue, whichever is higher, and most firms can't say where their personal data lives."};
@@ -186,6 +185,17 @@ function show(v){document.getElementById('tag').innerHTML=(v==='both'?[TAG.local
 document.getElementById('rows').innerHTML=ROWS.filter(r=>v==='both'||r[2]===(v==='local'?'Local':'Global')||r[2]==='Both').map(r=>
 '<tr><td><code>'+r[0]+'</code></td><td>'+r[1]+'</td><td><span class="pill '+r[2]+'">'+r[2]+'</span></td><td><code>'+r[3]+'</code></td><td>'+r[4]+'</td></tr>').join('');}
 document.querySelectorAll('#sw button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#sw button').forEach(x=>x.classList.remove('on'));b.classList.add('on');show(b.dataset.v);});show('both');
+</script>
+<script>
+// Paddle checkout, same setup as the other Hawk sites. Client token and price ids are public by design.
+const PADDLE={environment:"production",clientToken:"live_3f684c9b0d9857a687e3baec10d",
+prices:{pro_monthly:"pri_01maeagyvnerdbxm4rpfknvbff",pro_yearly:"pri_01maeaj53pt2jjtr7y3pr568b3",enterprise:"pri_01maeakvg68kyaas2tjc2xewg3",pilot:"pri_01maeanq6aypabcqegdzef7zz0"}};
+(function(){const bs=document.querySelectorAll(".plan .buy");if(!PADDLE.clientToken||!Object.values(PADDLE.prices).every(Boolean))return;
+const s=document.createElement("script");s.src="https://cdn.paddle.com/paddle/v2/paddle.js";
+s.onload=()=>{if(PADDLE.environment==="sandbox")Paddle.Environment.set("sandbox");Paddle.Initialize({token:PADDLE.clientToken});
+bs.forEach(b=>{const id=PADDLE.prices[b.dataset.plan];if(!id)return;b.disabled=false;b.addEventListener("click",()=>Paddle.Checkout.open({items:[{priceId:id,quantity:1}]}));});
+const want=new URLSearchParams(location.search).get("buy");if(want&&Object.prototype.hasOwnProperty.call(PADDLE.prices,want))Paddle.Checkout.open({items:[{priceId:PADDLE.prices[want],quantity:1}]});};
+document.head.append(s);})();
 </script>
 <footer class="wrap" style="padding-bottom:40px">PrivacyHawk runs on your machine and stores no customer data. Suggests, never enforces; you stay in control.
 Guidance to support your compliance work, not legal advice. ·
