@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PrivacyHawk: find the personal data nobody has mapped</title>
+<meta name="description" content="PrivacyHawk scans your databases, warehouses, NoSQL stores, cloud buckets and files and maps where personal data lives, law by law: India's DPDP, GDPR, US, UK and Singapore. Offline and read-only. Free and open source.">
+<link rel="stylesheet" href="../style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2314213d'/%3E%3Cpath d='M6 20 L16 10 L26 20 L21 20 L16 15 L11 20Z' fill='%23e5a50a'/%3E%3C/svg%3E">
+<style>
+.hero.ph { grid-template-columns: 1fr; padding-bottom: 40px; }
+.hero.ph h1 { font-size: clamp(32px, 4.4vw, 52px); max-width: 22ch; }
+.subline { font-size: 19px; color: var(--slate); margin: 0 0 6px; max-width: 60ch; }
+.subline b { color: var(--ink); }
+.switch { display: inline-flex; border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; background: var(--paper); margin: 18px 0 14px; }
+.switch button { border: 0; background: transparent; padding: 9px 18px; font: 600 15px var(--sans); color: var(--slate); cursor: pointer; }
+.switch button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.map { width: 100%; border-collapse: collapse; background: var(--paper); border: 1px solid var(--rule); border-radius: 12px; overflow: hidden; font-size: 14px; }
+.map th, .map td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+.map th { color: var(--slate); font-weight: 600; background: var(--sky); }
+.map code { font: 13px var(--mono); }
+.pill { display: inline-block; border-radius: 999px; padding: 1px 9px; font-size: 12px; font-weight: 650; }
+.high { background: #ffe3e3; color: #a61b1b; } .medium { background: #fff3c4; color: #7a5300; } .low { background: #e3f2ff; color: #0b4f86; }
+.Local { background: #e6f6ec; color: #1d6b3a; } .Global { background: #e8eaff; color: #3a3f9e; } .Both { background: #f3e8ff; color: #6b2a9e; } .Custom { background: #eee; color: #444; }
+.scroll { overflow-x: auto; }
+.readers td.st { color: #1d6b3a; } .readers td.st.un { color: #8a4b00; }
+.offer { background: var(--paper); border: 1px solid var(--rule); border-radius: 14px; padding: 28px; margin-top: 24px; box-shadow: inset 0 4px 0 var(--amber); }
+.offer ul { color: var(--slate); }
+.src { font-size: 13px; color: var(--slate); }
+@media (max-width: 720px) { .facts { grid-template-columns: 1fr; } .bar nav .opt { display: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="bar">
+    <a class="brand" href="./">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#14213d"/><path d="M6 20 L16 10 L26 20 L21 20 L16 15 L11 20Z" fill="#e5a50a"/></svg>
+      PrivacyHawk
+    </a>
+    <nav>
+      <a class="opt" href="#map">Sample map</a>
+      <a class="opt" href="#sources">What it reads</a>
+      <a href="#pilot">Pilot</a>
+      <a href="https://github.com/chetan864/privacyhawk">GitHub</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="hero ph">
+      <div>
+        <h1>The elephant in your database: personal data nobody has mapped. PrivacyHawk finds it before the regulator does.</h1>
+        <p class="subline" data-line="local"><b>India:</b> DPDP fines go up to ₹250 crore, and most firms don't know where their personal data lives.</p>
+        <p class="subline" data-line="global"><b>Global:</b> GDPR fines go up to €20 million or 4% of worldwide yearly revenue, whichever is higher, and most firms can't say where their personal data lives.</p>
+        <div class="install"><code id="cmd">pip install privacyhawk</code><button type="button" id="copy">Copy</button></div>
+        <p class="small">Free and open source. Runs on your own machine, reads only, and sends nothing anywhere. Not legal advice, and no tool makes you compliant on its own.</p>
+      </div>
+    </div>
+
+    <section id="map">
+      <h2>See where personal data lives, law by law</h2>
+      <p>Flip the switch. Local is India's DPDP Act; Global is the EU, US, UK and Singapore. This map comes from a scan of invented sample data, and every value in it is masked.</p>
+      <div class="switch" role="group" aria-label="Region">
+        <button type="button" data-r="local" aria-pressed="false">Local</button>
+        <button type="button" data-r="global" aria-pressed="false">Global</button>
+        <button type="button" data-r="both" aria-pressed="true">Both</button>
+      </div>
+      <div class="scroll"><table class="map"><thead><tr><th>Table</th><th>Column</th><th>What</th><th>Sensitivity</th><th>Scope</th><th>Found by</th><th>Masked example</th></tr></thead><tbody id="rows"></tbody></table></div>
+      <p class="small">The sample scan also found 149 rows past their keep-until date and 21 birth dates under 18. <a href="sample-report.html">Open the full sample report</a>.</p>
+    </section>
+
+    <section>
+      <h2>Built for how Indian data really looks</h2>
+      <div class="facts">
+        <div><h3>Checks, not guesses</h3><p>Aadhaar must pass its Verhoeff check digit, cards Luhn, and GSTIN, IBAN, NHS and NRIC their own. A column of account numbers is not called Aadhaar because a few pass by chance.</p></div>
+        <div><h3>Free text and nested fields</h3><p>Finds the Aadhaar number a customer typed into a support ticket, and the PAN three levels deep in a MongoDB document.</p></div>
+        <div><h3>Children and keep-until dates</h3><p>Flags birth dates under 18, which need verifiable parental consent under DPDP, and lists rows kept past the date you set. It never deletes anything.</p></div>
+      </div>
+    </section>
+
+    <section id="sources">
+      <h2>What it reads</h2>
+      <p>26 readers across AWS, Azure, Google Cloud and Oracle Cloud, plus any cloud's managed Postgres, MySQL, SQL Server, MongoDB or S3-compatible storage. Here is what was tested, and on what.</p>
+      <div class="scroll"><table class="map readers"><thead><tr><th>Source</th><th>Status</th></tr></thead><tbody><tr><td>PostgreSQL, Amazon RDS/Aurora, Azure, Cloud SQL, AlloyDB</td><td class='st'>Tested on PostgreSQL 16</td></tr><tr><td>MySQL, MariaDB, RDS/Aurora MySQL</td><td class='st'>Tested on MySQL 8.4</td></tr><tr><td>SQL Server, Azure SQL</td><td class='st'>Tested on SQL Server 2022</td></tr><tr><td>Oracle Database, Autonomous Database</td><td class='st'>Tested on Oracle 23ai Free</td></tr><tr><td>MongoDB, Atlas, DocumentDB</td><td class='st'>Tested on MongoDB 7</td></tr><tr><td>Cassandra, ScyllaDB, Keyspaces</td><td class='st'>Tested on Cassandra 4.1</td></tr><tr><td>Elasticsearch, OpenSearch</td><td class='st'>Tested on Elasticsearch 8.15 and OpenSearch 2.17</td></tr><tr><td>Redis, Valkey, ElastiCache</td><td class='st'>Tested on Redis 7</td></tr><tr><td>Amazon DynamoDB</td><td class='st'>Tested on an AWS stand-in (moto)</td></tr><tr><td>Azure Cosmos DB</td><td class='st'>Tested on the Cosmos DB emulator</td></tr><tr><td>Amazon S3 and S3-compatible stores (R2, Oracle Cloud, MinIO, Wasabi...)</td><td class='st'>Tested on an AWS stand-in (moto)</td></tr><tr><td>Azure Blob Storage, ADLS Gen2</td><td class='st'>Tested on Azurite</td></tr><tr><td>Google Cloud Storage</td><td class='st'>Tested on fake-gcs-server</td></tr><tr><td>Delta Lake, Spark catalog (Hive, Unity, Glue)</td><td class='st'>Tested on delta-rs and Spark 3.5</td></tr><tr><td>Amazon Redshift</td><td class='st'>Tested through the Postgres protocol, not on Redshift itself</td></tr><tr><td>Snowflake, BigQuery, Databricks, Synapse/Fabric, Firestore</td><td class='st un'>Built to their documented APIs, not tested yet</td></tr><tr><td>CSV, JSON, Excel, Parquet, SQLite, folders</td><td class='st'>Tested</td></tr></tbody></table></div>
+      <p class="small">Tested means run in PrivacyHawk's test suite against a real local copy of the product (a container, an emulator or the open-source engine), not against your cloud account.</p>
+    </section>
+
+    <section>
+      <h2>Snaps in like lego</h2>
+      <p>Readers, country packs and reports are separate blocks. Add a new country as one JSON file, or a reader for your own system as a small package, without touching the core.</p>
+      <pre><code>privacyhawk scan "postgresql://reader@db.internal/crm" --region both
+privacyhawk scan "s3://exports/?region=ap-south-1" --region local --fail-on high
+privacyhawk scan ./warehouse_exports --packs-dir ./my_country_packs</code></pre>
+    </section>
+
+    <section id="pilot">
+      <h2>DPDP data map in a week</h2>
+      <p>Want it run on your systems, with the findings explained to your team? I'm Chetan, a data engineer with 12+ years in banking and regulated data platforms.</p>
+      <div class="offer">
+        <ul>
+          <li>I run PrivacyHawk on the databases, warehouses and buckets you choose, read-only, with a database user you create.</li>
+          <li>You get the data map, the high-risk columns, children's data and rows past their keep-until date.</li>
+          <li>We go through it together, so your legal or DPO team knows where to start.</li>
+        </ul>
+        <a class="btn" href="mailto:chetan.vs9202@gmail.com?subject=PrivacyHawk%20pilot">Ask about a pilot</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="src" style="padding:40px 0">
+    <p>Sources: DPDP Act 2023, Schedule (penalty up to ₹250 crore), summarised by <a href="https://www.india-briefing.com/news/india-dpdp-compliance-timeline-enforcement-2026-27-44740.html/">India Briefing, May 2026</a>; GDPR Article 83(5), per the <a href="https://commission.europa.eu/law/law-topic/data-protection/rules-business-and-organisations/enforcement-and-sanctions/sanctions/what-if-my-companyorganisation-fails-comply-data-protection-rules_en">European Commission</a>.</p>
+    <p>PrivacyHawk supports compliance work; it is not legal advice. Apache 2.0. <a href="https://github.com/chetan864/privacyhawk">Source on GitHub</a>.</p>
+  </footer>
+</div>
+<script>
+const ROWS = [{"t": "core_banking.db:intl_customers", "c": "iban", "w": "IBAN (bank account)", "s": "high", "scope": "Global", "laws": "EU UK", "by": "values", "ex": "XXXXXXXXXXXXXXXXXX8441"}, {"t": "core_banking.db:intl_customers", "c": "nhs_number", "w": "UK NHS number", "s": "high", "scope": "Global", "laws": "UK", "by": "values", "ex": "XXX XXX X240"}, {"t": "core_banking.db:intl_customers", "c": "ni_number", "w": "UK National Insurance number", "s": "high", "scope": "Global", "laws": "UK", "by": "values", "ex": "XXXXXXX2C"}, {"t": "core_banking.db:intl_customers", "c": "nric", "w": "Singapore NRIC/FIN", "s": "high", "scope": "Global", "laws": "SG", "by": "values", "ex": "XXXXXXXXH"}, {"t": "core_banking.db:intl_customers", "c": "ssn", "w": "US Social Security number", "s": "high", "scope": "Global", "laws": "US", "by": "values", "ex": "XXX-XX-9997"}, {"t": "core_banking.db:payments", "c": "account_no", "w": "Bank account number", "s": "high", "scope": "Both", "laws": "IN EU US UK SG", "by": "column name", "ex": ""}, {"t": "core_banking.db:payments", "c": "card_number", "w": "Payment card number", "s": "high", "scope": "Both", "laws": "IN EU US UK SG", "by": "values", "ex": "XXXX XXXX XXXX 4299"}, {"t": "customers.csv", "c": "aadhaar_no", "w": "Aadhaar number", "s": "high", "scope": "Local", "laws": "IN", "by": "values", "ex": "XXXX XXXX 9131"}, {"t": "customers.csv", "c": "dob", "w": "Date of birth", "s": "high", "scope": "Both", "laws": "IN EU US UK SG", "by": "column name", "ex": ""}, {"t": "customers.csv", "c": "pan", "w": "PAN", "s": "high", "scope": "Local", "laws": "IN", "by": "values", "ex": "XXXXXXXX6S"}, {"t": "support_tickets.jsonl", "c": "message", "w": "Aadhaar number", "s": "high", "scope": "Local", "laws": "IN", "by": "free text", "ex": "XXXX XXXX 6011"}, {"t": "vendors.xlsx:vendors", "c": "owner_pan", "w": "PAN", "s": "high", "scope": "Local", "laws": "IN", "by": "values", "ex": "XXXXXXXX1F"}, {"t": "core_banking.db:intl_customers", "c": "email", "w": "Email address", "s": "medium", "scope": "Both", "laws": "IN EU US UK SG", "by": "values", "ex": "u***@example.org"}, {"t": "core_banking.db:intl_customers", "c": "phone", "w": "International phone number", "s": "medium", "scope": "Global", "laws": "EU US UK SG", "by": "values", "ex": "+XX XX XXXX674"}, {"t": "core_banking.db:payments", "c": "merchant_gstin", "w": "GSTIN", "s": "medium", "scope": "Local", "laws": "IN", "by": "values", "ex": "XXXXXXXXXXXXXZD"}, {"t": "customers.csv", "c": "customer_ref", "w": "Indian mobile number", "s": "medium", "scope": "Local", "laws": "IN", "by": "your rule", "ex": ""}, {"t": "customers.csv", "c": "email", "w": "Email address", "s": "medium", "scope": "Both", "laws": "IN EU US UK SG", "by": "values", "ex": "e***@example.in"}, {"t": "customers.csv", "c": "mobile", "w": "Indian mobile number", "s": "medium", "scope": "Local", "laws": "IN", "by": "values", "ex": "+XX XXXXXXX301"}, {"t": "customers.csv", "c": "upi_id", "w": "UPI ID", "s": "medium", "scope": "Local", "laws": "IN", "by": "values", "ex": "e***@oksbi"}, {"t": "support_tickets.jsonl", "c": "message", "w": "Email address", "s": "medium", "scope": "Both", "laws": "IN EU US UK SG", "by": "free text", "ex": "o***@example.com"}, {"t": "support_tickets.jsonl", "c": "message", "w": "Indian mobile number", "s": "medium", "scope": "Local", "laws": "IN", "by": "free text", "ex": "XXXXXXX187"}, {"t": "vendors.xlsx:vendors", "c": "contact_email", "w": "Email address", "s": "medium", "scope": "Both", "laws": "IN EU US UK SG", "by": "values", "ex": "a***@vendor.example"}, {"t": "vendors.xlsx:vendors", "c": "gstin", "w": "GSTIN", "s": "medium", "scope": "Local", "laws": "IN", "by": "values", "ex": "XXXXXXXXXXXXXZG"}, {"t": "core_banking.db:payments", "c": "ifsc", "w": "IFSC (bank branch)", "s": "low", "scope": "Local", "laws": "IN", "by": "values", "ex": "XXXXXXX8196"}];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+function show(r) {
+  document.querySelectorAll('.switch button').forEach(b => b.setAttribute('aria-pressed', b.dataset.r === r));
+  document.querySelectorAll('.subline').forEach(p => p.hidden = !(r === 'both' || p.dataset.line === r));
+  const keep = f => r === 'both' ? true : r === 'local' ? (f.scope === 'Local' || f.scope === 'Both') : (f.scope === 'Global' || f.scope === 'Both');
+  document.getElementById('rows').innerHTML = ROWS.filter(keep).map(f =>
+    `<tr><td><code>${esc(f.t)}</code></td><td><code>${esc(f.c)}</code></td><td>${esc(f.w)}</td>` +
+    `<td><span class="pill ${esc(f.s)}">${esc(f.s)}</span></td><td><span class="pill ${esc(f.scope)}">${esc(f.scope)}</span></td>` +
+    `<td>${esc(f.by)}</td><td><code>${esc(f.ex)}</code></td></tr>`).join('');
+}
+document.querySelectorAll('.switch button').forEach(b => b.addEventListener('click', () => show(b.dataset.r)));
+show('both');
+document.getElementById('copy').addEventListener('click', () => {
+  navigator.clipboard.writeText(document.getElementById('cmd').textContent);
+  document.getElementById('copy').textContent = 'Copied';
+});
+</script>
+</body>
+</html>
