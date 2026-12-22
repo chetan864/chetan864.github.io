@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="color-scheme" content="light dark"><title>PrivacyHawk: find personal data before the regulator does</title>
-<meta name="description" content="PrivacyHawk finds personal data across your databases, warehouses and cloud storage, offline, and suggests a fix for each finding.">
+<meta name="color-scheme" content="light dark"><title>PrivacyHawk: know where your personal data lives before the regulator asks</title>
+<meta name="description" content="Know where every Aadhaar number, PAN, card number and health record sits across your systems, what each one means under DPDP or GDPR, and what to fix first. Runs on your machine; your data never leaves.">
 <style>
 :root{
   --bg:#fbfbfc;--panel:#ffffff;--panel-2:#f5f6f8;--line:#e7e8ec;--line-2:#d9dbe1;
@@ -136,20 +136,35 @@ section{scroll-margin-top:70px}
 <div class="top"><div class="wrap"><a class="brand" href="/privacyhawk/" style="color:var(--text)"><div class="logo" aria-hidden="true">&#x25C6;</div>PrivacyHawk</a>
 <div class="spacer"></div><nav class="nav"><a href="/privacyhawk/demo.html">Demo</a><a href="/privacyhawk/docs/walkthrough.html">Guides</a><a href="/privacyhawk/#plans">Plans</a><a href="https://github.com/chetan864/privacyhawk">GitHub</a></nav></div></div>
 <main><div class="wrap">
-<section class="hero-big"><div class="kicker">DPDP · GDPR · offline</div>
-<h1>The elephant in your database: <span class="grad">personal data nobody has mapped.</span></h1>
-<p>PrivacyHawk finds it before the regulator does: across databases, warehouses, NoSQL, cloud storage and files,
-law by law, with a suggested fix for every finding.</p>
+<section class="hero-big"><div class="kicker">For teams getting ready for DPDP and GDPR</div>
+<h1>Know where your personal data lives, <span class="grad">and what to fix first.</span></h1>
+<p>Ask most firms where their Aadhaar numbers, PANs, card numbers or health records are stored and you get guesses.
+PrivacyHawk turns that guess into a map: every personal-data field across your databases, warehouses and cloud storage,
+what it means under the law, a suggested fix for each one, and a one-page summary your board can read.</p>
+<p class="muted" style="font-size:14.5px">It runs on your own machine and only reads, so your data never leaves your hands.</p>
 <div id="tag" class="muted"></div>
-<div class="cta"><a class="btn primary" href="#video">Watch the 30-second demo</a><a class="btn" href="/privacyhawk/docs/walkthrough.html">Read the walkthrough</a>
+<div class="cta"><a class="btn primary" href="#video">See it in 45 seconds</a><a class="btn" href="/privacyhawk/sample-report.html">See a sample result</a>
 <a class="btn" href="mailto:chetan.vs9202@gmail.com?subject=PrivacyHawk%20pilot">Ask for a pilot</a></div></section>
 <div class="seg" style="display:flex;justify-content:center;width:max-content;margin:0 auto" id="sw">
 <button data-v="local">Local · India</button><button data-v="global">Global</button><button class="on" data-v="both">Both</button></div>
-<div style="max-width:760px;margin:16px auto 0"><div class="code"><span class="c"># install and try it on made-up data</span>
+<h2 style="text-align:center;margin-top:48px">What you walk away with</h2>
+<div class="features">
+<div class="feature"><div class="ic">1</div><b>An answer to the first question a regulator asks</b><p>"Where is your personal data?" A masked map of every personal-data field by system, table and column, for India, the rest of the world, or both.</p></div>
+<div class="feature"><div class="ic">2</div><b>A clear list of what to fix first</b><p>Each finding comes with its DPDP or GDPR reason, a risk score that shows its working, and a suggested fix with a script to review. Nothing changes unless you choose to apply it.</p></div>
+<div class="feature"><div class="ic">3</div><b>Something to show your board and auditors</b><p>A red, amber and green summary and a one-page leader view. Enterprise adds an evidence pack mapped to RBI, SEBI, GDPR, DORA and other rules.</p></div>
+</div>
+<h2 style="text-align:center;margin-top:40px">How you get there</h2>
+<div class="features">
+<div class="feature"><div class="ic">→</div><b>Point it at your systems</b><p>Install it on your own machine and connect it, read-only, to the places your data lives. 26 sources are supported.</p></div>
+<div class="feature"><div class="ic">→</div><b>Run one scan</b><p>It finds personal data by its actual value and masks everything it shows you. No cloud, no telemetry, nothing sent anywhere.</p></div>
+<div class="feature"><div class="ic">→</div><b>Read the map and decide</b><p>Open the report, start with the red items, and apply the fixes you agree with. You stay in control of every change.</p></div>
+</div>
+<div style="max-width:760px;margin:16px auto 0"><div class="code"><span class="c"># try it on made-up data first</span>
 <span class="p">$</span> pip install privacyhawk
 <span class="p">$</span> privacyhawk demo
 <span class="p">$</span> privacyhawk app            <span class="c"># or click through it in your browser</span></div></div>
 
+<h2 style="text-align:center;margin-top:48px">Under the hood</h2>
 <div class="features">
 <div class="feature"><div class="ic">◎</div><b>Finds it by value, not guesswork</b><p>Aadhaar passes Verhoeff, cards Luhn, IBAN mod-97, GSTIN, NHS and NRIC their check digits. Inside free text and nested JSON too.</p></div>
 <div class="feature"><div class="ic">✚</div><b>Health data too</b><p>ABHA numbers and addresses, US NPI, ICD-10 diagnosis codes and health words in notes, mapped to HIPAA, GDPR and DPDP in Enterprise.</p></div>
@@ -170,11 +185,11 @@ law by law, with a suggested fix for every finding.</p>
 <div class="tablewrap"><table><thead><tr><th>Where</th><th>What</th><th>Scope</th><th>Masked</th><th>Suggested fix</th></tr></thead><tbody id="rows"></tbody></table></div>
 <p style="margin-top:14px"><a href="/privacyhawk/sample-report.html">Open the full sample report</a> · <a href="/privacyhawk/sample-summary.html">the one-page leader summary</a></p></div></div>
 
-<div class="wrap" id="plans"><h2>Plans</h2><p class="muted">Each plan is its own plug-in on the same core, switched on by an offline key. Prices in US dollars, exclusive of tax; tax is added at checkout. No free trial: the Free plan is the way to try it.</p>
+<div class="wrap" id="plans"><h2>Pick the result you need</h2><p class="muted">Each plan is its own plug-in on the same core, switched on by an offline key. Prices in US dollars, exclusive of tax; tax is added at checkout. No free trial: the Free plan is the way to try it.</p>
 <div class="plans">
-<div class="plan"><h3>Free</h3><div class="price"><b style="font-size:26px;color:var(--text)">$0</b> · open source, Apache-2.0</div><ul><li>All 26 sources</li><li>Local / Global / Both</li><li>Masked data map, summary, leader page</li><li>Suggested fix and script per finding</li><li>Guided app and feedback</li></ul><div class="buyrow"><a class="btn" href="/privacyhawk/docs/walkthrough.html">Install free</a></div></div>
-<div class="plan hot"><h3>Pro</h3><div class="price"><b style="font-size:26px;color:var(--text)">$399</b> a month, or $3,990 a year (two months free)</div><ul><li>Source tracking: value matching and lineage</li><li>Tamper-evident audit log, scan diffs</li><li>Triage dashboard with "do this next"</li><li>Slack alerts (off by default)</li><li>Data requests, breach impact, consent check, data-outside-India flag</li></ul><div class="buyrow"><button class="btn primary buy" type="button" data-plan="pro_monthly" disabled>Buy monthly</button><button class="btn buy" type="button" data-plan="pro_yearly" disabled>Buy yearly</button></div></div>
-<div class="plan"><h3>Enterprise</h3><div class="price"><b style="font-size:26px;color:var(--text)">From $15,000</b> a year · 60-day pilot $2,500</div><ul><li>Everything in Pro</li><li>Regulator mapping: India (RBI, SEBI, IRDAI), EU (GDPR, DORA), US (CCPA, GLBA, HIPAA), UK (FCA), Singapore (MAS), PCI DSS</li><li>One-click fixes, opt-in: preview, approver, backup, undo</li><li>Evidence pack for auditors</li><li>Policy packs, teams and owners</li></ul><div class="buyrow"><button class="btn primary buy" type="button" data-plan="enterprise" disabled>Buy Enterprise</button><button class="btn buy" type="button" data-plan="pilot" disabled>Buy the pilot</button></div></div>
+<div class="plan"><h3>Free</h3><p style="margin:4px 0 0;color:var(--text-2)">See where your personal data is today.</p><div class="price"><b style="font-size:26px;color:var(--text)">$0</b> · open source, Apache-2.0</div><ul><li>All 26 sources</li><li>Local / Global / Both</li><li>Masked data map, summary, leader page</li><li>Suggested fix and script per finding</li><li>Guided app and feedback</li></ul><div class="buyrow"><a class="btn" href="/privacyhawk/docs/walkthrough.html">Install free</a></div></div>
+<div class="plan hot"><h3>Pro</h3><p style="margin:4px 0 0;color:var(--text-2)">Keep the map true as your data and pipelines change.</p><div class="price"><b style="font-size:26px;color:var(--text)">$399</b> a month, or $3,990 a year (two months free)</div><ul><li>Source tracking: value matching and lineage</li><li>Tamper-evident audit log, scan diffs</li><li>Triage dashboard with "do this next"</li><li>Slack alerts (off by default)</li><li>Data requests, breach impact, consent check, data-outside-India flag</li></ul><div class="buyrow"><button class="btn primary buy" type="button" data-plan="pro_monthly" disabled>Buy monthly</button><button class="btn buy" type="button" data-plan="pro_yearly" disabled>Buy yearly</button></div></div>
+<div class="plan"><h3>Enterprise</h3><p style="margin:4px 0 0;color:var(--text-2)">Prove it to auditors and regulators, and fix with a safety net. The 60-day pilot lets you get your first full map before you commit to a year.</p><div class="price"><b style="font-size:26px;color:var(--text)">From $15,000</b> a year · 60-day pilot $2,500</div><ul><li>Everything in Pro</li><li>Regulator mapping: India (RBI, SEBI, IRDAI), EU (GDPR, DORA), US (CCPA, GLBA, HIPAA), UK (FCA), Singapore (MAS), PCI DSS</li><li>One-click fixes, opt-in: preview, approver, backup, undo</li><li>Evidence pack for auditors</li><li>Policy packs, teams and owners</li></ul><div class="buyrow"><button class="btn primary buy" type="button" data-plan="enterprise" disabled>Buy Enterprise</button><button class="btn buy" type="button" data-plan="pilot" disabled>Buy the pilot</button></div></div>
 </div><p class="muted" style="margin-top:16px">Pay by card through Paddle's secure checkout; Paddle adds any VAT, GST or sales tax for your country and shows the total before you pay. Your licence key arrives by email. Prefer an invoice or a purchase order? <a href="mailto:chetan.vs9202@gmail.com?subject=PrivacyHawk%20pilot">Email us</a>.</p></div></main>
 <script>
 const TAG={local:"DPDP fines go up to ₹250 crore, and most firms don't know where their personal data lives.",
