@@ -49,7 +49,38 @@ export async function initMarket(ctx) {
   return M;
 }
 export const marketOn = () => !!(M && M.on);
-export function updateTop() { if (M) $("signInTop").hidden = !M.on || M.signedIn; }
+// Google sign-in is set up before the server: the app can already check a Google sign-in, then says what opens next.
+const googleOnly = () => !!M && !M.on && !demo && M.googleOn;
+let googleChecked = null; // {email} after a Google sign-in check on this page; never saved
+export function updateTop() { if (M) $("signInTop").hidden = googleOnly() ? !!googleChecked : (!M.on || M.signedIn); }
+
+function maskEmail(e) { const [u, d] = String(e).split("@"); return d ? `${u.slice(0, 1)}•••@${d}` : ""; }
+function readGoogleToken(credential) {
+  try {
+    const p = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(credential.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0))));
+    if (p.aud !== M.clientId || !["accounts.google.com", "https://accounts.google.com"].includes(p.iss) || p.exp * 1000 < Date.now()) return null;
+    return p;
+  } catch { return null; }
+}
+function googleCheckCard(card) {
+  if (googleChecked) {
+    card.replaceChildren(h("h2", {text: "Google sign-in works"}),
+      h("p", {text: `Google confirmed you as ${maskEmail(googleChecked.email) || "a Google account user"}. ListHawk didn't save anything.`}),
+      h("p", {cls: "muted small", text: "Posting on ListHawk and messages open once the ListHawk server is set up. Until then you can write listings, copy them to any site, and share them as links."}));
+    return;
+  }
+  const g = h("div", {cls: "gbtn"});
+  card.replaceChildren(h("h2", {text: "Your ListHawk account"}),
+    h("p", {cls: "small", text: "Sign in with Google to check that sign-in works. Posting on ListHawk and messages open once the ListHawk server is set up."}), g,
+    h("p", {cls: "muted small", text: "ListHawk keeps only a scrambled id from your Google account, never your email, name or photo."}));
+  googleButton(g, M.clientId, credential => {
+    const p = readGoogleToken(credential);
+    if (!p) { toast("Google sign-in didn't work. Try again."); return; }
+    googleChecked = {email: p.email_verified ? p.email : ""};
+    toast("Google sign-in works.");
+    updateTop(); googleCheckCard(card);
+  }).catch(e => { g.textContent = e.message; });
+}
 
 async function loadMe() {
   me = await M.refreshMe();
@@ -310,6 +341,7 @@ function drawThread(d) {
 // ---------- Mine: account, posted listings, owner's queue ----------
 export async function renderAccount() {
   const card = $("acctCard");
+  if (googleOnly()) { card.hidden = false; $("mkMine").replaceChildren(); $("adminCard").replaceChildren(); $("proCard").replaceChildren(); $("draftsH").hidden = true; googleCheckCard(card); return; }
   if (!M || !M.on) { card.hidden = true; $("mkMine").replaceChildren(); $("adminCard").replaceChildren(); $("draftsH").hidden = true; return; }
   card.hidden = false; $("draftsH").hidden = false;
   if (!M.signedIn) { card.replaceChildren(h("h2", {text: "Your ListHawk account"}), signInBox(() => app.go("mine"), "Sign in to post on ListHawk and see your listings and messages.")); $("mkMine").replaceChildren(); $("adminCard").replaceChildren(); return; }
