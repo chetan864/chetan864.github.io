@@ -1,134 +1,192 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PrivacyHawk: find the personal data nobody has mapped</title>
-<meta name="description" content="PrivacyHawk scans your databases, warehouses, NoSQL stores, cloud buckets and files and maps where personal data lives, law by law: India's DPDP, GDPR, US, UK and Singapore. Offline and read-only. Free and open source.">
-<link rel="stylesheet" href="../style.css">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2314213d'/%3E%3Cpath d='M6 20 L16 10 L26 20 L21 20 L16 15 L11 20Z' fill='%23e5a50a'/%3E%3C/svg%3E">
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark"><title>PrivacyHawk: find personal data before the regulator does</title>
+<meta name="description" content="PrivacyHawk finds personal data across your databases, warehouses and cloud storage, offline, and suggests a fix for each finding.">
 <style>
-.hero.ph { grid-template-columns: 1fr; padding-bottom: 40px; }
-.hero.ph h1 { font-size: clamp(32px, 4.4vw, 52px); max-width: 22ch; }
-.subline { font-size: 19px; color: var(--slate); margin: 0 0 6px; max-width: 60ch; }
-.subline b { color: var(--ink); }
-.switch { display: inline-flex; border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; background: var(--paper); margin: 18px 0 14px; }
-.switch button { border: 0; background: transparent; padding: 9px 18px; font: 600 15px var(--sans); color: var(--slate); cursor: pointer; }
-.switch button[aria-pressed="true"] { background: var(--ink); color: #fff; }
-.map { width: 100%; border-collapse: collapse; background: var(--paper); border: 1px solid var(--rule); border-radius: 12px; overflow: hidden; font-size: 14px; }
-.map th, .map td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--rule); vertical-align: top; }
-.map th { color: var(--slate); font-weight: 600; background: var(--sky); }
-.map code { font: 13px var(--mono); }
-.pill { display: inline-block; border-radius: 999px; padding: 1px 9px; font-size: 12px; font-weight: 650; }
-.high { background: #ffe3e3; color: #a61b1b; } .medium { background: #fff3c4; color: #7a5300; } .low { background: #e3f2ff; color: #0b4f86; }
-.Local { background: #e6f6ec; color: #1d6b3a; } .Global { background: #e8eaff; color: #3a3f9e; } .Both { background: #f3e8ff; color: #6b2a9e; } .Custom { background: #eee; color: #444; }
-.scroll { overflow-x: auto; }
-.readers td.st { color: #1d6b3a; } .readers td.st.un { color: #8a4b00; }
-.offer { background: var(--paper); border: 1px solid var(--rule); border-radius: 14px; padding: 28px; margin-top: 24px; box-shadow: inset 0 4px 0 var(--amber); }
-.offer ul { color: var(--slate); }
-.src { font-size: 13px; color: var(--slate); }
-@media (max-width: 720px) { .facts { grid-template-columns: 1fr; } .bar nav .opt { display: none; } }
-</style>
-</head>
-<body>
-<div class="wrap">
-  <header class="bar">
-    <a class="brand" href="./">
-      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#14213d"/><path d="M6 20 L16 10 L26 20 L21 20 L16 15 L11 20Z" fill="#e5a50a"/></svg>
-      PrivacyHawk
-    </a>
-    <nav>
-      <a class="opt" href="#map">Sample map</a>
-      <a class="opt" href="#sources">What it reads</a>
-      <a href="#pilot">Pilot</a>
-      <a href="https://github.com/chetan864/privacyhawk">GitHub</a>
-    </nav>
-  </header>
-
-  <main>
-    <div class="hero ph">
-      <div>
-        <h1>The elephant in your database: personal data nobody has mapped. PrivacyHawk finds it before the regulator does.</h1>
-        <p class="subline" data-line="local"><b>India:</b> DPDP fines go up to ₹250 crore, and most firms don't know where their personal data lives.</p>
-        <p class="subline" data-line="global"><b>Global:</b> GDPR fines go up to €20 million or 4% of worldwide yearly revenue, whichever is higher, and most firms can't say where their personal data lives.</p>
-        <div class="install"><code id="cmd">pip install privacyhawk</code><button type="button" id="copy">Copy</button></div>
-        <p class="small">Free and open source. Runs on your own machine, reads only, and sends nothing anywhere. Not legal advice, and no tool makes you compliant on its own.</p>
-      </div>
-    </div>
-
-    <section id="map">
-      <h2>See where personal data lives, law by law</h2>
-      <p>Flip the switch. Local is India's DPDP Act; Global is the EU, US, UK and Singapore. This map comes from a scan of invented sample data, and every value in it is masked.</p>
-      <div class="switch" role="group" aria-label="Region">
-        <button type="button" data-r="local" aria-pressed="false">Local</button>
-        <button type="button" data-r="global" aria-pressed="false">Global</button>
-        <button type="button" data-r="both" aria-pressed="true">Both</button>
-      </div>
-      <div class="scroll"><table class="map"><thead><tr><th>Table</th><th>Column</th><th>What</th><th>Sensitivity</th><th>Scope</th><th>Found by</th><th>Masked example</th></tr></thead><tbody id="rows"></tbody></table></div>
-      <p class="small">The sample scan also found 149 rows past their keep-until date and 21 birth dates under 18. <a href="sample-report.html">Open the full sample report</a>.</p>
-    </section>
-
-    <section>
-      <h2>Built for how Indian data really looks</h2>
-      <div class="facts">
-        <div><h3>Checks, not guesses</h3><p>Aadhaar must pass its Verhoeff check digit, cards Luhn, and GSTIN, IBAN, NHS and NRIC their own. A column of account numbers is not called Aadhaar because a few pass by chance.</p></div>
-        <div><h3>Free text and nested fields</h3><p>Finds the Aadhaar number a customer typed into a support ticket, and the PAN three levels deep in a MongoDB document.</p></div>
-        <div><h3>Children and keep-until dates</h3><p>Flags birth dates under 18, which need verifiable parental consent under DPDP, and lists rows kept past the date you set. It never deletes anything.</p></div>
-      </div>
-    </section>
-
-    <section id="sources">
-      <h2>What it reads</h2>
-      <p>26 readers across AWS, Azure, Google Cloud and Oracle Cloud, plus any cloud's managed Postgres, MySQL, SQL Server, MongoDB or S3-compatible storage. Here is what was tested, and on what.</p>
-      <div class="scroll"><table class="map readers"><thead><tr><th>Source</th><th>Status</th></tr></thead><tbody><tr><td>PostgreSQL, Amazon RDS/Aurora, Azure, Cloud SQL, AlloyDB</td><td class='st'>Tested on PostgreSQL 16</td></tr><tr><td>MySQL, MariaDB, RDS/Aurora MySQL</td><td class='st'>Tested on MySQL 8.4</td></tr><tr><td>SQL Server, Azure SQL</td><td class='st'>Tested on SQL Server 2022</td></tr><tr><td>Oracle Database, Autonomous Database</td><td class='st'>Tested on Oracle 23ai Free</td></tr><tr><td>MongoDB, Atlas, DocumentDB</td><td class='st'>Tested on MongoDB 7</td></tr><tr><td>Cassandra, ScyllaDB, Keyspaces</td><td class='st'>Tested on Cassandra 4.1</td></tr><tr><td>Elasticsearch, OpenSearch</td><td class='st'>Tested on Elasticsearch 8.15 and OpenSearch 2.17</td></tr><tr><td>Redis, Valkey, ElastiCache</td><td class='st'>Tested on Redis 7</td></tr><tr><td>Amazon DynamoDB</td><td class='st'>Tested on an AWS stand-in (moto)</td></tr><tr><td>Azure Cosmos DB</td><td class='st'>Tested on the Cosmos DB emulator</td></tr><tr><td>Amazon S3 and S3-compatible stores (R2, Oracle Cloud, MinIO, Wasabi...)</td><td class='st'>Tested on an AWS stand-in (moto)</td></tr><tr><td>Azure Blob Storage, ADLS Gen2</td><td class='st'>Tested on Azurite</td></tr><tr><td>Google Cloud Storage</td><td class='st'>Tested on fake-gcs-server</td></tr><tr><td>Delta Lake, Spark catalog (Hive, Unity, Glue)</td><td class='st'>Tested on delta-rs and Spark 3.5</td></tr><tr><td>Amazon Redshift</td><td class='st'>Tested through the Postgres protocol, not on Redshift itself</td></tr><tr><td>Snowflake</td><td class='st'>Tested on fakesnow (Snowflake's connector API on DuckDB)</td></tr><tr><td>Google BigQuery</td><td class='st'>Tested with the real client against BigQuery's documented responses; sends no queries</td></tr><tr><td>Databricks SQL warehouse</td><td class='st'>Connection and SQL checked against a recording stand-in</td></tr><tr><td>Azure Synapse, Microsoft Fabric</td><td class='st'>T-SQL tested on SQL Server 2022; Entra sign-in not tested</td></tr><tr><td>Google Firestore</td><td class='st'>Tested on the Firestore emulator</td></tr><tr><td>CSV, JSON, Excel, Parquet, SQLite, folders</td><td class='st'>Tested</td></tr></tbody></table></div>
-      <p class="small">Tested means run in PrivacyHawk's test suite against a real local copy of the product (a container, an emulator or the open-source engine), not against your cloud account.</p>
-    </section>
-
-    <section>
-      <h2>Snaps in like lego</h2>
-      <p>Readers, country packs and reports are separate blocks. Add a new country as one JSON file, or a reader for your own system as a small package, without touching the core.</p>
-      <pre><code>privacyhawk scan "postgresql://reader@db.internal/crm" --region both
-privacyhawk scan "s3://exports/?region=ap-south-1" --region local --fail-on high
-privacyhawk scan ./warehouse_exports --packs-dir ./my_country_packs</code></pre>
-    </section>
-
-    <section id="pilot">
-      <h2>DPDP data map in a week</h2>
-      <p>Want it run on your systems, with the findings explained to your team? I'm Chetan, a data engineer with 12+ years in banking and regulated data platforms.</p>
-      <div class="offer">
-        <ul>
-          <li>I run PrivacyHawk on the databases, warehouses and buckets you choose, read-only, with a database user you create.</li>
-          <li>You get the data map, the high-risk columns, children's data and rows past their keep-until date.</li>
-          <li>We go through it together, so your legal or DPO team knows where to start.</li>
-        </ul>
-        <a class="btn" href="mailto:chetan.vs9202@gmail.com?subject=PrivacyHawk%20pilot">Ask about a pilot</a>
-      </div>
-    </section>
-  </main>
-
-  <footer class="src" style="padding:40px 0">
-    <p>Sources: DPDP Act 2023, Schedule (penalty up to ₹250 crore), summarised by <a href="https://www.india-briefing.com/news/india-dpdp-compliance-timeline-enforcement-2026-27-44740.html/">India Briefing, May 2026</a>; GDPR Article 83(5), per the <a href="https://commission.europa.eu/law/law-topic/data-protection/rules-business-and-organisations/enforcement-and-sanctions/sanctions/what-if-my-companyorganisation-fails-comply-data-protection-rules_en">European Commission</a>.</p>
-    <p>PrivacyHawk supports compliance work; it is not legal advice. Apache 2.0. <a href="https://github.com/chetan864/privacyhawk">Source on GitHub</a>.</p>
-  </footer>
-</div>
-<script>
-const ROWS = [{"t": "core_banking.db:intl_customers", "c": "iban", "w": "IBAN (bank account)", "s": "high", "scope": "Global", "laws": "EU UK", "by": "values", "ex": "XXXXXXXXXXXXXXXXXX8441"}, {"t": "core_banking.db:intl_customers", "c": "nhs_number", "w": "UK NHS number", "s": "high", "scope": "Global", "laws": "UK", "by": "values", "ex": "XXX XXX X240"}, {"t": "core_banking.db:intl_customers", "c": "ni_number", "w": "UK National Insurance number", "s": "high", "scope": "Global", "laws": "UK", "by": "values", "ex": "XXXXXXX2C"}, {"t": "core_banking.db:intl_customers", "c": "nric", "w": "Singapore NRIC/FIN", "s": "high", "scope": "Global", "laws": "SG", "by": "values", "ex": "XXXXXXXXH"}, {"t": "core_banking.db:intl_customers", "c": "ssn", "w": "US Social Security number", "s": "high", "scope": "Global", "laws": "US", "by": "values", "ex": "XXX-XX-9997"}, {"t": "core_banking.db:payments", "c": "account_no", "w": "Bank account number", "s": "high", "scope": "Both", "laws": "IN EU US UK SG", "by": "column name", "ex": ""}, {"t": "core_banking.db:payments", "c": "card_number", "w": "Payment card number", "s": "high", "scope": "Both", "laws": "IN EU US UK SG", "by": "values", "ex": "XXXX XXXX XXXX 4299"}, {"t": "customers.csv", "c": "aadhaar_no", "w": "Aadhaar number", "s": "high", "scope": "Local", "laws": "IN", "by": "values", "ex": "XXXX XXXX 9131"}, {"t": "customers.csv", "c": "dob", "w": "Date of birth", "s": "high", "scope": "Both", "laws": "IN EU US UK SG", "by": "column name", "ex": ""}, {"t": "customers.csv", "c": "pan", "w": "PAN", "s": "high", "scope": "Local", "laws": "IN", "by": "values", "ex": "XXXXXXXX6S"}, {"t": "support_tickets.jsonl", "c": "message", "w": "Aadhaar number", "s": "high", "scope": "Local", "laws": "IN", "by": "free text", "ex": "XXXX XXXX 6011"}, {"t": "vendors.xlsx:vendors", "c": "owner_pan", "w": "PAN", "s": "high", "scope": "Local", "laws": "IN", "by": "values", "ex": "XXXXXXXX1F"}, {"t": "core_banking.db:intl_customers", "c": "email", "w": "Email address", "s": "medium", "scope": "Both", "laws": "IN EU US UK SG", "by": "values", "ex": "u***@example.org"}, {"t": "core_banking.db:intl_customers", "c": "phone", "w": "International phone number", "s": "medium", "scope": "Global", "laws": "EU US UK SG", "by": "values", "ex": "+XX XX XXXX674"}, {"t": "core_banking.db:payments", "c": "merchant_gstin", "w": "GSTIN", "s": "medium", "scope": "Local", "laws": "IN", "by": "values", "ex": "XXXXXXXXXXXXXZD"}, {"t": "customers.csv", "c": "customer_ref", "w": "Indian mobile number", "s": "medium", "scope": "Local", "laws": "IN", "by": "your rule", "ex": ""}, {"t": "customers.csv", "c": "email", "w": "Email address", "s": "medium", "scope": "Both", "laws": "IN EU US UK SG", "by": "values", "ex": "e***@example.in"}, {"t": "customers.csv", "c": "mobile", "w": "Indian mobile number", "s": "medium", "scope": "Local", "laws": "IN", "by": "values", "ex": "+XX XXXXXXX301"}, {"t": "customers.csv", "c": "upi_id", "w": "UPI ID", "s": "medium", "scope": "Local", "laws": "IN", "by": "values", "ex": "e***@oksbi"}, {"t": "support_tickets.jsonl", "c": "message", "w": "Email address", "s": "medium", "scope": "Both", "laws": "IN EU US UK SG", "by": "free text", "ex": "o***@example.com"}, {"t": "support_tickets.jsonl", "c": "message", "w": "Indian mobile number", "s": "medium", "scope": "Local", "laws": "IN", "by": "free text", "ex": "XXXXXXX187"}, {"t": "vendors.xlsx:vendors", "c": "contact_email", "w": "Email address", "s": "medium", "scope": "Both", "laws": "IN EU US UK SG", "by": "values", "ex": "a***@vendor.example"}, {"t": "vendors.xlsx:vendors", "c": "gstin", "w": "GSTIN", "s": "medium", "scope": "Local", "laws": "IN", "by": "values", "ex": "XXXXXXXXXXXXXZG"}, {"t": "core_banking.db:payments", "c": "ifsc", "w": "IFSC (bank branch)", "s": "low", "scope": "Local", "laws": "IN", "by": "values", "ex": "XXXXXXX8196"}];
-const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
-function show(r) {
-  document.querySelectorAll('.switch button').forEach(b => b.setAttribute('aria-pressed', b.dataset.r === r));
-  document.querySelectorAll('.subline').forEach(p => p.hidden = !(r === 'both' || p.dataset.line === r));
-  const keep = f => r === 'both' ? true : r === 'local' ? (f.scope === 'Local' || f.scope === 'Both') : (f.scope === 'Global' || f.scope === 'Both');
-  document.getElementById('rows').innerHTML = ROWS.filter(keep).map(f =>
-    `<tr><td><code>${esc(f.t)}</code></td><td><code>${esc(f.c)}</code></td><td>${esc(f.w)}</td>` +
-    `<td><span class="pill ${esc(f.s)}">${esc(f.s)}</span></td><td><span class="pill ${esc(f.scope)}">${esc(f.scope)}</span></td>` +
-    `<td>${esc(f.by)}</td><td><code>${esc(f.ex)}</code></td></tr>`).join('');
+:root{
+  --bg:#fbfbfc;--panel:#ffffff;--panel-2:#f5f6f8;--line:#e7e8ec;--line-2:#d9dbe1;
+  --text:#16181d;--text-2:#4a4f5c;--text-3:#7a8090;
+  --accent:#5b5bd6;--accent-2:#4646c2;--accent-soft:#eeeefc;
+  --red:#d93036;--red-soft:#fdecec;--amber:#b25e09;--amber-soft:#fdf3e4;--green:#1a7f4b;--green-soft:#e7f6ee;
+  --blue:#0b6bcb;--blue-soft:#e8f1fc;
+  --r:12px;--r-sm:8px;--shadow:0 1px 2px rgba(16,24,40,.04),0 1px 3px rgba(16,24,40,.06);
+  --shadow-lg:0 12px 32px -8px rgba(16,24,40,.14),0 4px 8px -4px rgba(16,24,40,.06);
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+  --sans:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
 }
-document.querySelectorAll('.switch button').forEach(b => b.addEventListener('click', () => show(b.dataset.r)));
-show('both');
-document.getElementById('copy').addEventListener('click', () => {
-  navigator.clipboard.writeText(document.getElementById('cmd').textContent);
-  document.getElementById('copy').textContent = 'Copied';
-});
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0b0c0f;--panel:#121419;--panel-2:#171a21;--line:#22262f;--line-2:#2d323d;
+  --text:#ecedf0;--text-2:#b4b8c3;--text-3:#808696;
+  --accent:#8b8bf5;--accent-2:#a5a5ff;--accent-soft:#1d1d3a;
+  --red:#ff6b6b;--red-soft:#2a1416;--amber:#f5b041;--amber-soft:#2a2010;--green:#4cc38a;--green-soft:#0f2419;
+  --blue:#6cb2ff;--blue-soft:#0f1d2e;--shadow:0 1px 2px rgba(0,0,0,.4);--shadow-lg:0 12px 32px -8px rgba(0,0,0,.6);
+}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.55 var(--sans);-webkit-font-smoothing:antialiased;
+  font-feature-settings:"cv11","ss01"}
+a{color:var(--accent);text-decoration:none}a:hover{color:var(--accent-2);text-decoration:underline}
+code{font:12.5px/1.4 var(--mono);color:var(--text-2);background:var(--panel-2);border:1px solid var(--line);
+  border-radius:6px;padding:1px 6px;word-break:break-all}
+h1{font-size:28px;line-height:1.2;letter-spacing:-.02em;margin:0 0 6px;font-weight:650}
+h2{font-size:18px;letter-spacing:-.01em;margin:40px 0 12px;font-weight:620}
+h3{font-size:14px;margin:24px 0 8px;font-weight:600;color:var(--text-2)}
+p{margin:0 0 12px}.muted{color:var(--text-3)}small{font-size:12px}
+.wrap{max-width:1180px;margin:0 auto;padding:32px 28px 80px}
+.top{position:sticky;top:0;z-index:5;backdrop-filter:saturate(180%) blur(12px);background:color-mix(in srgb,var(--bg) 82%,transparent);
+  border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:14px;padding-top:12px;padding-bottom:12px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:650;letter-spacing:-.01em}
+.logo{width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,var(--accent),#8e5bd6);
+  display:grid;place-items:center;color:#fff;font-size:13px;box-shadow:var(--shadow)}
+.spacer{flex:1}.chip{font-size:12px;color:var(--text-2);background:var(--panel);border:1px solid var(--line);
+  border-radius:999px;padding:3px 10px}
+.hero{padding:28px 0 8px}.hero .kicker{color:var(--accent);font-weight:600;font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.tagline{color:var(--text-2);max-width:820px;font-size:15px}.tagline span{display:block;color:var(--text-3);font-size:13.5px;margin-top:4px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:12px;margin:22px 0}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;box-shadow:var(--shadow);
+  transition:transform .15s ease,box-shadow .15s ease}
+.kpi:hover{transform:translateY(-1px);box-shadow:var(--shadow-lg)}
+.kpi b{display:block;font-size:26px;letter-spacing:-.02em;font-weight:650;font-variant-numeric:tabular-nums}
+.kpi span{color:var(--text-3);font-size:12.5px}
+.kpi.red b{color:var(--red)}.kpi.amber b{color:var(--amber)}.kpi.green b{color:var(--green)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:18px 20px}
+.glance{display:grid;gap:8px;margin:8px 0 4px}
+.rag{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:var(--r-sm);border:1px solid var(--line);background:var(--panel)}
+.rag .dot{width:10px;height:10px;border-radius:50%;margin-top:6px;flex:none}
+.rag.red .dot{background:var(--red);box-shadow:0 0 0 4px var(--red-soft)}.rag.amber .dot{background:var(--amber);box-shadow:0 0 0 4px var(--amber-soft)}
+.rag.green .dot{background:var(--green);box-shadow:0 0 0 4px var(--green-soft)}
+.rag b{font-weight:600}.rag p{margin:2px 0 0;color:var(--text-3);font-size:13px}
+.next{display:flex;gap:16px;align-items:center;background:linear-gradient(180deg,var(--accent-soft),var(--panel));
+  border:1px solid color-mix(in srgb,var(--accent) 30%,var(--line));border-radius:var(--r);padding:18px 20px;box-shadow:var(--shadow)}
+.next .label{font-size:12px;font-weight:600;color:var(--accent);letter-spacing:.04em;text-transform:uppercase}
+.next h3{margin:2px 0 4px;color:var(--text);font-size:17px}
+.tablewrap{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);overflow:auto;max-height:720px}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:13.5px}
+th{position:sticky;top:0;background:var(--panel-2);color:var(--text-2);font-weight:600;font-size:12px;letter-spacing:.02em;
+  text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap;z-index:1}
+td{padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}tbody tr{transition:background .12s ease}tbody tr:hover{background:var(--panel-2)}
+td ul{margin:0;padding-left:16px}td li{margin:2px 0}
+td code{background:none;border:0;padding:0;word-break:normal;overflow-wrap:anywhere;color:var(--text)}
+td:first-child{min-width:170px}table.compact td:first-child{min-width:0;width:40px}td .muted code,td.notes code{color:var(--text-3)}
+table:not(.tablewrap table){background:var(--panel);border:1px solid var(--line);border-radius:var(--r)}
+.pill{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:2px 9px;font-size:11.5px;font-weight:600;
+  border:1px solid transparent;white-space:nowrap}
+.pill.high,.pill.red{background:var(--red-soft);color:var(--red)}.pill.medium,.pill.amber{background:var(--amber-soft);color:var(--amber)}
+.pill.low,.pill.green{background:var(--green-soft);color:var(--green)}
+.pill.Local{background:var(--green-soft);color:var(--green)}.pill.Global{background:var(--blue-soft);color:var(--blue)}
+.pill.Both{background:var(--accent-soft);color:var(--accent)}.pill.Custom{background:var(--panel-2);color:var(--text-2)}
+.seg{display:inline-flex;background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px;margin:4px 0 12px}
+.seg button{border:0;background:transparent;color:var(--text-2);padding:6px 14px;border-radius:7px;cursor:pointer;
+  font:500 13px var(--sans);transition:all .15s ease}
+.seg button:hover{color:var(--text)}.seg button.on{background:var(--panel);color:var(--text);box-shadow:var(--shadow)}
+.notice{display:flex;gap:10px;align-items:center;background:var(--green-soft);color:var(--green);border-radius:var(--r-sm);
+  padding:10px 14px;font-size:13.5px;margin:8px 0 18px}
+details summary{cursor:pointer;color:var(--accent);font-size:12.5px;list-style:none}details summary::-webkit-details-marker{display:none}
+details[open] summary{margin-bottom:6px}
+td.fix{min-width:240px;font-size:13px}td.fix b{font-weight:600}td.notes{color:var(--text-3);font-size:12.5px;max-width:260px}
+.btn{display:inline-flex;align-items:center;gap:8px;border-radius:9px;border:1px solid var(--line-2);background:var(--panel);
+  color:var(--text);padding:8px 14px;font:550 13.5px var(--sans);cursor:pointer;transition:all .15s ease;box-shadow:var(--shadow)}
+.btn:hover{border-color:var(--text-3);text-decoration:none}.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{background:var(--accent-2)}.btn:disabled{opacity:.5;cursor:not-allowed}
+.how{font-size:11.5px;color:var(--accent);background:var(--accent-soft);border-radius:6px;padding:1px 6px;font-weight:550}
+.flowbox{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:auto;padding:10px;box-shadow:var(--shadow)}
+.flowbox svg text{fill:var(--text)}.flowbox svg rect{fill:var(--panel)}
+.legend{font-size:12.5px;color:var(--text-3)}.legend i{display:inline-block;width:26px;border-top:2px solid #486581;margin:0 6px 3px 0}
+.legend i.v{border-top:2px dashed #c65d21;margin-left:10px}
+footer{margin-top:48px;padding-top:18px;border-top:1px solid var(--line);color:var(--text-3);font-size:12.5px}
+section{scroll-margin-top:70px}
+@media print{.top{position:static}.kpi:hover{transform:none}body{background:#fff}}
+
+.nav a{color:var(--text-2);font-size:13.5px;margin-left:18px}.nav a:hover{color:var(--text);text-decoration:none}
+.hero-big{padding:72px 0 40px;text-align:center}.hero-big h1{font-size:48px;line-height:1.08;letter-spacing:-.035em;max-width:900px;margin:12px auto 16px}
+.hero-big p{font-size:17px;color:var(--text-2);max-width:720px;margin:0 auto 10px}
+.grad{background:linear-gradient(90deg,var(--accent),#b05bd6);-webkit-background-clip:text;background-clip:text;color:transparent}
+.cta{display:flex;gap:10px;justify-content:center;margin-top:26px;flex-wrap:wrap}
+.kicker{color:var(--accent);font-weight:600;font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.code{white-space:pre;font:13px/1.6 var(--mono);background:#0b0c0f;color:#e6e6ef;border-radius:var(--r);padding:16px 18px;overflow:auto;border:1px solid #22262f;text-align:left}
+.code .c{color:#7f8596}.code .p{color:#8b8bf5}
+.features{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:28px 0}@media(max-width:860px){.features{grid-template-columns:1fr}.hero-big h1{font-size:34px}}
+.feature{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:var(--shadow);transition:transform .15s,box-shadow .15s}
+.feature:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg)}.feature b{display:block;margin-bottom:6px;font-size:15px}.feature p{color:var(--text-3);margin:0;font-size:13.5px}
+.feature .ic{width:30px;height:30px;border-radius:9px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;margin-bottom:12px;font-size:15px}
+.band{background:var(--panel);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:8px 0;margin:36px 0}
+.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}@media(max-width:860px){.plans{grid-template-columns:1fr}}
+.plan{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:22px;box-shadow:var(--shadow)}
+.plan.hot{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}.plan h3{margin:0;color:var(--text);font-size:17px}
+.plan ul{padding-left:18px;color:var(--text-2);font-size:13.5px}.plan .price{font-size:13px;color:var(--text-3);margin:6px 0 10px}
+.doc{max-width:820px}.doc h1{font-size:32px;margin-top:20px}.doc h2{border-top:1px solid var(--line);padding-top:24px}
+.doc pre{font:13px/1.6 var(--mono);background:#0b0c0f;color:#e6e6ef;border-radius:var(--r);padding:14px 16px;overflow:auto}
+.doc pre code{background:none;border:0;color:inherit;padding:0}.doc table{margin:10px 0 16px}.doc td,.doc th{font-size:13.5px}
+.doc blockquote{border-left:3px solid var(--accent);margin:0;padding:4px 14px;color:var(--text-2)}
+.side{display:grid;grid-template-columns:220px 1fr;gap:40px}@media(max-width:860px){.side{grid-template-columns:1fr}.toc{display:none}}
+.toc a{display:block;color:var(--text-2);font-size:13.5px;padding:5px 0}.toc a.on{color:var(--accent);font-weight:600}
+.draft{background:var(--amber-soft);color:var(--amber);border-radius:var(--r-sm);padding:10px 14px;font-weight:600;font-size:13.5px;margin:8px 0 18px}
+/* guided demo */
+.demo{display:grid;grid-template-columns:300px 1fr;gap:0;background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:var(--shadow-lg)}
+@media(max-width:860px){.demo{grid-template-columns:1fr}}
+.demo-steps{border-right:1px solid var(--line);padding:18px;background:var(--panel-2)}.demo-steps button{display:block;width:100%;text-align:left;border:0;background:none;
+ color:var(--text-3);padding:10px 12px;border-radius:9px;cursor:pointer;font:500 13.5px var(--sans);margin-bottom:2px;transition:all .15s}
+.demo-steps button.on{background:var(--panel);color:var(--text);box-shadow:var(--shadow)}.demo-steps button span{display:block;font-size:12px;color:var(--text-3);font-weight:400}
+.screen{padding:26px 28px;min-height:420px;position:relative}.frame{animation:fade .35s ease}@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+.bar2{height:4px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:18px}.bar2 i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s linear}
+.term{font:12.5px/1.7 var(--mono);background:#0b0c0f;color:#d9dbe8;border-radius:12px;padding:14px 16px}.term .ok{color:#4cc38a}.term .dim{color:#7f8596}
+.mini td{font-size:12.5px;padding:8px 10px}.ctl{display:flex;gap:8px;margin-top:16px;align-items:center}
+</style></head><body>
+<div class="top"><div class="wrap"><a class="brand" href="/privacyhawk/" style="color:var(--text)"><div class="logo" aria-hidden="true">&#x25C6;</div>PrivacyHawk</a>
+<div class="spacer"></div><nav class="nav"><a href="/privacyhawk/demo.html">Demo</a><a href="/privacyhawk/docs/walkthrough.html">Guides</a><a href="/privacyhawk/#plans">Plans</a><a href="https://github.com/chetan864/privacyhawk">GitHub</a></nav></div></div>
+<main><div class="wrap">
+<section class="hero-big"><div class="kicker">DPDP · GDPR · offline</div>
+<h1>The elephant in your database: <span class="grad">personal data nobody has mapped.</span></h1>
+<p>PrivacyHawk finds it before the regulator does: across databases, warehouses, NoSQL, cloud storage and files,
+law by law, with a suggested fix for every finding.</p>
+<div id="tag" class="muted"></div>
+<div class="cta"><a class="btn primary" href="/privacyhawk/demo.html">Watch the 30-second demo</a><a class="btn" href="/privacyhawk/docs/walkthrough.html">Read the walkthrough</a>
+<a class="btn" href="mailto:chetan.vs9202@gmail.com?subject=PrivacyHawk%20pilot">Ask for a pilot</a></div></section>
+<div class="seg" style="display:flex;justify-content:center;width:max-content;margin:0 auto" id="sw">
+<button data-v="local">Local · India</button><button data-v="global">Global</button><button class="on" data-v="both">Both</button></div>
+<div style="max-width:760px;margin:16px auto 0"><div class="code"><span class="c"># install and try it on made-up data</span>
+<span class="p">$</span> pip install privacyhawk
+<span class="p">$</span> privacyhawk demo
+<span class="p">$</span> privacyhawk app            <span class="c"># or click through it in your browser</span></div></div>
+
+<div class="features">
+<div class="feature"><div class="ic">◎</div><b>Finds it by value, not guesswork</b><p>Aadhaar passes Verhoeff, cards Luhn, IBAN mod-97, GSTIN, NHS and NRIC their check digits. Inside free text and nested JSON too.</p></div>
+<div class="feature"><div class="ic">⇄</div><b>Follows where it travels</b><p>Pro: the same PAN in four systems, and how it got there, from dbt, Airflow/OpenLineage, Unity Catalog, Snowflake and BigQuery history.</p></div>
+<div class="feature"><div class="ic">✓</div><b>Suggests the fix</b><p>Mask, tokenise, erase or restrict, with the DPDP or GDPR reason and a script to review. Applied only if you choose to.</p></div>
+<div class="feature"><div class="ic">◐</div><b>Plain English on top</b><p>A red, amber and green summary, a risk score that shows its working, and one page for the board.</p></div>
+<div class="feature"><div class="ic">⌂</div><b>Your data stays with you</b><p>Runs on your machine, reads only, masks every value. No telemetry, no cloud, no licence calls home.</p></div>
+<div class="feature"><div class="ic">▦</div><b>26 sources</b><p>Postgres, MySQL, SQL Server, Oracle, Snowflake, BigQuery, Databricks, Redshift, Fabric, MongoDB, DynamoDB, S3, Azure, GCS and more.</p></div>
+</div></div>
+
+<div class="band"><div class="wrap"><h2 style="margin-top:12px">What a scan shows</h2>
+<p class="muted">A masked sample from made-up data. Use the switch above to see Local, Global or Both.</p>
+<div class="tablewrap"><table><thead><tr><th>Where</th><th>What</th><th>Scope</th><th>Masked</th><th>Suggested fix</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p style="margin-top:14px"><a href="/privacyhawk/sample-report.html">Open the full sample report</a> · <a href="/privacyhawk/sample-summary.html">the one-page leader summary</a></p></div></div>
+
+<div class="wrap" id="plans"><h2>Plans</h2><p class="muted">Each plan is its own plug-in on the same core, switched on by an offline key. Prices are being set; ask for a pilot.</p>
+<div class="plans">
+<div class="plan"><h3>Free</h3><div class="price">Open source, Apache-2.0</div><ul><li>All 26 sources</li><li>Local / Global / Both</li><li>Masked data map, summary, leader page</li><li>Suggested fix and script per finding</li><li>Guided app and feedback</li></ul></div>
+<div class="plan hot"><h3>Pro</h3><div class="price">Pricing on request</div><ul><li>Source tracking: value matching and lineage</li><li>Tamper-evident audit log, scan diffs</li><li>Triage dashboard with "do this next"</li><li>Slack alerts (off by default)</li><li>Data requests, breach impact, consent check, data-outside-India flag</li></ul></div>
+<div class="plan"><h3>Enterprise</h3><div class="price">Pricing on request</div><ul><li>Everything in Pro</li><li>RBI, SEBI and IRDAI mapping</li><li>One-click fixes, opt-in: preview, approver, backup, undo</li><li>Evidence pack for auditors</li><li>Policy packs, teams and owners</li></ul></div>
+</div><p style="margin-top:18px"><a class="btn primary" href="mailto:chetan.vs9202@gmail.com?subject=PrivacyHawk%20pilot">Ask for a pilot</a></p></div></main>
+<script>
+const TAG={local:"DPDP fines go up to ₹250 crore, and most firms don't know where their personal data lives.",
+global:"GDPR fines go up to €20 million or 4% of worldwide yearly revenue, whichever is higher, and most firms can't say where their personal data lives."};
+const ROWS=[["customers.csv · aadhaar_no","Aadhaar number","Local","XXXX XXXX 0124","Replace with a token; show at most the last 4"],
+["kyc_documents · pan","PAN","Local","XXXXXXXX4F","Mask to the last 4; restrict the full value"],
+["customers.csv · upi_id","UPI ID","Local","r***@okaxis","Mask the handle in screens and exports"],
+["intl_customers · ssn","US Social Security number","Global","XXX-XX-5750","Replace with a token; keep the last 4 at most"],
+["intl_customers · iban","IBAN","Global","XXXX…8441","Encrypt at rest; mask to the last 4"],
+["intl_customers · nhs_number","UK NHS number","Global","XXX XXX X991","Encrypt; restrict to care teams"],
+["payments · card_number","Payment card number","Both","XXXX XXXX XXXX 4242","Use your payment provider's token"],
+["customers.csv · email","Email address","Both","a***@example.in","Restrict access; mask in exports"]];
+function show(v){document.getElementById('tag').innerHTML=(v==='both'?[TAG.local,TAG.global]:[TAG[v]]).map(t=>'<div>'+t+'</div>').join('');
+document.getElementById('rows').innerHTML=ROWS.filter(r=>v==='both'||r[2]===(v==='local'?'Local':'Global')||r[2]==='Both').map(r=>
+'<tr><td><code>'+r[0]+'</code></td><td>'+r[1]+'</td><td><span class="pill '+r[2]+'">'+r[2]+'</span></td><td><code>'+r[3]+'</code></td><td>'+r[4]+'</td></tr>').join('');}
+document.querySelectorAll('#sw button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#sw button').forEach(x=>x.classList.remove('on'));b.classList.add('on');show(b.dataset.v);});show('both');
 </script>
-</body>
-</html>
+<footer class="wrap" style="padding-bottom:40px">PrivacyHawk runs on your machine and stores no customer data. Suggests, never enforces; you stay in control.
+Guidance to support your compliance work, not legal advice. ·
+<a href="/privacyhawk/docs/legal/README.html">Terms, privacy and DPA (drafts for lawyer review)</a> ·
+<a href="mailto:chetan.vs9202@gmail.com?subject=PrivacyHawk%20pilot">Contact</a></footer></body></html>
