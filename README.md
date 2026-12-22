@@ -1,6 +1,6 @@
 # TokenHawk
 
-[Website](https://chetan864.github.io/) · **See what your OpenAI, Claude and Gemini API calls cost: per model, per feature, per day. Stop surprise bills with a budget that warns or blocks.**
+[Website](https://chetan864.github.io/) · **No more surprise AI bills.** See what your OpenAI, Claude and Gemini API calls cost, per model, per feature and per day, and set a budget that warns you or stops the next call before you overspend.
 
 Everything stays on your machine. TokenHawk has no account and no server, and it never sends data anywhere. It stores token counts and cost only, never prompt or response text.
 
