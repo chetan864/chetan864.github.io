@@ -25,3 +25,9 @@
 .peel-top img{border-radius:6px}
 .peel-top .peel-open{border:1px solid currentColor;border-radius:999px;padding:6px 14px;font-size:.92rem}
 .peel-foot{max-width:860px;margin:0 auto;padding:8px 20px 40px;font-size:.92rem;opacity:.9}
+/* "Made for your setup": custom-work note near pricing on the Hawk data tools */
+.peel.peel-custom{padding:28px 0}
+.peel-custom .peel-box{border:1px dashed color-mix(in srgb,currentColor 35%,transparent);border-radius:12px;padding:16px 20px;text-align:left}
+.peel-custom h2{font-size:1.15rem;margin:0 0 6px}
+.peel-custom ul{margin:8px 0;padding-left:20px}
+.peel-custom li{margin:6px 0;line-height:1.55}
