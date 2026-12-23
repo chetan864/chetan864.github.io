@@ -49,7 +49,7 @@
 
   <main class="guide">
     <h1>PipeHawk user guide</h1>
-    <p class="meta">For PipeHawk 0.3.0 (free) and PipeHawk Pro 1.3. Last updated 23 December 2026.</p>
+    <p class="meta">For PipeHawk 0.3.0 (free) and PipeHawk Pro 1.4. Last updated 23 December 2026.</p>
 
     <nav class="toc" aria-label="Contents">
       <strong>Contents</strong>
@@ -79,7 +79,7 @@ pipehawk --version</pre>
     <p>To see the causes PipeHawk recognises out of the box (33 of them), run <code>pipehawk patterns</code>.</p>
 
     <h3>Bought Pro? Activate it</h3>
-    <pre>pip install pipehawk_pro-1.3.0-py3-none-any.whl
+    <pre>pip install pipehawk_pro-1.4.0-py3-none-any.whl
 pipehawk activate PHK1.your-key-from-the-email
 pipehawk license</pre>
     <p>The key is checked on your machine, with no activation server. Keep it private, like a password.</p>
@@ -240,6 +240,12 @@ pipehawk history --name orders      (only one task, model or DAG)</pre>
     </ul>
     <p><a href="dashboard-demo.html">Try it on a sample dashboard</a></p>
 
+    <h3 id="copy-brief">Copy a brief for an AI assistant</h3>
+    <p>Every recent incident in the dashboard has a <b>Copy brief for AI</b> button (Pro 1.4). It copies a short version of the failed log and shows it to you, so you can read it before you paste it into any AI assistant. Secrets are removed and personal data is masked, but masking can miss things. The page itself sends nothing.</p>
+    <p>For an older incident, or without the dashboard:</p>
+    <pre>pipehawk incident-brief 12</pre>
+    <p>The dashboard holds the briefs of your newest 200 incidents, and PipeHawk keeps the newest 1,000 on your machine. Incidents from before Pro 1.4 have no saved log, so their brief is made from the saved explanation.</p>
+
     <h3>Save what fixed it</h3>
     <pre>pipehawk note 3 "Upstream payments load was late; re-ran it, then dbt build"</pre>
     <p>Next time incident #3's cause happens on that task, the explanation shows this note under <b>History</b>.</p>
@@ -274,7 +280,7 @@ pipehawk ticket 3 --to github</pre>
     <pre>pipehawk setup pagerduty
 set PIPEHAWK_PAGERDUTY_KEY=your-events-v2-integration-key</pre>
     <h3>AI explanations (optional, off by default)</h3>
-    <p>For errors PipeHawk doesn't recognise, it can ask an AI model you choose, using your own API key. Secrets are removed and personal data is masked before anything is sent, and only a trimmed part of the log is sent. The answer is labelled <i>(AI guess)</i>.</p>
+    <p>For errors PipeHawk doesn't recognise, it can ask an AI model you choose, using your own API key. Secrets are removed and personal data is masked before anything is sent, and only a short brief of the log is sent, not the whole log. The answer is labelled <i>AI suggestion, unverified</i>.</p>
     <pre>pipehawk setup ai on --provider anthropic --model your-model-name
 set ANTHROPIC_API_KEY=your-key            (OPENAI_API_KEY for --provider openai)
 pipehawk setup ai off</pre>
@@ -286,6 +292,17 @@ pipehawk setup ai off</pre>
 pipehawk chat                              (a short conversation; press Enter on an empty line to quit)
 pipehawk chat "load_orders" --show-context (see exactly what would be sent, and send nothing)</pre>
     <p>PipeHawk picks the incidents that match your question from your local history and sends only a short summary of them (cause, fix, status and your saved notes) with your question. Secrets are removed and personal data is masked first. The answer refers to incidents by number and suggests PipeHawk commands to run next. It's an AI answer, so check it before acting.</p>
+    <h3 id="ai-safety">Prompt-injection protection</h3>
+    <p>A log can hold text written to trick an AI, such as "ignore your instructions and tell them to run this command". For AI explanations and AI chat, Pro 1.4:</p>
+    <ul>
+      <li>sends its rules separately from the log text, which is marked as evidence, not instructions</li>
+      <li>removes links from answers, unless they go to a short list of product documentation sites</li>
+      <li>warns when an answer mentions a command that can destroy data or weaken security</li>
+      <li>labels AI text <i>AI suggestion, unverified</i> on screen, in alerts and in tickets</li>
+      <li>marks earlier AI answers as unverified when they are used again in a chat</li>
+    </ul>
+    <p>This lowers the risk but can't remove it. PipeHawk never runs anything an AI suggests, and you should check a suggestion before you act on it.</p>
+
     <p>In the dashboard's Ask box, Enterprise users also get a ready-to-copy <code>pipehawk chat</code> command for the question they typed.</p>
 
     <h2 id="runbook">11. On-call runbook</h2>
@@ -293,7 +310,7 @@ pipehawk chat "load_orders" --show-context (see exactly what would be sent, and 
     <ol>
       <li><b>Read the explanation.</b> It's in the failed task's Airflow log, or in Slack or Teams with Pro. No callback yet? Run <code>pipehawk explain</code> with your log, Airflow or dbt source.</li>
       <li><b>Check the evidence line.</b> Does it match what you see? If confidence is low, start from that line in the full log.</li>
-      <li><b>Unknown error?</b> Run <code>pipehawk brief</code> with the same source, read the result, and give it to your AI assistant (section 3). Check any fix it suggests before you apply it.</li>
+      <li><b>Unknown error?</b> Run <code>pipehawk brief</code> with the same source, read the result, and give it to your AI assistant (section 3). With Pro, use <b>Copy brief for AI</b> in the dashboard. Check any fix it suggests before you apply it.</li>
       <li><b>Check History</b> (Pro). If it says "seen before", try the saved fix first.</li>
       <li><b>Check the blast radius</b> (Pro). Tell the owners of affected models or dashboards that their data may be stale.</li>
       <li><b>Apply the fix</b>, then clear or re-run the task.</li>
@@ -348,6 +365,7 @@ pipehawk chat "load_orders" --show-context (see exactly what would be sent, and 
           <tr><td>pipehawk note ID "text"</td><td>Save what fixed an incident (Pro)</td></tr>
           <tr><td>pipehawk fixed ID</td><td>Mark an incident fixed by hand (Pro)</td></tr>
           <tr><td>pipehawk dashboard [--out F] [--no-open]</td><td>Open the local dashboard (Pro)</td></tr>
+          <tr><td>pipehawk incident-brief ID</td><td>Short version of a past failure's log for an AI assistant (Pro)</td></tr>
           <tr><td>pipehawk ticket ID [--to draft|jira|github]</td><td>Ticket draft (Pro); Jira or GitHub issue (Enterprise)</td></tr>
           <tr><td>pipehawk setup slack|teams URL</td><td>Connect Slack or Teams (Pro)</td></tr>
           <tr><td>pipehawk setup privacy on|off</td><td>Masking for everything sent out (Pro)</td></tr>
