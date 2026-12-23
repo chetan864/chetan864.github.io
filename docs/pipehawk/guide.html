@@ -315,7 +315,7 @@ pipehawk oncall --post</pre>
       <li><b>A suggested fix for each model</b>, for example: an incremental model with no <code>is_incremental()</code> filter or no <code>unique_key</code>, a view read by many models, a big table rebuilt from scratch each run, <code>select *</code>, <code>DISTINCT</code> hiding join duplicates, a <code>CROSS JOIN</code>, a final <code>ORDER BY</code>, or a model nothing downstream uses. These are suggestions only: nothing in your project changes.</li>
       <li><b>Catch a slow change in CI.</b> <code>pipehawk rank --dbt . --runs runs/ --fail-if-slower 2</code> exits with code 1 when a model is twice as slow as usual.</li>
     </ul>
-    <p>Your SQL never leaves your machine. The report shows model names and paths, not SQL.</p>
+    <p>Your SQL never leaves your machine. The report shows model names and paths, not SQL. See a sample <a href="rank-sample-free.html">free report</a> and <a href="rank-sample-pro.html">Pro report</a> on a made-up project.</p>
 
     <h2 id="enterprise">12. Enterprise: Jira, GitHub, PagerDuty and AI <span class="plan-tag">Enterprise</span></h2>
     <p>Secrets always go in environment variables, never in PipeHawk's settings file.</p>
