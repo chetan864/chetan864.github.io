@@ -64,6 +64,7 @@
         <li><a href="#pro">Pro: history, dashboard and tickets</a></li>
         <li><a href="#alerts">Pro: Slack and Teams alerts</a></li>
         <li><a href="#agents">Pro: fix, rerun and on-call agents</a></li>
+        <li><a href="#rank">Find the dbt models that make your run slow</a></li>
         <li><a href="#enterprise">Enterprise: Jira, GitHub, PagerDuty and AI</a></li>
         <li><a href="#runbook">On-call runbook</a></li>
         <li><a href="#trouble">Troubleshooting</a></li>
@@ -80,7 +81,7 @@ pipehawk --version</pre>
     <p>To see the causes PipeHawk recognises out of the box (33 of them), run <code>pipehawk patterns</code>.</p>
 
     <h3>Bought Pro? Activate it</h3>
-    <pre>pip install pipehawk_pro-1.5.0-py3-none-any.whl
+    <pre>pip install pipehawk_pro-1.6.0-py3-none-any.whl
 pipehawk activate PHK1.your-key-from-the-email
 pipehawk license</pre>
     <p>The key is checked on your machine, with no activation server. Keep it private, like a password.</p>
@@ -303,7 +304,20 @@ pipehawk setup teams https://...webhook.office.com/...</pre></li>
     <pre>pipehawk explain --airflow-url https://your-airflow --all-dags --since 12h
 pipehawk oncall --post</pre>
 
-    <h2 id="enterprise">11. Enterprise: Jira, GitHub, PagerDuty and AI <span class="plan-tag">Enterprise</span></h2>
+    <h2 id="rank">11. Find the dbt models that make your run slow</h2>
+    <p>Your dbt run takes too long or the warehouse bill keeps growing, and you need to know which models to fix first. After <code>dbt run</code> or <code>dbt build</code>, run this in the project folder (PipeHawk 0.4.0 or newer):</p>
+    <pre>pipehawk rank --dbt .</pre>
+    <p>You get every model ranked by run time, its share of the run, and the <b>slowest chain</b>: the chain of models that decides how long the whole run takes. Speeding up a model on that chain shortens the run; speeding up one off it may not. It also saves <code>pipehawk-rank/rank.html</code> and <code>rank.json</code>. It reads only dbt's <code>manifest.json</code> and <code>run_results.json</code>, opens no network connection and changes nothing in your project.</p>
+    <h3>Pro: cost, slow-downs and a fix for each model <span class="plan-tag">Pro</span></h3>
+    <ul>
+      <li><b>Cost per model.</b> Snowflake: export your query history (QUERY_ATTRIBUTION_HISTORY or QUERY_HISTORY) as a CSV, then <code>pipehawk rank --dbt . --query-history qh.csv --credit-price 3</code>. BigQuery: dbt already records bytes billed, so add <code>--price-per-tb</code> with your rate. Any warehouse: a CSV with a query id and a cost column. No export: <code>--warehouse-size M --credit-price 3</code> gives an estimate that assumes one model at a time, so the real cost is lower with parallel threads. All prices are your own.</li>
+      <li><b>Getting slower.</b> Keep a copy of each run's <code>target/run_results.json</code> in a folder and add <code>--runs runs/</code>. Each model shows its usual time and is flagged when it is 1.5 times slower or more (<code>--slower-ratio</code>).</li>
+      <li><b>A suggested fix for each model</b>, for example: an incremental model with no <code>is_incremental()</code> filter or no <code>unique_key</code>, a view read by many models, a big table rebuilt from scratch each run, <code>select *</code>, <code>DISTINCT</code> hiding join duplicates, a <code>CROSS JOIN</code>, a final <code>ORDER BY</code>, or a model nothing downstream uses. These are suggestions only: nothing in your project changes.</li>
+      <li><b>Catch a slow change in CI.</b> <code>pipehawk rank --dbt . --runs runs/ --fail-if-slower 2</code> exits with code 1 when a model is twice as slow as usual.</li>
+    </ul>
+    <p>Your SQL never leaves your machine. The report shows model names and paths, not SQL.</p>
+
+    <h2 id="enterprise">12. Enterprise: Jira, GitHub, PagerDuty and AI <span class="plan-tag">Enterprise</span></h2>
     <p>Secrets always go in environment variables, never in PipeHawk's settings file.</p>
     <h3>Jira</h3>
     <pre>pipehawk setup jira --url https://mycompany.atlassian.net --email me@mycompany.com --project DATA
@@ -344,7 +358,7 @@ pipehawk chat "load_orders" --show-context (see exactly what would be sent, and 
 
     <p>In the dashboard's Ask box, Enterprise users also get a ready-to-copy <code>pipehawk chat</code> command for the question they typed.</p>
 
-    <h2 id="runbook">12. On-call runbook</h2>
+    <h2 id="runbook">13. On-call runbook</h2>
     <p>A simple routine for whoever is on call when a pipeline fails.</p>
     <ol>
       <li><b>Start of the shift?</b> With Pro, <code>pipehawk oncall</code> shows the night's failures, most important first (section 10).</li>
@@ -357,15 +371,18 @@ pipehawk chat "load_orders" --show-context (see exactly what would be sent, and 
       <li><b>Check it's marked fixed:</b> automatic with <code>on_success_callback</code> or a dbt re-run; otherwise <code>pipehawk fixed &lt;id&gt;</code>.</li>
       <li><b>Save what worked:</b> <code>pipehawk note &lt;id&gt; "what you did"</code>. The next person gets it for free.</li>
       <li><b>Needs follow-up work?</b> <code>pipehawk ticket &lt;id&gt;</code> for a draft, or <code>--to jira</code> or <code>--to github</code> with Enterprise.</li>
+      <li><b>Run getting slow, or the bill going up?</b> After the run, <code>pipehawk rank --dbt .</code> shows which models to fix first. With Pro, add <code>--runs runs/</code> and your query history to see which models got slower, what each costs, and a suggested fix (section 11).</li>
       <li><b>Same unknown error twice?</b> Add a custom pattern (section 7) so PipeHawk recognises it from now on.</li>
     </ol>
 
-    <h2 id="trouble">13. Troubleshooting</h2>
+    <h2 id="trouble">14. Troubleshooting</h2>
     <div class="tablebox">
       <table class="ref">
         <thead><tr><th style="width: 36%">You see</th><th style="width: 64%">What to do</th></tr></thead>
         <tbody>
           <tr><td>No error found in this log</td><td>You picked a successful attempt or the wrong file. Use <code>--try N</code> for the failed attempt, or check the task's other log files.</td></tr>
+          <tr><td>invalid choice: 'rank'</td><td>Your PipeHawk is older than 0.4.0. Run <code>pip install --upgrade pipehawk</code>.</td></tr>
+          <tr><td>rank says cost and trends need a Pro licence</td><td>Run <code>pipehawk license</code>. Cost, trends and suggested fixes need Pro 1.6.0 or newer and an active key; the free ranking still works.</td></tr>
           <tr><td>invalid choice: 'brief'</td><td>Your PipeHawk is older than 0.3.0. Run <code>pip install --upgrade pipehawk</code>.</td></tr>
           <tr><td>The brief says patterns were left out</td><td>Raise the limit, for example <code>--max-tokens 4000</code>.</td></tr>
           <tr><td>The brief says part of the log was skipped</td><td>The log is over 5 MB. Run <code>pipehawk brief</code> on the part you need.</td></tr>
@@ -383,7 +400,7 @@ pipehawk chat "load_orders" --show-context (see exactly what would be sent, and 
     </div>
     <p>Still stuck? Email <a href="mailto:chetan.vs9202@gmail.com">chetan.vs9202@gmail.com</a> with the command you ran and the output. Remove passwords and keys first.</p>
 
-    <h2 id="commands">14. Command reference</h2>
+    <h2 id="commands">15. Command reference</h2>
     <div class="tablebox">
       <table class="ref cmds">
         <thead><tr><th style="width: 40%">Command</th><th style="width: 60%">What it does</th></tr></thead>
@@ -398,6 +415,9 @@ pipehawk chat "load_orders" --show-context (see exactly what would be sent, and 
           <tr><td>  --notify</td><td>Also send alerts (Pro)</td></tr>
           <tr><td>  --name NAME</td><td>Name a plain log in the history</td></tr>
           <tr><td>pipehawk brief LOG [--max-tokens N]</td><td>Short version of a log for an AI assistant; takes the same sources as <code>explain</code></td></tr>
+          <tr><td>pipehawk rank --dbt PATH [--runs DIR] [--top N] [--json]</td><td>Rank dbt models by run time and show the slowest chain</td></tr>
+          <tr><td>  --query-history CSV --credit-price P | --price-per-tb P | --warehouse-size S</td><td>Cost per model (Pro)</td></tr>
+          <tr><td>  --fail-if-slower N</td><td>Exit 1 when a model is N times slower than usual, for CI (Pro)</td></tr>
           <tr><td>pipehawk patterns [--help-custom]</td><td>List known causes; show the custom pattern format</td></tr>
           <tr><td>pipehawk activate KEY</td><td>Activate a Pro licence</td></tr>
           <tr><td>pipehawk license</td><td>Show the licence on this machine</td></tr>
