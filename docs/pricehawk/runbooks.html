@@ -78,13 +78,13 @@ pricehawk verify</code></pre>
 <ol>
 <li>Install the Pro file.</li>
 <li>Add your key.</li>
-<li>Make a proof report, or read today&#x27;s prices straight from Shopify with a read-only token.</li>
+<li>Make a proof report.</li>
+<li>To read today&#x27;s prices straight from Shopify, first set SHOPIFY_ADMIN_TOKEN to a read-only Admin API token with the read_products scope.</li>
 </ol>
 <pre><code>pip install pricehawk_pro-*.whl
 pricehawk-pro licence add YOUR-KEY
 pricehawk-pro report
 pricehawk-pro sync-shopify --store yourstore.myshopify.com</code></pre>
-<p class="rb-done"><b>You'll see:</b> For the Shopify sync, set SHOPIFY_ADMIN_TOKEN to a read-only token with the read_products scope.</p>
 </section>
 <p class="rb-help">Still stuck? Email <a href="mailto:chetan.vs9202@gmail.com?subject=PriceHawk%20help">chetan.vs9202@gmail.com</a> with what you did and what you saw. Remove passwords and keys first.</p>
 </main>
