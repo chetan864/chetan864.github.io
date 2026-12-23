@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'">
+<meta name="referrer" content="no-referrer">
+<title>DeskHawk runbooks</title>
+<meta name="description" content="DeskHawk runbooks: step-by-step procedures for setup, daily use and common problems.">
+<link rel="stylesheet" href="/peel.css">
+</head>
+<body class="peel-page">
+<header class="peel-top"><a href="/deskhawk/"><img src="icons/icon-192.png" alt="" width="28" height="28"><b>DeskHawk</b></a><a class="peel-open" href="/deskhawk/">Open DeskHawk</a></header>
+<main class="rb-main">
+<p class="peel-kicker">Runbooks</p>
+<h1>DeskHawk runbooks</h1>
+<p class="peel-lead">Short procedures for the things that come up while using DeskHawk. Type each command in the bar at the top and press Enter.</p>
+<nav class="rb-toc" aria-label="Runbooks"><ol><li><a href="#rb1">Set up on a new device</a></li><li><a href="#rb2">Prices look made up</a></li><li><a href="#rb3">Set an alert</a></li><li><a href="#rb4">Move to another device</a></li><li><a href="#rb5">Leave a shared computer</a></li><li><a href="#rb6">Something looks stuck</a></li></ol></nav>
+<section class="rb" id="rb1"><h2><span class="rb-n">1</span>Set up on a new device</h2>
+<p class="rb-when"><b>When:</b> First use, or a new phone or computer.</p>
+<ol>
+<li>Open DeskHawk and press 7, or type <code>keys</code>, to open Settings.</li>
+<li>Paste your free Finnhub key. Twelve Data and Alpha Vantage keys are optional.</li>
+<li>Tick Remember my keys on this device if it is your own device, then tap Save keys.</li>
+<li>Tap Check connections. Each provider should show a tick.</li>
+</ol>
+</section>
+<section class="rb" id="rb2"><h2><span class="rb-n">2</span>Prices look made up</h2>
+<p class="rb-when"><b>When:</b> The yellow demo banner shows, or a stock has no real price.</p>
+<ol>
+<li>Open Settings and tap Check connections.</li>
+<li>If a key was refused, paste it again from the provider&#x27;s site.</li>
+<li>If Alpha Vantage says the free limit is used up, wait until tomorrow: it allows 25 calls a day.</li>
+</ol>
+</section>
+<section class="rb" id="rb3"><h2><span class="rb-n">3</span>Set an alert</h2>
+<p class="rb-when"><b>When:</b> You want to know when a price crosses a level.</p>
+<ol>
+<li>Type the alert in the bar.</li>
+<li>In Settings, tap Turn on alert notifications.</li>
+<li>Keep DeskHawk open: alerts are checked each time prices refresh, about every 30 seconds.</li>
+</ol>
+<pre><code>alert AAPL above 200
+alert rm AAPL</code></pre>
+</section>
+<section class="rb" id="rb4"><h2><span class="rb-n">4</span>Move to another device</h2>
+<p class="rb-when"><b>When:</b> A new phone or computer.</p>
+<ol>
+<li>On the old device, open Settings and tap Download my watchlist and alerts.</li>
+<li>On the new device, add your keys, then type the tickers and alerts from that file.</li>
+</ol>
+<pre><code>add AAPL MSFT
+alert AAPL above 200</code></pre>
+</section>
+<section class="rb" id="rb5"><h2><span class="rb-n">5</span>Leave a shared computer</h2>
+<p class="rb-when"><b>When:</b> Before you hand the computer to someone else.</p>
+<ol>
+<li>Open Settings and tap Delete everything, then tap again to confirm.</li>
+<li>Your keys, watchlist and alerts are removed from that browser.</li>
+</ol>
+</section>
+<section class="rb" id="rb6"><h2><span class="rb-n">6</span>Something looks stuck</h2>
+<p class="rb-when"><b>When:</b> A screen doesn&#x27;t update.</p>
+<ol>
+<li>Press r to refresh now.</li>
+<li>Reload the page. DeskHawk fetches its latest version each time it opens.</li>
+</ol>
+</section>
+<p class="rb-help">Still stuck? Email <a href="mailto:chetan.vs9202@gmail.com?subject=DeskHawk%20help">chetan.vs9202@gmail.com</a> with what you did and what you saw. Remove passwords and keys first.</p>
+</main>
+<footer class="peel-foot"><p><a href="/deskhawk/">Back to DeskHawk</a></p>
+<p><strong>DeskHawk is for sale.</strong> If you would like to buy the whole app, email <a href="mailto:chetan.vs9202@gmail.com?subject=Buying%20DeskHawk">chetan.vs9202@gmail.com</a>.</p>
+</footer>
+</body>
+</html>

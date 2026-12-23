@@ -337,6 +337,7 @@ dl.gl dd{margin:4px 0 0;color:var(--soft);font-size:15px}
       <a href="#how">How it works</a>
       <a href="#regions">Regions</a>
       <a href="#guide">Guide</a>
+      <a href="#runbooks">Runbooks</a>
       <a href="#security">Security</a>
       <a href="#pricing">Pricing</a>
       <a href="deck.html">Slides</a>
@@ -1108,6 +1109,8 @@ answerhawk audit verify answerhawk-audit.jsonl</pre></div>
     if (e.key === 'ArrowRight') { sel(tabs[(i+1)%tabs.length][0], true); e.preventDefault(); }
     if (e.key === 'ArrowLeft') { sel(tabs[(i-1+tabs.length)%tabs.length][0], true); e.preventDefault(); }
   });
+  function openRb(){ if (location.hash === '#runbooks') { sel('runbooks'); document.getElementById('guide').scrollIntoView(); } }
+  addEventListener('hashchange', openRb); openRb();
 
   const gloss = [
     ['Parity check','Asking the old and new model the same questions and comparing the answers.'],

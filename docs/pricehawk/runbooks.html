@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'">
+<meta name="referrer" content="no-referrer">
+<title>PriceHawk runbooks</title>
+<meta name="description" content="PriceHawk runbooks: step-by-step procedures for setup, daily use and common problems.">
+<link rel="stylesheet" href="/peel.css">
+</head>
+<body class="peel-page">
+<header class="peel-top"><a href="/pricehawk/"><b>PriceHawk</b></a><a class="peel-open" href="/pricehawk/">Open PriceHawk</a></header>
+<main class="rb-main">
+<p class="peel-kicker">Runbooks</p>
+<h1>PriceHawk runbooks</h1>
+<p class="peel-lead">Short procedures for keeping your &quot;was&quot; prices right every day. Everything runs on your computer.</p>
+<nav class="rb-toc" aria-label="Runbooks"><ol><li><a href="#rb1">First day: rebuild the last 30 days</a></li><li><a href="#rb2">The daily routine</a></li><li><a href="#rb3">Before a sale goes live</a></li><li><a href="#rb4">A customer or the regulator asks about one product</a></li><li><a href="#rb5">Seal the log every week</a></li><li><a href="#rb6">Run it in a script</a></li><li><a href="#rb7">Activate Pro or Business</a></li></ol></nav>
+<section class="rb" id="rb1"><h2><span class="rb-n">1</span>First day: rebuild the last 30 days</h2>
+<p class="rb-when"><b>When:</b> Once, when you start.</p>
+<ol>
+<li>Export your orders from Shopify as orders_export.csv.</li>
+<li>Rebuild the past prices from them. They are labelled as rebuilt, apart from live captures.</li>
+<li>Log today&#x27;s prices.</li>
+</ol>
+<pre><code>pip install pricehawk
+pricehawk backfill --orders orders_export.csv
+pricehawk record --shopify-csv products_export.csv</code></pre>
+</section>
+<section class="rb" id="rb2"><h2><span class="rb-n">2</span>The daily routine</h2>
+<p class="rb-when"><b>When:</b> Every day, or after every price change.</p>
+<ol>
+<li>Export your products and log today&#x27;s prices.</li>
+<li>Check every discount shown.</li>
+<li>Fix every item marked INFLATED: show the prior price PriceHawk gives.</li>
+</ol>
+<pre><code>pricehawk record --shopify-csv products_export.csv
+pricehawk check</code></pre>
+<p class="rb-done"><b>You'll see:</b> Each item says INFLATED, NEEDS FIX or FINE, with the right &quot;was&quot; price.</p>
+</section>
+<section class="rb" id="rb3"><h2><span class="rb-n">3</span>Before a sale goes live</h2>
+<p class="rb-when"><b>When:</b> When you plan a sale.</p>
+<ol>
+<li>Put the planned prices in a file with sku, price and was price columns.</li>
+<li>Check it with the start date.</li>
+</ol>
+<pre><code>pricehawk precheck --starts 2027-01-05 --csv planned-sale.csv</code></pre>
+</section>
+<section class="rb" id="rb4"><h2><span class="rb-n">4</span>A customer or the regulator asks about one product</h2>
+<p class="rb-when"><b>When:</b> A complaint about a &quot;was&quot; price.</p>
+<ol>
+<li>Get the prior price for that product on the day the sale was announced.</li>
+<li>Send the findings as a CSV if needed.</li>
+</ol>
+<pre><code>pricehawk prior KURTA-1 --on 2027-01-05
+pricehawk check --csv-out findings.csv</code></pre>
+</section>
+<section class="rb" id="rb5"><h2><span class="rb-n">5</span>Seal the log every week</h2>
+<p class="rb-when"><b>When:</b> Once a week, and before any audit.</p>
+<ol>
+<li>Seal the log. It prints a hash.</li>
+<li>Email that line to yourself or your CA, so it is kept outside this computer.</li>
+<li>Any time later, check that nothing was changed.</li>
+</ol>
+<pre><code>pricehawk seal
+pricehawk verify</code></pre>
+<p class="rb-done"><b>You'll see:</b> <code>verify</code> says OK and &quot;chain intact&quot;. If it says PROBLEM, a line was changed after it was written: keep the file and contact us.</p>
+</section>
+<section class="rb" id="rb6"><h2><span class="rb-n">6</span>Run it in a script</h2>
+<p class="rb-when"><b>When:</b> To stop a price upload that has an inflated price.</p>
+<ol>
+<li>Add the flag. The command exits with 1 if any price is inflated.</li>
+</ol>
+<pre><code>pricehawk check --fail-on-inflated</code></pre>
+</section>
+<section class="rb" id="rb7"><h2><span class="rb-n">7</span>Activate Pro or Business</h2>
+<p class="rb-when"><b>When:</b> After you buy. The key and the Pro file come by email.</p>
+<ol>
+<li>Install the Pro file.</li>
+<li>Add your key.</li>
+<li>Make a proof report, or read today&#x27;s prices straight from Shopify with a read-only token.</li>
+</ol>
+<pre><code>pip install pricehawk_pro-*.whl
+pricehawk-pro licence add YOUR-KEY
+pricehawk-pro report
+pricehawk-pro sync-shopify --store yourstore.myshopify.com</code></pre>
+<p class="rb-done"><b>You'll see:</b> For the Shopify sync, set SHOPIFY_ADMIN_TOKEN to a read-only token with the read_products scope.</p>
+</section>
+<p class="rb-help">Still stuck? Email <a href="mailto:chetan.vs9202@gmail.com?subject=PriceHawk%20help">chetan.vs9202@gmail.com</a> with what you did and what you saw. Remove passwords and keys first.</p>
+</main>
+<footer class="peel-foot"><p><a href="/pricehawk/">Back to PriceHawk</a></p>
+<p><strong>PriceHawk is for sale.</strong> If you would like to buy the whole app, email <a href="mailto:chetan.vs9202@gmail.com?subject=Buying%20PriceHawk">chetan.vs9202@gmail.com</a>.</p>
+</footer>
+</body>
+</html>

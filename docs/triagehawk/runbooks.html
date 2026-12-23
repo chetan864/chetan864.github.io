@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'">
+<meta name="referrer" content="no-referrer">
+<title>TriageHawk runbooks</title>
+<meta name="description" content="TriageHawk runbooks: step-by-step procedures for setup, daily use and common problems.">
+<link rel="stylesheet" href="/peel.css">
+</head>
+<body class="peel-page">
+<header class="peel-top"><a href="/triagehawk/"><b>TriageHawk</b></a><a class="peel-open" href="/triagehawk/">Open TriageHawk</a></header>
+<main class="rb-main">
+<p class="peel-kicker">Runbooks</p>
+<h1>TriageHawk runbooks</h1>
+<p class="peel-lead">Short procedures for running TriageHawk week after week. The full guide has every option.</p>
+<nav class="rb-toc" aria-label="Runbooks"><ol><li><a href="#rb1">Install or upgrade</a></li><li><a href="#rb2">The weekly run</a></li><li><a href="#rb3">It ended with exit code 2</a></li><li><a href="#rb4">Too many rows say Unsure</a></li><li><a href="#rb5">Send the top asks to Slack or Teams</a></li><li><a href="#rb6">Clear out old reports</a></li><li><a href="#rb7">Install the Pro licence</a></li></ol></nav>
+<section class="rb" id="rb1"><h2><span class="rb-n">1</span>Install or upgrade</h2>
+<p class="rb-when"><b>When:</b> First setup, or when a new version is out.</p>
+<ol>
+<li>Install or upgrade it.</li>
+<li>Write the starter files once: requests.csv, rules.json and the AI and add-on settings.</li>
+<li>Try it on made-up requests.</li>
+</ol>
+<pre><code>pip install -U triagehawk
+triagehawk init
+triagehawk demo</code></pre>
+</section>
+<section class="rb" id="rb2"><h2><span class="rb-n">2</span>The weekly run</h2>
+<p class="rb-when"><b>When:</b> Once a week, before planning.</p>
+<ol>
+<li>Put last week&#x27;s requests in requests.csv, one per row.</li>
+<li>See what would happen without writing anything.</li>
+<li>Run it.</li>
+<li>Take dashboard.html from the triagehawk-report folder to the planning meeting.</li>
+</ol>
+<pre><code>triagehawk run requests.csv --dry-run
+triagehawk run requests.csv</code></pre>
+<p class="rb-done"><b>You'll see:</b> It prints the top asks and the paths to dashboard.html and report.html.</p>
+</section>
+<section class="rb" id="rb3"><h2><span class="rb-n">3</span>It ended with exit code 2</h2>
+<p class="rb-when"><b>When:</b> The run finished but flagged rows for security reasons.</p>
+<ol>
+<li>Open report.html and find the rows marked ⚠. They are held and sorted last.</li>
+<li>Read them yourself. Don&#x27;t paste them into an AI tool.</li>
+<li>Exit code 4 means a setup error: the message names the field to fix.</li>
+</ol>
+</section>
+<section class="rb" id="rb4"><h2><span class="rb-n">4</span>Too many rows say Unsure</h2>
+<p class="rb-when"><b>When:</b> The product or type column says Unsure for many requests.</p>
+<ol>
+<li>Add your product words under <code>products</code> in rules.json.</li>
+<li>Run it again with your rules.</li>
+</ol>
+<pre><code>triagehawk run requests.csv --rules rules.json</code></pre>
+</section>
+<section class="rb" id="rb5"><h2><span class="rb-n">5</span>Send the top asks to Slack or Teams</h2>
+<p class="rb-when"><b>When:</b> You want the team told when a new ask reaches the top.</p>
+<ol>
+<li>Test it first with a dry run. Nothing is sent.</li>
+<li>Run it with the webhook. It posts any new ask in the top 3, or says nothing new reached the top.</li>
+</ol>
+<pre><code>triagehawk run requests.csv --alert https://hooks.slack.com/services/... --dry-run
+triagehawk run requests.csv --alert https://hooks.slack.com/services/...</code></pre>
+</section>
+<section class="rb" id="rb6"><h2><span class="rb-n">6</span>Clear out old reports</h2>
+<p class="rb-when"><b>When:</b> To keep only recent reports, or for your data policy.</p>
+<ol>
+<li>See what would be deleted. Nothing is deleted yet.</li>
+<li>Delete it.</li>
+</ol>
+<pre><code>triagehawk purge triagehawk-report --older-than 30
+triagehawk purge triagehawk-report --older-than 30 --yes</code></pre>
+</section>
+<section class="rb" id="rb7"><h2><span class="rb-n">7</span>Install the Pro licence</h2>
+<p class="rb-when"><b>When:</b> After the trial starts or you buy Team. The key comes by email.</p>
+<ol>
+<li>Install the Pro file from the email.</li>
+<li>Install your key.</li>
+<li>Keep a history to see trends.</li>
+</ol>
+<pre><code>pip install &quot;triagehawk_pro-*.whl[duckdb,encrypt]&quot;
+triagehawk license install YOUR-KEY
+triagehawk run requests.csv --history team.duckdb</code></pre>
+</section>
+<p class="rb-help">Still stuck? Email <a href="mailto:chetan.vs9202@gmail.com?subject=TriageHawk%20help">chetan.vs9202@gmail.com</a> with what you did and what you saw. Remove passwords and keys first.</p>
+</main>
+<footer class="peel-foot"><p><a href="/triagehawk/">Back to TriageHawk</a></p>
+<p><strong>TriageHawk is for sale.</strong> If you would like to buy the whole app, email <a href="mailto:chetan.vs9202@gmail.com?subject=Buying%20TriageHawk">chetan.vs9202@gmail.com</a>.</p>
+</footer>
+</body>
+</html>

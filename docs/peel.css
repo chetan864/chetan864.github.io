@@ -31,3 +31,20 @@
 .peel-custom h2{font-size:1.15rem;margin:0 0 6px}
 .peel-custom ul{margin:8px 0;padding-left:20px}
 .peel-custom li{margin:6px 0;line-height:1.55}
+/* Runbook pages */
+.rb-main{max-width:860px;margin:0 auto;padding:8px 20px 24px}
+.rb-main h1{font-size:1.9rem;line-height:1.2;margin:4px 0 10px}
+.rb-toc ol{margin:12px 0 28px;padding-left:1.3em;columns:2;column-gap:28px}
+@media (max-width:640px){.rb-toc ol{columns:1}}
+.rb-toc a{text-decoration:underline}
+.rb{border:1px solid color-mix(in srgb,currentColor 18%,transparent);border-radius:12px;padding:16px 20px;margin:0 0 16px;scroll-margin-top:24px}
+.rb h2{display:flex;align-items:center;gap:10px;font-size:1.2rem;margin:0 0 6px}
+.rb-n{display:inline-grid;place-items:center;min-width:28px;height:28px;border-radius:50%;background:#1f7a5a;color:#fff;font-size:.9rem}
+.rb-when{margin:0 0 8px;opacity:.85}
+.rb ol{margin:6px 0 10px;padding-left:1.3em}
+.rb li{margin:4px 0}
+.rb pre{margin:8px 0;padding:10px 12px;border-radius:8px;background:#111a16;color:#e8f3ee;overflow-x:auto;font-size:.9rem}
+.rb pre code{user-select:all;white-space:pre}
+.rb code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em}
+.rb-done{margin:6px 0 0;font-size:.95rem}
+.rb-help{margin:24px 0 0}

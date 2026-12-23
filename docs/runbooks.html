@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'">
+<meta name="referrer" content="no-referrer">
+<title>TokenHawk runbooks</title>
+<meta name="description" content="TokenHawk runbooks: step-by-step procedures for setup, daily use and common problems.">
+<link rel="stylesheet" href="/peel.css">
+</head>
+<body class="peel-page">
+<header class="peel-top"><a href="/"><b>TokenHawk</b></a><a class="peel-open" href="/">Open TokenHawk</a></header>
+<main class="rb-main">
+<p class="peel-kicker">Runbooks</p>
+<h1>TokenHawk runbooks</h1>
+<p class="peel-lead">Short procedures for the moments that come up once TokenHawk is running in your app.</p>
+<nav class="rb-toc" aria-label="Runbooks"><ol><li><a href="#rb1">Install or upgrade</a></li><li><a href="#rb2">Daily cost check</a></li><li><a href="#rb3">Calls are being blocked by the budget</a></li><li><a href="#rb4">A retry loop or runaway agent</a></li><li><a href="#rb5">Test an agent before release</a></li><li><a href="#rb6">A customer asks you to delete their data</a></li><li><a href="#rb7">Month-end export for finance</a></li><li><a href="#rb8">Activate TokenHawk Pro</a></li></ol></nav>
+<section class="rb" id="rb1"><h2><span class="rb-n">1</span>Install or upgrade</h2>
+<p class="rb-when"><b>When:</b> First setup, or when a new version is out.</p>
+<ol>
+<li>Install or upgrade it in the same Python environment your app uses.</li>
+<li>Check that your models have a price. A model with no price is recorded with no cost.</li>
+<li>Restart your app so the new version is loaded.</li>
+</ol>
+<pre><code>pip install -U tokenhawk
+tokenhawk prices --check gpt-5.4</code></pre>
+<p class="rb-done"><b>You'll see:</b> The price check prints the model&#x27;s input and output price.</p>
+</section>
+<section class="rb" id="rb2"><h2><span class="rb-n">2</span>Daily cost check</h2>
+<p class="rb-when"><b>When:</b> Every morning, or before a standup.</p>
+<ol>
+<li>See today&#x27;s total by model.</li>
+<li>See which feature cost the most. Tags come from <code>tokenhawk.tag(&quot;support-bot&quot;)</code> in your code.</li>
+<li>For a monthly bill per end customer, group by customer.</li>
+</ol>
+<pre><code>tokenhawk report today
+tokenhawk report today --by tag
+tokenhawk report month --by customer</code></pre>
+<p class="rb-done"><b>You'll see:</b> Each report ends with how much of today&#x27;s budget is used.</p>
+</section>
+<section class="rb" id="rb3"><h2><span class="rb-n">3</span>Calls are being blocked by the budget</h2>
+<p class="rb-when"><b>When:</b> Your app raises <code>tokenhawk.BudgetExceeded</code> and stops calling the model.</p>
+<ol>
+<li>See what was spent and on what.</li>
+<li>If the spend is real, raise the limit. If it isn&#x27;t, find the feature in the report and fix it first.</li>
+<li>To warn without stopping calls, switch the action to warn.</li>
+</ol>
+<pre><code>tokenhawk report today --by tag
+tokenhawk budget --daily 10 --action block
+tokenhawk budget --daily 10 --action warn</code></pre>
+<p class="rb-done"><b>You'll see:</b> <code>tokenhawk budget</code> prints the limits now in force.</p>
+</section>
+<section class="rb" id="rb4"><h2><span class="rb-n">4</span>A retry loop or runaway agent</h2>
+<p class="rb-when"><b>When:</b> Spend jumps in minutes, or the same request repeats.</p>
+<ol>
+<li>Turn on the loop guard. It blocks a request that repeats 5 times in 60 seconds, or more than 60 calls a minute.</li>
+<li>Find the loop in your code from the report by tag.</li>
+<li>Keep the guard on afterwards.</li>
+</ol>
+<pre><code>tokenhawk loop-guard --repeats 5 --window 60 --per-minute 60 --action block</code></pre>
+</section>
+<section class="rb" id="rb5"><h2><span class="rb-n">5</span>Test an agent before release</h2>
+<p class="rb-when"><b>When:</b> Before you ship a new agent or prompt. It costs $0 and calls no model.</p>
+<ol>
+<li>List the scenarios.</li>
+<li>Run them against your agent function, with the run budget you want.</li>
+<li>Fix any scenario that doesn&#x27;t stop inside the budget.</li>
+</ol>
+<pre><code>tokenhawk chaos list
+tokenhawk chaos run myapp.agent:answer --budget 0.50</code></pre>
+</section>
+<section class="rb" id="rb6"><h2><span class="rb-n">6</span>A customer asks you to delete their data</h2>
+<p class="rb-when"><b>When:</b> A deletion request, or a contract that ends.</p>
+<ol>
+<li>See what would be deleted. Nothing is deleted yet.</li>
+<li>Delete it.</li>
+<li>Set how long calls are kept from now on.</li>
+</ol>
+<pre><code>tokenhawk purge --customer acme
+tokenhawk purge --customer acme --yes
+tokenhawk retention --days 90</code></pre>
+<p class="rb-done"><b>You'll see:</b> The second command says how many calls were deleted.</p>
+</section>
+<section class="rb" id="rb7"><h2><span class="rb-n">7</span>Month-end export for finance</h2>
+<p class="rb-when"><b>When:</b> Closing the month, or sharing costs with a client.</p>
+<ol>
+<li>Export every call of the month to a CSV file.</li>
+</ol>
+<pre><code>tokenhawk export month &gt; tokenhawk-month.csv</code></pre>
+</section>
+<section class="rb" id="rb8"><h2><span class="rb-n">8</span>Activate TokenHawk Pro</h2>
+<p class="rb-when"><b>When:</b> After you buy Pro. The key and the Pro file come by email.</p>
+<ol>
+<li>Install the Pro file you received.</li>
+<li>Activate it with your key.</li>
+<li>Open the dashboard.</li>
+</ol>
+<pre><code>pip install tokenhawk_pro-*.whl
+tokenhawk activate YOUR-KEY
+tokenhawk dashboard</code></pre>
+</section>
+<p class="rb-help">Still stuck? Email <a href="mailto:chetan.vs9202@gmail.com?subject=TokenHawk%20help">chetan.vs9202@gmail.com</a> with what you did and what you saw. Remove passwords and keys first.</p>
+</main>
+<footer class="peel-foot"><p><a href="/">Back to TokenHawk</a></p>
+<p><strong>TokenHawk is for sale.</strong> If you would like to buy the whole app, email <a href="mailto:chetan.vs9202@gmail.com?subject=Buying%20TokenHawk">chetan.vs9202@gmail.com</a>.</p>
+</footer>
+</body>
+</html>
