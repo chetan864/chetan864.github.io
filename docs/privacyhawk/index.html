@@ -146,6 +146,23 @@ what it means under the law, a suggested fix for each one, and a one-page summar
 <div id="tag" class="muted"></div>
 <div class="cta"><a class="btn primary" href="#video">See it in 45 seconds</a><a class="btn" href="/privacyhawk/sample-report.html">See a sample result</a>
 <a class="btn" href="mailto:chetan.vs9202@gmail.com?subject=PrivacyHawk%20pilot">Ask for a pilot</a></div></section>
+<!-- How to use it: a beginner story, step by step -->
+<section id="how-to-use" class="peel" aria-labelledby="peel-h">
+<div class="peel-in">
+<p class="peel-kicker">New here? Start with this</p>
+<h2 id="peel-h">How to use it: Farhan&#x27;s first scan</h2>
+<p class="peel-lead">Farhan runs IT at a mid-size company. His director asks a simple question: where do we keep customers&#x27; Aadhaar numbers, PANs and phone numbers? Nobody knows for sure. Here is how he found out in one afternoon, without any data leaving his laptop.</p>
+<ol class="peel-steps">
+<li><h3>Install PrivacyHawk</h3><p>Open a terminal (Command Prompt on Windows) and type this.</p><pre><code>pip install privacyhawk</code></pre><p class="peel-see"><b>You'll see:</b> A line that ends with &quot;Successfully installed privacyhawk&quot;.</p><p class="peel-fix"><b>If it doesn't work:</b> If your computer says pip isn&#x27;t found, type <code>python -m pip install privacyhawk</code> instead. It needs Python 3.11 or newer.</p></li>
+<li><h3>Practise on made-up data</h3><p>This creates invented sample data and scans it, so you can see a result before touching anything real.</p><pre><code>privacyhawk demo</code></pre><p class="peel-see"><b>You'll see:</b> How many tables and columns hold personal data, how many are high sensitivity, and the path to report.html.</p><p class="peel-fix"><b>If it doesn't work:</b> If nothing happens, close the terminal, open a new one and try again.</p></li>
+<li><h3>Scan a real folder</h3><p>Point it at a folder of exports, such as CSV files. It only reads them.</p><pre><code>privacyhawk scan path/to/your-folder</code></pre><p class="peel-see"><b>You'll see:</b> The same summary for your own data, with every value masked, and a new report.html.</p><p class="peel-fix"><b>Tip:</b> Databases and cloud storage work the same way, with their address in place of the folder. The Guides page shows the address for each.</p></li>
+<li><h3>Prefer clicking to typing?</h3><p>This opens a guided first scan in your browser. It runs on your computer only.</p><pre><code>privacyhawk app</code></pre><p class="peel-see"><b>You'll see:</b> A link to open in your browser. Keep the terminal window open while you use it.</p><p class="peel-fix"><b>If it doesn't work:</b> If the browser doesn&#x27;t open by itself, copy the link the terminal shows into your browser.</p></li>
+<li><h3>Read the map and decide</h3><p>Open report.html and start with the red items.</p><p class="peel-see"><b>You'll see:</b> Each finding with its DPDP or GDPR reason and a suggested fix. Nothing changes unless you choose to apply it.</p></li>
+</ol>
+<p class="peel-end">By the end of the day Farhan has a map of where personal data lives and a short list of what to fix first, ready for his director.</p>
+</div>
+</section>
+
 <div class="seg" style="display:flex;justify-content:center;width:max-content;margin:0 auto" id="sw">
 <button data-v="local">Local · India</button><button data-v="global">Global</button><button class="on" data-v="both">Both</button></div>
 <h2 style="text-align:center;margin-top:48px">What you walk away with</h2>
@@ -165,22 +182,6 @@ what it means under the law, a suggested fix for each one, and a one-page summar
 <span class="p">$</span> privacyhawk demo
 <span class="p">$</span> privacyhawk app            <span class="c"># or click through it in your browser</span></div></div>
 
-<!-- How to use it: a beginner story, step by step -->
-<section id="how-to-use" class="peel" aria-labelledby="peel-h">
-<div class="peel-in">
-<p class="peel-kicker">New here? Start with this</p>
-<h2 id="peel-h">How to use it: Farhan&#x27;s first scan</h2>
-<p class="peel-lead">Farhan runs IT at a mid-size company. His director asks a simple question: where do we keep customers&#x27; Aadhaar numbers, PANs and phone numbers? Nobody knows for sure. Here is how he found out in one afternoon, without any data leaving his laptop.</p>
-<ol class="peel-steps">
-<li><h3>Install PrivacyHawk</h3><p>Open a terminal (Command Prompt on Windows) and type this.</p><pre><code>pip install privacyhawk</code></pre><p class="peel-see"><b>You'll see:</b> A line that ends with &quot;Successfully installed privacyhawk&quot;.</p><p class="peel-fix"><b>If it doesn't work:</b> If your computer says pip isn&#x27;t found, type <code>python -m pip install privacyhawk</code> instead. It needs Python 3.11 or newer.</p></li>
-<li><h3>Practise on made-up data</h3><p>This creates invented sample data and scans it, so you can see a result before touching anything real.</p><pre><code>privacyhawk demo</code></pre><p class="peel-see"><b>You'll see:</b> How many tables and columns hold personal data, how many are high sensitivity, and the path to report.html.</p><p class="peel-fix"><b>If it doesn't work:</b> If nothing happens, close the terminal, open a new one and try again.</p></li>
-<li><h3>Scan a real folder</h3><p>Point it at a folder of exports, such as CSV files. It only reads them.</p><pre><code>privacyhawk scan path/to/your-folder</code></pre><p class="peel-see"><b>You'll see:</b> The same summary for your own data, with every value masked, and a new report.html.</p><p class="peel-fix"><b>Tip:</b> Databases and cloud storage work the same way, with their address in place of the folder. The Guides page shows the address for each.</p></li>
-<li><h3>Prefer clicking to typing?</h3><p>This opens a guided first scan in your browser. It runs on your computer only.</p><pre><code>privacyhawk app</code></pre><p class="peel-see"><b>You'll see:</b> A link to open in your browser. Keep the terminal window open while you use it.</p><p class="peel-fix"><b>If it doesn't work:</b> If the browser doesn&#x27;t open by itself, copy the link the terminal shows into your browser.</p></li>
-<li><h3>Read the map and decide</h3><p>Open report.html and start with the red items.</p><p class="peel-see"><b>You'll see:</b> Each finding with its DPDP or GDPR reason and a suggested fix. Nothing changes unless you choose to apply it.</p></li>
-</ol>
-<p class="peel-end">By the end of the day Farhan has a map of where personal data lives and a short list of what to fix first, ready for his director.</p>
-</div>
-</section>
 <h2 style="text-align:center;margin-top:48px">Under the hood</h2>
 <div class="features">
 <div class="feature"><div class="ic">◎</div><b>Finds it by value, not guesswork</b><p>Aadhaar passes Verhoeff, cards Luhn, IBAN mod-97, GSTIN, NHS and NRIC their check digits. Inside free text and nested JSON too.</p></div>
