@@ -115,6 +115,7 @@ pipehawk explain --dbt ./my_dbt_project --include-warn     (also explain warning
     <h2 id="brief">3. Ask an AI without pasting the whole log</h2>
     <p>When PipeHawk doesn't know an error, you may want to ask an AI assistant. A full log is slow and costly to paste, and it may hold passwords. Make a short brief instead:</p>
     <pre>pipehawk brief task.log &gt; brief.txt</pre>
+    <p>Then open <code>brief.txt</code>, read it, copy it all, and paste it into a new chat with your AI assistant. Add your question, such as <i>Why did this pipeline fail, and what should I check first?</i>, and press Enter.</p>
     <p>It works with every source in section 2, needs PipeHawk 0.3.0 or newer, and calls no AI: it writes the brief on your machine and you choose where it goes. The brief holds PipeHawk's own finding, the lines around the main error, and repeated lines folded into patterns, errors first:</p>
     <pre class="out">1x error, line 21001: load finished table refunds status FAILED
 4667x warning, lines 1-41999: retry &lt;n&gt; for table &lt;*&gt; after &lt;n&gt;s
@@ -242,6 +243,15 @@ pipehawk history --name orders      (only one task, model or DAG)</pre>
 
     <h3 id="copy-brief">Copy a brief for an AI assistant</h3>
     <p>Every recent incident in the dashboard has a <b>Copy brief for AI</b> button (Pro 1.4). It copies a short version of the failed log and shows it to you, so you can read it before you paste it into any AI assistant. Secrets are removed and personal data is masked, but masking can miss things. The page itself sends nothing.</p>
+    <p><b>What to do after you click it:</b></p>
+    <ol>
+      <li>Read the text in the box that opens.</li>
+      <li>Open an AI assistant your company allows, such as Claude or ChatGPT, and start a new chat.</li>
+      <li>Click the message box and paste with Ctrl+V (Cmd+V on a Mac).</li>
+      <li>Add your question below it, for example: <i>Why did this pipeline fail, and what should I check first?</i></li>
+      <li>Press Enter, and check the advice before you run anything.</li>
+    </ol>
+    <p>Don't paste it in the dashboard's Ask box, which only searches your own history, or in your browser's search bar, which would send it to a search engine.</p>
     <p>For an older incident, or without the dashboard:</p>
     <pre>pipehawk incident-brief 12</pre>
     <p>The dashboard holds the briefs of your newest 200 incidents, and PipeHawk keeps the newest 1,000 on your machine. Incidents from before Pro 1.4 have no saved log, so their brief is made from the saved explanation.</p>
