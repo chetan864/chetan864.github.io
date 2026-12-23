@@ -1,6 +1,6 @@
 // DeskHawk offline worker. Keeps the app's own files so it opens fast and works offline.
 // It never touches calls to data providers, so prices are always fetched fresh.
-const VERSION = "0.2.0-3";
+const VERSION = "0.2.0-4";
 const SHELL = ["./", "index.html", "app.css", "app.js", "core.js", "api.js", "chart.js", "privacy.html", "terms.html",
   "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png"];
 const CACHE = "deskhawk-" + VERSION;

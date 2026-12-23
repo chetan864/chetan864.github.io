@@ -164,12 +164,12 @@ async function viewMarkets(live) {
   const t1 = idx.map(([s, l]) => ({sym: s, el: tile(s, l)})), t2 = sec.map(([s, l]) => ({sym: s, el: tile(s, l)}));
   const tw = A.isDemo() ? [] : COUNTRIES.filter(([s]) => ["INDA", "FXI", "EWJ", "VGK", "EWU", "EWG"].includes(s)).map(([s, l]) => ({sym: s, el: tile(s, l)}));
   const fxBox = h("div", {class: "fxrow"}, loading()), newsBox = h("div", {}, loading());
-  main.append(h("div", {class: "grid2"},
+  main.append(...[h("div", {class: "grid2"},
     panel(A.isDemo() ? "Demo market (made-up)" : "US markets", h("div", {class: "tiles"}, t1.map(t => t.el))),
     panel(A.isDemo() ? "More demo names" : "US sectors", h("div", {class: "tiles"}, t2.map(t => t.el)))),
     A.isDemo() ? null : panel("World markets (US-listed funds that track them)", h("div", {class: "tiles"}, tw.map(t => t.el)), h("p", {class: "muted small"}, h("a", {href: "#/world/countries"}, "All countries, commodities, crypto and local exchanges (2)"))),
     panel("Currencies per 1 US dollar", fxBox, h("p", {class: "muted small"}, "Central bank reference rates via Frankfurter, updated once a working day. ", h("a", {href: "#/fx"}, "More currencies (6)"))),
-    panel(A.isDemo() ? "Demo news" : "Market news", newsBox));
+    panel(A.isDemo() ? "Demo news" : "Market news", newsBox)].filter(Boolean));
   const refresh = async () => {
     await fillTiles([...t1, ...t2, ...tw]);
     if (live()) checkAlerts();
