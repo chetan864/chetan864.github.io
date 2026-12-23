@@ -1,5 +1,5 @@
 /* "How to use it": the beginner story on every Hawk site. Scoped to .peel so it can't change the rest of a page. */
-.peel{padding:44px 0;color:inherit}
+.peel{padding:44px 0;color:inherit;scroll-margin-top:96px}
 .peel .peel-in{max-width:860px;margin:0 auto;padding:0 20px}
 .peel .peel-kicker{font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;opacity:.72;margin:0 0 6px;font-weight:600}
 .peel h1,.peel h2{margin:0 0 10px;line-height:1.25;text-align:left}
