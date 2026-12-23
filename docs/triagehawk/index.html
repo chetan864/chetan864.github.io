@@ -153,6 +153,7 @@
 .uc-sec .uc-src{font-size:.85rem;opacity:.8;margin-top:auto;padding-top:6px}
 .uc-sec .uc-note{font-size:.92rem;opacity:.85;margin-top:6px}
 </style>
+<link rel="stylesheet" href="/peel.css">
 </head>
 <body>
 <nav><div class="in">
@@ -182,6 +183,22 @@
 </div>
 </div></header>
 
+<!-- How to use it: a beginner story, step by step -->
+<section id="how-to-use" class="peel" aria-labelledby="peel-h">
+<div class="peel-in">
+<p class="peel-kicker">New here? Start with this</p>
+<h2 id="peel-h">How to use it: Sana&#x27;s planning morning</h2>
+<p class="peel-lead">Sana is a product manager. She has 300 customer requests spread across emails, calls and chats, and a planning meeting at 11. She needs to know which ones to build first, and why. Here is what she did before the meeting.</p>
+<ol class="peel-steps">
+<li><h3>Install TriageHawk</h3><p>Open a terminal (Command Prompt on Windows) and type this.</p><pre><code>pip install triagehawk</code></pre><p class="peel-see"><b>You'll see:</b> A line that ends with &quot;Successfully installed triagehawk&quot;.</p><p class="peel-fix"><b>If it doesn't work:</b> If your computer says pip isn&#x27;t found, type <code>python -m pip install triagehawk</code> instead. It needs Python 3.10 or newer.</p></li>
+<li><h3>Try it on sample requests</h3><p>This ranks a set of made-up requests so you can see what you&#x27;ll get.</p><pre><code>triagehawk demo</code></pre><p class="peel-see"><b>You'll see:</b> A ranked list with P1 and P2 labels, the number each request should move, and the path to dashboard.html.</p><p class="peel-fix"><b>If it doesn't work:</b> If nothing happens, close the terminal, open a new one and try again.</p></li>
+<li><h3>Put your own requests in a file</h3><p>This writes a sample requests.csv. Replace its rows with your own requests, one per row, in the text column.</p><pre><code>triagehawk init</code></pre><p class="peel-see"><b>You'll see:</b> &quot;wrote ./requests.csv&quot; and a few settings files you can leave as they are.</p><p class="peel-fix"><b>If it doesn't work:</b> The other columns (customer, value, date and so on) are optional. Keep the column names from the sample file.</p></li>
+<li><h3>Rank your requests</h3><p>TriageHawk reads every request, finds the problem behind it, and ranks it.</p><pre><code>triagehawk run requests.csv</code></pre><p class="peel-see"><b>You'll see:</b> Your requests in priority order, each with its problem, the number it should move, and whether it is routine work or needs a person.</p><p class="peel-fix"><b>If it doesn't work:</b> If the list looks wrong, open requests.csv and check that each request sits in the text column.</p></li>
+<li><h3>Take it to the meeting</h3><p>Double-click dashboard.html in the triagehawk-report folder to open it in your browser.</p><p class="peel-see"><b>You'll see:</b> Charts and the ranked list on one page, ready to share on screen.</p></li>
+</ol>
+<p class="peel-end">At 11, Sana shows a ranked, explained plan instead of a long list, and the team spends the meeting deciding, not sorting.</p>
+</div>
+</section>
 <section class="gap band" id="problem"><div class="in">
 <div>
 <h2>Feedback tools collect requests. Nobody tells you which one moves a number.</h2>

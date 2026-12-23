@@ -1,0 +1,27 @@
+/* "How to use it": the beginner story on every Hawk site. Scoped to .peel so it can't change the rest of a page. */
+.peel{padding:44px 0;color:inherit}
+.peel .peel-in{max-width:860px;margin:0 auto;padding:0 20px}
+.peel .peel-kicker{font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;opacity:.72;margin:0 0 6px;font-weight:600}
+.peel h1,.peel h2{margin:0 0 10px;line-height:1.25;text-align:left}
+.peel .peel-lead{font-size:1.05rem;line-height:1.6;margin:0 0 18px;max-width:none}
+.peel ol.peel-steps{list-style:none;counter-reset:peel;margin:0;padding:0;display:grid;gap:12px}
+.peel ol.peel-steps>li{counter-increment:peel;position:relative;margin:0;border:1px solid color-mix(in srgb,currentColor 18%,transparent);border-radius:12px;padding:16px 18px 12px 62px;text-align:left;background:none}
+.peel ol.peel-steps>li::before{content:counter(peel);position:absolute;left:16px;top:14px;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1rem;background:color-mix(in srgb,currentColor 12%,transparent)}
+.peel h3{margin:4px 0 4px;font-size:1.06rem;line-height:1.35}
+.peel p{margin:6px 0;line-height:1.55}
+.peel pre{margin:8px 0;padding:10px 12px;border:0;border-radius:8px;overflow-x:auto;background:color-mix(in srgb,currentColor 9%,transparent);color:inherit;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre;box-shadow:none}
+.peel pre code{-webkit-user-select:all;user-select:all;background:none;border:0;padding:0;font:inherit;color:inherit}
+.peel p code{font:.92em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:color-mix(in srgb,currentColor 9%,transparent);border:0;border-radius:5px;padding:1px 5px;color:inherit;word-break:break-word}
+.peel .peel-see,.peel .peel-fix{font-size:.94rem}
+.peel .peel-fix{opacity:.85}
+.peel .peel-end{margin-top:18px;font-size:1.03rem;line-height:1.6}
+@media (max-width:560px){.peel{padding:32px 0}.peel ol.peel-steps>li{padding:14px 14px 10px 52px}.peel ol.peel-steps>li::before{left:12px;width:28px;height:28px}}
+/* Stand-alone guide pages for the browser apps (DeskHawk, ListHawk) */
+.peel-page{margin:0;font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#fbfbfa;color:#18201c}
+@media (prefers-color-scheme:dark){.peel-page{background:#0e1214;color:#e6ecea}}
+.peel-page a{color:inherit}
+.peel-top{display:flex;justify-content:space-between;align-items:center;gap:12px;max-width:860px;margin:0 auto;padding:16px 20px}
+.peel-top a{display:flex;align-items:center;gap:8px;text-decoration:none;font-size:1.05rem}
+.peel-top img{border-radius:6px}
+.peel-top .peel-open{border:1px solid currentColor;border-radius:999px;padding:6px 14px;font-size:.92rem}
+.peel-foot{max-width:860px;margin:0 auto;padding:8px 20px 40px;font-size:.92rem;opacity:.9}

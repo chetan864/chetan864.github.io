@@ -318,6 +318,7 @@ dl.gl dd{margin:4px 0 0;color:var(--soft);font-size:15px}
 .uc-sec .uc-src{font-size:.85rem;opacity:.8;margin-top:auto;padding-top:6px}
 .uc-sec .uc-note{font-size:.92rem;opacity:.85;margin-top:6px}
 </style>
+<link rel="stylesheet" href="/peel.css">
 </head>
 <body>
 
@@ -373,6 +374,22 @@ dl.gl dd{margin:4px 0 0;color:var(--soft);font-size:15px}
   </div>
 </header>
 
+<!-- How to use it: a beginner story, step by step -->
+<section id="how-to-use" class="peel" aria-labelledby="peel-h">
+<div class="peel-in">
+<p class="peel-kicker">New here? Start with this</p>
+<h2 id="peel-h">How to use it: Arjun&#x27;s first model check</h2>
+<p class="peel-lead">Arjun looks after his bank&#x27;s customer help chatbot. His manager wants to switch to a cheaper AI model and asks him one question: will customers get the same answers? Here is how he answered it, step by step, without sending anything outside the bank.</p>
+<ol class="peel-steps">
+<li><h3>Install AnswerHawk</h3><p>Open a terminal (Command Prompt on Windows) and type this.</p><pre><code>pip install answerhawk</code></pre><p class="peel-see"><b>You'll see:</b> A line that ends with &quot;Successfully installed answerhawk&quot;.</p><p class="peel-fix"><b>If it doesn't work:</b> If your computer says pip isn&#x27;t found, type <code>python -m pip install answerhawk</code> instead. It needs Python 3.10 or newer.</p></li>
+<li><h3>Watch it work on practice data</h3><p>This runs nine bank questions through two made-up models built into AnswerHawk. No real model and no internet are needed.</p><pre><code>answerhawk demo</code></pre><p class="peel-see"><b>You'll see:</b> Each question marked as the same, improved, needs a look, or changed, then a verdict and the path to a report.html file.</p><p class="peel-fix"><b>If it doesn't work:</b> If nothing happens, close the terminal, open a new one and try again, so it picks up the new install.</p></li>
+<li><h3>Make your own two files</h3><p>This writes a starter parity.yml (which old and new model to ask) and questions.csv (your real customer questions, one per row).</p><pre><code>answerhawk init</code></pre><p class="peel-see"><b>You'll see:</b> &quot;wrote ./parity.yml&quot; and &quot;wrote ./questions.csv&quot;. Open both in any text editor and fill them in.</p><p class="peel-fix"><b>If it doesn't work:</b> In questions.csv, put a word that must appear in the answer, such as &quot;penalty&quot;, in the must_include column. That is how AnswerHawk knows which facts matter.</p></li>
+<li><h3>Run the real check</h3><p>AnswerHawk asks both models every question and compares the answers.</p><pre><code>answerhawk compare parity.yml</code></pre><p class="peel-see"><b>You'll see:</b> A line for every question, a verdict such as &quot;Do not switch yet&quot;, and the path to report.html.</p><p class="peel-fix"><b>If it doesn't work:</b> &quot;no Ollama server at http://localhost:11434&quot; means the old model isn&#x27;t running. Start it (for Ollama, <code>ollama serve</code>) or fix its address in parity.yml.</p></li>
+<li><h3>Share the report</h3><p>Double-click report.html to open it in your browser, then send it to your team.</p><p class="peel-see"><b>You'll see:</b> Every changed answer, old and new side by side, with the reason it was flagged.</p></li>
+</ol>
+<p class="peel-end">Arjun walks into the meeting with a report that shows exactly which answers would change for customers, instead of a guess.</p>
+</div>
+</section>
 <section class="prob band" id="problem">
   <div class="in">
     <div>
