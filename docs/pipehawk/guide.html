@@ -49,7 +49,7 @@
 
   <main class="guide">
     <h1>PipeHawk user guide</h1>
-    <p class="meta">For PipeHawk 0.3.0 (free) and PipeHawk Pro 1.4. Last updated 23 December 2026.</p>
+    <p class="meta">For PipeHawk 0.3.0 (free) and PipeHawk Pro 1.5. Last updated 23 December 2026.</p>
 
     <nav class="toc" aria-label="Contents">
       <strong>Contents</strong>
@@ -63,6 +63,7 @@
         <li><a href="#custom">Teach it your own errors</a></li>
         <li><a href="#pro">Pro: history, dashboard and tickets</a></li>
         <li><a href="#alerts">Pro: Slack and Teams alerts</a></li>
+        <li><a href="#agents">Pro: fix, rerun and on-call agents</a></li>
         <li><a href="#enterprise">Enterprise: Jira, GitHub, PagerDuty and AI</a></li>
         <li><a href="#runbook">On-call runbook</a></li>
         <li><a href="#trouble">Troubleshooting</a></li>
@@ -79,7 +80,7 @@ pipehawk --version</pre>
     <p>To see the causes PipeHawk recognises out of the box (33 of them), run <code>pipehawk patterns</code>.</p>
 
     <h3>Bought Pro? Activate it</h3>
-    <pre>pip install pipehawk_pro-1.4.0-py3-none-any.whl
+    <pre>pip install pipehawk_pro-1.5.0-py3-none-any.whl
 pipehawk activate PHK1.your-key-from-the-email
 pipehawk license</pre>
     <p>The key is checked on your machine, with no activation server. Keep it private, like a password.</p>
@@ -274,7 +275,35 @@ pipehawk setup teams https://...webhook.office.com/...</pre></li>
     </ol>
     <p>Alerts are sent automatically by the Airflow callback. From the command line, add <code>--notify</code>: <code>pipehawk explain --dbt . --notify</code>. To turn one off, run its setup command without a URL, such as <code>pipehawk setup slack</code>. Webhook URLs must start with <code>https://</code>.</p>
 
-    <h2 id="enterprise">10. Enterprise: Jira, GitHub, PagerDuty and AI <span class="plan-tag">Enterprise</span></h2>
+    <h2 id="agents">10. Pro: fix, rerun and on-call agents <span class="plan-tag">Pro</span></h2>
+    <p>Three agents take you from the explanation to a fixed pipeline. <b>Each one only suggests until you switch it on</b>, and even then it acts only when you run it. See where each one stands with <code>pipehawk agents</code>.</p>
+    <p>First, tell PipeHawk once where your code is (for dbt it finds the project by itself):</p>
+    <pre>pipehawk agents repo /path/to/your/pipelines-repo</pre>
+
+    <h3>Fix agent: a draft fix to review</h3>
+    <ol>
+      <li><code>pipehawk fix 12</code> shows a small patch and what to check before you approve it. It saves <code>fix.patch</code> and <code>PR.md</code> in <code>~/.pipehawk/fixes/12/</code>. Your code is not changed.</li>
+      <li><code>pipehawk fix 12 --branch</code> also commits it on a new local branch, <code>pipehawk/fix-12-...</code>, without touching your checkout.</li>
+      <li>To open a <b>draft</b> pull request: switch it on once with <code>pipehawk agents fix pr</code>, set <code>pipehawk setup github --repo owner/name</code> and a token in <code>PIPEHAWK_GITHUB_TOKEN</code>, then run <code>pipehawk fix 12 --open-pr</code>. For GitHub Enterprise: <code>pipehawk agents github-api https://github.example.com/api/v3</code>.</li>
+    </ol>
+    <p><b>What it fixes:</b> a longer <code>execution_timeout</code> (doubled, up to 24 hours), retries for short outages (connection refused, rate limits, locks, Delta conflicts, killed tasks), a sensor in reschedule mode with a longer timeout, more Spark executor memory, a higher <code>spark.driver.maxResultSize</code>, broadcast joins off, Spark skew join handling on, and a dbt <code>ref()</code> with a typo. Wrong passwords, missing permissions and bad data get advice instead of a code change, on purpose.</p>
+    <p><b>Enterprise:</b> <code>pipehawk fix 12 --ai</code> asks your own AI provider for a patch when no recipe fits. Allow it first with <code>pipehawk agents fix-ai-code on</code>. Only the one file it would change is sent, with secrets removed.</p>
+    <p><b>Every patch is checked:</b> it is refused if it edits workflow files, secrets, keys or <code>profiles.yml</code>, or adds a link, something that looks like a secret, a command that can destroy data, or (for AI patches) code that runs commands or calls the network. Text from your log is made harmless in the pull request: no links, no @mentions, no "closes #12". It never merges and never pushes to your main branch.</p>
+
+    <h3>Rerun agent: rerun only what failed, after approval</h3>
+    <ol>
+      <li><code>pipehawk rerun 12</code> shows exactly what it would rerun, and the command to do it by hand. Nothing runs.</li>
+      <li>Someone approves: <code>pipehawk approve 12</code>, or the fix agent's draft pull request is merged.</li>
+      <li>Switch reruns on once with <code>pipehawk agents rerun on</code>, then run <code>pipehawk rerun 12 --go</code>.</li>
+    </ol>
+    <p><b>Airflow:</b> set <code>pipehawk agents airflow-url https://your-airflow</code> and the same <code>PIPEHAWK_AIRFLOW_*</code> login as for <code>explain --airflow-url</code>. It does a dry run first and stops if more than the one failed task would be cleared. <b>dbt:</b> runs <code>dbt build --select MODEL</code> in the project (<code>pipehawk agents dbt-command PATH</code> if dbt isn't on your path). <b>Databricks:</b> repairs that run, rerunning only the failed task, with <code>PIPEHAWK_DATABRICKS_HOST</code> and <code>PIPEHAWK_DATABRICKS_TOKEN</code>. Add <code>--downstream</code> to include the tasks after it. It stops after 2 reruns for one incident (<code>pipehawk agents max-reruns N</code>, up to 5). When a rerun passes, the incident is marked fixed and Slack or Teams is told.</p>
+
+    <h3>On-call agent: the morning summary</h3>
+    <p><code>pipehawk oncall</code> lists the last 12 hours' failures, most important first: stale dashboards count most, then blocked downstream tasks, still open, seen before, and causes PipeHawk didn't recognise. Each line ends with the next step. It saves the summary in <code>~/.pipehawk/oncall/</code>. Use <code>--since 16h</code> for another window. To post it to Slack or Teams, switch it on with <code>pipehawk agents oncall post</code> and run <code>pipehawk oncall --post</code>. To get it every morning, run these at 8 a.m. from cron or a small Airflow DAG:</p>
+    <pre>pipehawk explain --airflow-url https://your-airflow --all-dags --since 12h
+pipehawk oncall --post</pre>
+
+    <h2 id="enterprise">11. Enterprise: Jira, GitHub, PagerDuty and AI <span class="plan-tag">Enterprise</span></h2>
     <p>Secrets always go in environment variables, never in PipeHawk's settings file.</p>
     <h3>Jira</h3>
     <pre>pipehawk setup jira --url https://mycompany.atlassian.net --email me@mycompany.com --project DATA
@@ -315,22 +344,23 @@ pipehawk chat "load_orders" --show-context (see exactly what would be sent, and 
 
     <p>In the dashboard's Ask box, Enterprise users also get a ready-to-copy <code>pipehawk chat</code> command for the question they typed.</p>
 
-    <h2 id="runbook">11. On-call runbook</h2>
+    <h2 id="runbook">12. On-call runbook</h2>
     <p>A simple routine for whoever is on call when a pipeline fails.</p>
     <ol>
+      <li><b>Start of the shift?</b> With Pro, <code>pipehawk oncall</code> shows the night's failures, most important first (section 10).</li>
       <li><b>Read the explanation.</b> It's in the failed task's Airflow log, or in Slack or Teams with Pro. No callback yet? Run <code>pipehawk explain</code> with your log, Airflow or dbt source.</li>
       <li><b>Check the evidence line.</b> Does it match what you see? If confidence is low, start from that line in the full log.</li>
       <li><b>Unknown error?</b> Run <code>pipehawk brief</code> with the same source, read the result, and give it to your AI assistant (section 3). With Pro, use <b>Copy brief for AI</b> in the dashboard. Check any fix it suggests before you apply it.</li>
       <li><b>Check History</b> (Pro). If it says "seen before", try the saved fix first.</li>
       <li><b>Check the blast radius</b> (Pro). Tell the owners of affected models or dashboards that their data may be stale.</li>
-      <li><b>Apply the fix</b>, then clear or re-run the task.</li>
+      <li><b>Apply the fix</b>, then clear or re-run the task. With Pro, <code>pipehawk fix &lt;id&gt;</code> drafts the change for review, and after approval <code>pipehawk rerun &lt;id&gt; --go</code> reruns only the failed task (section 10).</li>
       <li><b>Check it's marked fixed:</b> automatic with <code>on_success_callback</code> or a dbt re-run; otherwise <code>pipehawk fixed &lt;id&gt;</code>.</li>
       <li><b>Save what worked:</b> <code>pipehawk note &lt;id&gt; "what you did"</code>. The next person gets it for free.</li>
       <li><b>Needs follow-up work?</b> <code>pipehawk ticket &lt;id&gt;</code> for a draft, or <code>--to jira</code> or <code>--to github</code> with Enterprise.</li>
       <li><b>Same unknown error twice?</b> Add a custom pattern (section 7) so PipeHawk recognises it from now on.</li>
     </ol>
 
-    <h2 id="trouble">12. Troubleshooting</h2>
+    <h2 id="trouble">13. Troubleshooting</h2>
     <div class="tablebox">
       <table class="ref">
         <thead><tr><th style="width: 36%">You see</th><th style="width: 64%">What to do</th></tr></thead>
@@ -353,7 +383,7 @@ pipehawk chat "load_orders" --show-context (see exactly what would be sent, and 
     </div>
     <p>Still stuck? Email <a href="mailto:chetan.vs9202@gmail.com">chetan.vs9202@gmail.com</a> with the command you ran and the output. Remove passwords and keys first.</p>
 
-    <h2 id="commands">13. Command reference</h2>
+    <h2 id="commands">14. Command reference</h2>
     <div class="tablebox">
       <table class="ref cmds">
         <thead><tr><th style="width: 40%">Command</th><th style="width: 60%">What it does</th></tr></thead>
@@ -382,6 +412,11 @@ pipehawk chat "load_orders" --show-context (see exactly what would be sent, and 
           <tr><td>pipehawk setup jira|github|pagerduty|auto-ticket|ai</td><td>Enterprise connections</td></tr>
           <tr><td>pipehawk chat ["question"] [--show-context]</td><td>Ask an AI about your failures (Enterprise)</td></tr>
           <tr><td>pipehawk test-notify</td><td>Send a test alert (Pro)</td></tr>
+          <tr><td>pipehawk agents [AGENT MODE]</td><td>Show or switch on the agents: <code>fix suggest|pr</code>, <code>rerun suggest|on</code>, <code>oncall suggest|post</code>, <code>fix-ai-code off|on</code>; or set <code>repo</code>, <code>airflow-url</code>, <code>dbt-command</code>, <code>github-api</code>, <code>max-reruns</code> (Pro)</td></tr>
+          <tr><td>pipehawk fix ID [--branch] [--open-pr] [--ai]</td><td>Draft a fix to review; local branch; draft pull request; AI patch (Enterprise) (Pro)</td></tr>
+          <tr><td>pipehawk approve ID [--by NAME]</td><td>Approve an incident's fix, or a plain rerun (Pro)</td></tr>
+          <tr><td>pipehawk rerun ID [--go] [--downstream]</td><td>Show, or run, a rerun of only the failed task (Pro)</td></tr>
+          <tr><td>pipehawk oncall [--since 12h] [--post] [--json]</td><td>Morning summary of failures, most important first (Pro)</td></tr>
         </tbody>
       </table>
     </div>
