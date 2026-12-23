@@ -90,6 +90,7 @@
 <li><h3>Save the failed task&#x27;s log</h3><p>In Airflow, open the failed task, go to its Log tab, copy everything and save it as failed.log.</p><p class="peel-see"><b>You'll see:</b> A plain text file on your computer.</p><p class="peel-fix"><b>Tip:</b> Pick the attempt that failed. The last attempt is usually the right one.</p></li>
 <li><h3>Ask PipeHawk why it failed</h3><p>Type this in the folder where you saved the file.</p><pre><code>pipehawk explain failed.log</code></pre><p class="peel-see"><b>You'll see:</b> What went wrong, why, numbered steps to fix it, and the exact log line it found.</p><p class="peel-fix"><b>If it doesn't work:</b> &quot;No error found in this log&quot; means this attempt didn&#x27;t fail. Copy the log of the failed attempt instead.</p></li>
 <li><h3>For a failed dbt run</h3><p>Point PipeHawk at your dbt project folder after the run.</p><pre><code>pipehawk explain --dbt path/to/your-dbt-project</code></pre><p class="peel-see"><b>You'll see:</b> The same What, Why and Fix for each failed model or test.</p><p class="peel-fix"><b>If it doesn't work:</b> &quot;No run_results.json found&quot; means dbt hasn&#x27;t run in that folder yet. Run dbt first, then try again.</p></li>
+<li><h3>Still stuck? Ask an AI assistant, without pasting the whole log</h3><p>If PipeHawk doesn&#x27;t know the error, make a short brief of the log and paste that into your AI assistant.</p><pre><code>pipehawk brief failed.log &gt; brief.txt</code></pre><p class="peel-see"><b>You'll see:</b> A small text file: the likely cause, the lines around the error, and repeated lines folded into one with a count. A short log is kept whole.</p><p class="peel-fix"><b>Before you share it:</b> Passwords and keys are removed and personal data is hidden, but masking can miss things, so read it first. This needs PipeHawk 0.3.0 or newer.</p></li>
 </ol>
 <p class="peel-end">Ravi posts the cause and the fix in the team chat in a few minutes. Emails, phone numbers and ID numbers in the log are hidden in PipeHawk&#x27;s output by default.</p>
 </div>
@@ -130,11 +131,15 @@ default_args = {
         </div>
         <div>
           <h3>Personal data masked</h3>
-          <p>Use <code>--mask</code> to hide emails, phone numbers, card numbers, PAN, Aadhaar and SSNs before anything is shown or shared.</p>
+          <p>Emails, phone numbers, card numbers, PAN, Aadhaar and SSNs are hidden by default, before anything is shown or shared.</p>
+        </div>
+        <div>
+          <h3>Ask AI without sending the whole log</h3>
+          <p><code>pipehawk brief</code> folds repeated lines into patterns, errors first, so your AI assistant reads about 2,000 tokens instead of the full log. Passwords and keys are removed, and log lines that read like orders to an AI are flagged.</p>
         </div>
         <div>
           <h3>Teach it your own errors</h3>
-          <p>28 common causes are built in: logins, missing modules, missing tables and columns, out of memory, timeouts and more. Add your team's own in a small JSON file.</p>
+          <p>33 common causes are built in: logins, missing modules, missing tables and columns, out of memory, timeouts and more. Add your team's own in a small JSON file.</p>
         </div>
       </div>
     </section>
@@ -179,6 +184,7 @@ default_args = {
             <li>Explanations for Airflow and dbt failures</li>
             <li>Log file, log folder, Airflow REST API and dbt run results</li>
             <li>Automatic Airflow failure callback</li>
+            <li>Short, safe log briefs for your AI assistant</li>
             <li>JSON output and custom error patterns</li>
             <li>Personal data masking</li>
             <li>MIT licence</li>
@@ -242,12 +248,16 @@ default_args = {
         <p>No. It reads logs on your machine and matches them with built-in rules. It never sends logs, usage data or your licence key to us, and the licence check runs offline. Pro and Enterprise send messages only to services you set up yourself, such as your Slack, Teams, Jira, GitHub or PagerDuty, using your own credentials. AI explanations are off unless you switch them on with your own AI provider key.</p>
       </details>
       <details>
+        <summary>Is it safe to give a PipeHawk brief to an AI assistant?</summary>
+        <p>It is safer than pasting the raw log, but not risk-free. PipeHawk makes the brief on your machine and calls no AI itself. It removes passwords and keys, hides personal data, marks the log text as evidence rather than instructions, and flags lines that read like orders. It can miss things, so read the brief before sharing it, and don't let an assistant run commands from a log unchecked.</p>
+      </details>
+      <details>
         <summary>Which tools does it support?</summary>
         <p>dbt Core, on its own or run from Airflow (it reads target/run_results.json and manifest.json), and Apache Airflow 2 and 3, including self-hosted Airflow. For dbt Cloud, download a run's artifacts and point PipeHawk at them. Support for other schedulers will be added based on what customers ask for.</p>
       </details>
       <details>
         <summary>How accurate are the explanations?</summary>
-        <p>For the 28 built-in causes and your own patterns, PipeHawk shows the exact log lines it matched, so you can check its reasoning. When it doesn't recognise an error, it says so instead of guessing. Always check a suggested fix before applying it.</p>
+        <p>For the 33 built-in causes and your own patterns, PipeHawk shows the exact log lines it matched, so you can check its reasoning. When it doesn't recognise an error, it says so instead of guessing. Always check a suggested fix before applying it.</p>
       </details>
       <details>
         <summary>How do I install Pro after buying?</summary>

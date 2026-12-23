@@ -23,3 +23,10 @@
 .switch button:focus-visible { outline: 2px solid var(--amber); outline-offset: -2px; }
 .steps li { min-width: 0; }
 .steps pre { overflow-x: auto; max-width: 100%; }
+
+/* phones: long commands scroll inside their box instead of widening the page */
+.peel .peel-steps li, .peel .peel-steps li > * { min-width: 0; }
+.peel .peel-steps { grid-template-columns: minmax(0, 1fr); }
+.peel .peel-steps pre { max-width: 100%; overflow-x: auto; }
+@media (max-width: 700px) { .bar, .bar nav { flex-wrap: wrap; } }
+@media (min-width: 701px) { .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
