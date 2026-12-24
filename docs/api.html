@@ -1,0 +1,196 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark">
+<title>Hawk APIs: use every Hawk tool inside your own systems</title><meta name="description" content="Connect TokenHawk, PipeHawk, ParityHawk, PriceHawk, AnswerHawk, TriageHawk, PrivacyHawk and Gate to your own systems with a private API that runs on your own computers.">
+<link rel="stylesheet" href="/peel.css"><style>.api h2{margin:0 0 4px;font-size:1.3rem}.api h3{font-size:1rem;margin:14px 0 2px}.api p{margin:4px 0 10px}.api pre,.rb-main pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:10px 12px;border-radius:8px;color:inherit;background:color-mix(in srgb,currentColor 9%,transparent);font:13.5px/1.55 ui-monospace,Menlo,Consolas,monospace;margin:6px 0}.api summary{cursor:pointer;padding:8px 0;font-weight:600}.tw{overflow-x:auto}.api table{border-collapse:collapse;width:100%;font-size:.94rem}.api td,.api th{text-align:left;padding:7px 12px 7px 0;border-top:1px solid color-mix(in srgb,currentColor 16%,transparent);vertical-align:top}.api code{font-size:.92em;color:inherit}.api td:nth-child(2) code{white-space:nowrap}.api td:first-child{min-width:86px}</style></head><body class="peel-page">
+<div class="peel-top"><a href="/"><b>The Hawk family</b></a><a class="peel-open" href="mailto:chetan.vs9202@gmail.com?subject=Hawk%20API">Ask us</a></div>
+<main class="rb-main"><h1>Use every Hawk tool inside your own systems</h1>
+<p>Your teams already work in a scheduler, a help desk, a store or a release pipeline. With a Hawk API, those systems ask the question and get the answer, so nobody has to open another tool.</p>
+<p>Each API runs on your own computer or server. Your data isn't sent to us, and no AI model is called.</p>
+<section class="peel" id="how-to-use" aria-labelledby="peel-h" style="padding:20px 0 28px"><h2 id="peel-h">How to use it: Neha connects PrivacyHawk in ten minutes</h2><p class="peel-lead">Neha looks after a sign-up form. People keep typing PANs into the comments box, and she wants to catch them before they are saved.</p><ol class="peel-steps">
+<li><h3>Install the tool</h3><pre><code>pip install "git+https://github.com/chetan864/privacyhawk"</code></pre><p class="peel-see"><b>You'll see:</b> a line that starts with "Successfully installed".</p><p class="peel-fix"><b>If it doesn't work:</b> PrivacyHawk needs Python 3.11 or newer, and this command needs Git.</p></li>
+<li><h3>Start the API</h3><pre><code>privacyhawk api</code></pre><p class="peel-see"><b>You'll see:</b> an address, and a long token for this run. The token is the password. Keep this window open.</p><p class="peel-fix"><b>If it doesn't work:</b> if the port is taken, add <code>--port 9000</code>.</p></li>
+<li><h3>Ask it something</h3><p>In a second terminal (Mac or Linux), with your own token:</p><pre><code>curl http://127.0.0.1:8707/v1/check-text \
+  -H "Authorization: Bearer YOUR-TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"text": "My PAN is ABCPK1234F"}'</code></pre><p class="peel-see"><b>You'll see:</b> <code>"found": true</code>, the label "PAN", and the value masked as <code>XXXXXXXX4F</code>.</p><p class="peel-fix"><b>If it doesn't work:</b> the message in <code>error</code> says what to change.</p></li>
+<li><h3>Call it from your own code</h3><p>Neha's developer added one call before the form saves. When <code>found</code> is true, the form asks the person to remove the number.</p></li></ol></section>
+<h2>The tools</h2>
+<p>These APIs are new in the versions below. If <code>pip install</code> from PyPI gives you an older one, use the GitHub command shown under each tool.</p>
+<p><a href="#tokenhawk" style="text-decoration:underline">TokenHawk</a> 0.6.1 · <a href="#pipehawk" style="text-decoration:underline">PipeHawk</a> 0.4.1 · <a href="#parityhawk" style="text-decoration:underline">ParityHawk</a> 0.3.1 · <a href="#pricehawk" style="text-decoration:underline">PriceHawk</a> 0.1.1 · <a href="#answerhawk" style="text-decoration:underline">AnswerHawk</a> 0.9.1 · <a href="#triagehawk" style="text-decoration:underline">TriageHawk</a> 0.7.2 · <a href="#privacyhawk" style="text-decoration:underline">PrivacyHawk</a> 0.3.3 · <a href="#gate" style="text-decoration:underline">PrivacyHawk Gate</a> 0.3.2</p>
+<article class="rb api" id="tokenhawk"><h2><a href="/">TokenHawk</a></h2><p>Your gateway or app records what each AI call cost, in any language, and hears when a budget is used up.</p>
+<details><summary>Set it up and see a real answer</summary><h3>Install</h3><pre><code>pip install "git+https://github.com/chetan864/chetan864.github.io"</code></pre><h3>Start</h3><pre><code>tokenhawk api</code></pre>
+<h3>Call it</h3><pre><code>curl http://127.0.0.1:8701/v1/calls \
+  -H "Authorization: Bearer YOUR-TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{&quot;provider&quot;: &quot;openai&quot;, &quot;model&quot;: &quot;gpt-4o-mini&quot;, &quot;input_tokens&quot;: 1200, &quot;output_tokens&quot;: 300, &quot;tag&quot;: &quot;support-bot&quot;, &quot;customer&quot;: &quot;acme&quot;}'</code></pre><h3>What comes back</h3><pre><code>{
+  &quot;budgets&quot;: [],
+  &quot;over&quot;: false,
+  &quot;stop_calls&quot;: false,
+  &quot;recorded&quot;: true,
+  &quot;cost_usd&quot;: 0.00036,
+  &quot;priced&quot;: true
+}</code></pre></details>
+<div class="tw"><table><thead><tr><th>Type</th><th>Address</th><th>What it does</th></tr></thead><tbody><tr><td><code>POST</code></td><td><code>/v1/calls</code></td><td>Record one AI call you made. Send token counts only, never the prompt</td></tr><tr><td><code>POST</code></td><td><code>/v1/price</code></td><td>What a call would cost. Records nothing</td></tr><tr><td><code>GET</code></td><td><code>/v1/report</code></td><td>Cost by model, tag, customer, provider or day</td></tr><tr><td><code>GET</code></td><td><code>/v1/budget</code></td><td>Budgets, what is spent, and whether to stop calling</td></tr></tbody></table></div></article><article class="rb api" id="pipehawk"><h2><a href="/pipehawk/">PipeHawk</a></h2><p>Your scheduler or chat bot sends the log of a failed run and gets back the cause and the fix.</p>
+<details><summary>Set it up and see a real answer</summary><h3>Install</h3><pre><code>pip install "git+https://github.com/chetan864/pipehawk"</code></pre><h3>Start</h3><pre><code>pipehawk api</code></pre>
+<h3>Call it</h3><pre><code>curl http://127.0.0.1:8702/v1/explain \
+  -H "Authorization: Bearer YOUR-TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{&quot;log&quot;: &quot;ERROR - Task failed\nModuleNotFoundError: No module named &#x27;\&#x27;&#x27;pandas&#x27;\&#x27;&#x27;&quot;, &quot;dag_id&quot;: &quot;daily_sales&quot;, &quot;task_id&quot;: &quot;load_orders&quot;, &quot;source&quot;: &quot;airflow&quot;}'</code></pre><h3>What comes back</h3><pre><code>{
+  &quot;name&quot;: &quot;load_orders&quot;,
+  &quot;title&quot;: &quot;Python package is not installed&quot;,
+  &quot;cause&quot;: &quot;The code imports &#x27;pandas&#x27;, but that package is not installed where the task runs (the worker, the Docker image or the virtualenv).&quot;,
+  &quot;fix&quot;: [
+    &quot;Add the package to requirements.txt (or the Docker image) used by the workers.&quot;,
+    &quot;Redeploy the workers, then clear the task to re-run it.&quot;,
+    &quot;If it is your own module, check it is inside the dags/ or plugins/ folder.&quot;
+  ],
+  &quot;confidence&quot;: &quot;high&quot;
+}</code></pre></details>
+<div class="tw"><table><thead><tr><th>Type</th><th>Address</th><th>What it does</th></tr></thead><tbody><tr><td><code>POST</code></td><td><code>/v1/explain</code></td><td>Why a run failed and how to fix it, from its log text</td></tr><tr><td><code>POST</code></td><td><code>/v1/brief</code></td><td>A short, masked version of a long log, to read or hand to an assistant</td></tr><tr><td><code>POST</code></td><td><code>/v1/rank</code></td><td>Which dbt models make your run slow, from dbt&#x27;s own run files</td></tr><tr><td><code>GET</code></td><td><code>/v1/patterns</code></td><td>Every failure PipeHawk knows</td></tr></tbody></table></div></article><article class="rb api" id="parityhawk"><h2><a href="/parityhawk/">ParityHawk</a></h2><p>Your migration job asks whether the new table matches the old one, and stops if it doesn&#x27;t.</p>
+<details><summary>Set it up and see a real answer</summary><h3>Install</h3><pre><code>pip install "git+https://github.com/chetan864/parityhawk"</code></pre><h3>Start</h3><pre><code>parityhawk api --pairs ./pairs</code></pre>
+<h3>Call it</h3><pre><code>curl http://127.0.0.1:8703/v1/compare-rows \
+  -H "Authorization: Bearer YOUR-TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{&quot;key&quot;: &quot;id&quot;, &quot;old&quot;: [{&quot;id&quot;: 1, &quot;amount&quot;: 10.0}, {&quot;id&quot;: 2, &quot;amount&quot;: 5.55}], &quot;new&quot;: [{&quot;id&quot;: 1, &quot;amount&quot;: 10.0}, {&quot;id&quot;: 2, &quot;amount&quot;: 5.56}]}'</code></pre><h3>What comes back</h3><pre><code>{
+  &quot;verdict&quot;: &quot;EXPLAINED&quot;,
+  &quot;differences&quot;: {
+    &quot;rows_different&quot;: 1,
+    &quot;missing_in_new&quot;: 0
+  },
+  &quot;groups&quot;: [
+    {
+      &quot;column&quot;: &quot;amount&quot;,
+      &quot;title&quot;: &quot;Rounding&quot;,
+      &quot;cause&quot;: &quot;The old and new systems round at different steps (for example per line vs on the total).&quot;,
+      &quot;rows&quot;: 1
+    }
+  ]
+}</code></pre></details>
+<div class="tw"><table><thead><tr><th>Type</th><th>Address</th><th>What it does</th></tr></thead><tbody><tr><td><code>POST</code></td><td><code>/v1/compare-rows</code></td><td>Compare two small sets of rows you send</td></tr><tr><td><code>GET</code></td><td><code>/v1/pairs</code></td><td>The pair files the owner put in the --pairs folder</td></tr><tr><td><code>POST</code></td><td><code>/v1/compare</code></td><td>Run one of those pair files and get the verdict</td></tr><tr><td><code>GET</code></td><td><code>/v1/patterns</code></td><td>Every difference ParityHawk can explain</td></tr></tbody></table></div></article><article class="rb api" id="pricehawk"><h2><a href="/pricehawk/">PriceHawk</a></h2><p>Your store or ERP logs prices and checks a sale before it goes live. Prices are in rupees.</p>
+<details><summary>Set it up and see a real answer</summary><h3>Install</h3><pre><code>pip install "git+https://github.com/chetan864/pricehawk"</code></pre><h3>Start</h3><pre><code>pricehawk api</code></pre>
+<h3>Call it</h3><pre><code>curl http://127.0.0.1:8704/v1/precheck \
+  -H "Authorization: Bearer YOUR-TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{&quot;starts&quot;: &quot;2027-01-15&quot;, &quot;prices&quot;: [{&quot;sku&quot;: &quot;TSHIRT-RED&quot;, &quot;price&quot;: 399, &quot;compare_at&quot;: 499}]}'</code></pre><h3>What comes back</h3><pre><code>{
+  &quot;counts&quot;: {
+    &quot;inflated&quot;: 0,
+    &quot;needs fix&quot;: 0,
+    &quot;fine&quot;: 1,
+    &quot;no discount shown&quot;: 0
+  },
+  &quot;listings&quot;: [
+    {
+      &quot;sku&quot;: &quot;TSHIRT-RED&quot;,
+      &quot;status&quot;: &quot;fine&quot;,
+      &quot;reason&quot;: &quot;&#x27;Was ₹499&#x27; matches the lowest price in the 30 days before 15 Jan. (Only 22 of 30 days known. The rule doesn&#x27;t say what to do for shorter histories, so this is the lowest price since the first record.)&quot;,
+      &quot;suggested_compare_at&quot;: null
+    }
+  ]
+}</code></pre></details>
+<div class="tw"><table><thead><tr><th>Type</th><th>Address</th><th>What it does</th></tr></thead><tbody><tr><td><code>POST</code></td><td><code>/v1/prices</code></td><td>Log the prices your store shows now</td></tr><tr><td><code>GET</code></td><td><code>/v1/check</code></td><td>Check every discount shown against the 30-day prior price</td></tr><tr><td><code>POST</code></td><td><code>/v1/precheck</code></td><td>Check a planned sale before it goes live</td></tr><tr><td><code>GET</code></td><td><code>/v1/prior</code></td><td>The legal &#x27;was&#x27; price for one product</td></tr><tr><td><code>GET</code></td><td><code>/v1/verify</code></td><td>Check that the price log hasn&#x27;t been changed</td></tr></tbody></table></div></article><article class="rb api" id="answerhawk"><h2><a href="/answerhawk/">AnswerHawk</a></h2><p>Your release pipeline sends old and new answers and stops the release if the new model gets facts wrong.</p>
+<details><summary>Set it up and see a real answer</summary><h3>Install</h3><pre><code>pip install "git+https://github.com/chetan864/answerhawk-core"</code></pre><h3>Start</h3><pre><code>answerhawk api</code></pre>
+<h3>Call it</h3><pre><code>curl http://127.0.0.1:8705/v1/compare \
+  -H "Authorization: Bearer YOUR-TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{&quot;region&quot;: &quot;IN&quot;, &quot;answers&quot;: [{&quot;question&quot;: &quot;What is the FD rate for one year?&quot;, &quot;old_answer&quot;: &quot;The rate is 7.1% a year.&quot;, &quot;new_answer&quot;: &quot;The rate is 7.5% a year.&quot;, &quot;must_include&quot;: &quot;7.1%&quot;}]}'</code></pre><h3>What comes back</h3><pre><code>{
+  &quot;verdict&quot;: &quot;DRIFT&quot;,
+  &quot;answers&quot;: [
+    {
+      &quot;id&quot;: &quot;q1&quot;,
+      &quot;status&quot;: &quot;CHANGED&quot;,
+      &quot;reasons&quot;: [
+        &quot;Figures changed: old says 7.1%, new says 7.5%&quot;,
+        &quot;New answer is missing a required fact: \&quot;7.1%\&quot;&quot;
+      ]
+    }
+  ]
+}</code></pre></details>
+<div class="tw"><table><thead><tr><th>Type</th><th>Address</th><th>What it does</th></tr></thead><tbody><tr><td><code>POST</code></td><td><code>/v1/compare</code></td><td>Does the new model still give the right answers? Send old and new answers</td></tr><tr><td><code>POST</code></td><td><code>/v1/scan</code></td><td>Check text for prompt injection before it reaches your AI model</td></tr></tbody></table></div></article><article class="rb api" id="triagehawk"><h2><a href="/triagehawk/">TriageHawk</a></h2><p>Your help desk or CRM sends requests and gets them back ranked, each with its problem and KPI.</p>
+<details><summary>Set it up and see a real answer</summary><h3>Install</h3><pre><code>pip install "git+https://github.com/chetan864/triagehawk-core"</code></pre><h3>Start</h3><pre><code>triagehawk api</code></pre>
+<h3>Call it</h3><pre><code>curl http://127.0.0.1:8706/v1/triage \
+  -H "Authorization: Bearer YOUR-TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{&quot;region&quot;: &quot;IN&quot;, &quot;requests&quot;: [{&quot;id&quot;: &quot;1&quot;, &quot;customer&quot;: &quot;Acme&quot;, &quot;text&quot;: &quot;The export takes 3 hours every day and we miss our deadline&quot;}, {&quot;id&quot;: &quot;2&quot;, &quot;customer&quot;: &quot;Beta&quot;, &quot;text&quot;: &quot;Please add dark mode&quot;}]}'</code></pre><h3>What comes back</h3><pre><code>{
+  &quot;requests&quot;: [
+    {
+      &quot;rank&quot;: 1,
+      &quot;id&quot;: &quot;1&quot;,
+      &quot;label&quot;: &quot;P2&quot;,
+      &quot;problem&quot;: &quot;Unclear ask in a Hawk: The export takes 3 hours every day and we miss our deadline&quot;,
+      &quot;kpi&quot;: &quot;Customers affected&quot;,
+      &quot;route&quot;: &quot;users&quot;
+    },
+    {
+      &quot;rank&quot;: 2,
+      &quot;id&quot;: &quot;2&quot;,
+      &quot;label&quot;: &quot;P3&quot;,
+      &quot;problem&quot;: &quot;New feature asked for in a Hawk: Please add dark mode&quot;,
+      &quot;kpi&quot;: &quot;Customers asking for it, then weekly use after release&quot;,
+      &quot;route&quot;: &quot;users&quot;
+    }
+  ]
+}</code></pre></details>
+<div class="tw"><table><thead><tr><th>Type</th><th>Address</th><th>What it does</th></tr></thead><tbody><tr><td><code>POST</code></td><td><code>/v1/triage</code></td><td>Rank requests: the problem, the KPI, the route and the priority of each</td></tr><tr><td><code>GET</code></td><td><code>/v1/rules</code></td><td>The rules behind the ranking</td></tr></tbody></table></div></article><article class="rb api" id="privacyhawk"><h2><a href="/privacyhawk/">PrivacyHawk</a></h2><p>Your forms, pipelines or data catalogue find personal data as it arrives. Values always come back masked.</p>
+<details><summary>Set it up and see a real answer</summary><h3>Install</h3><pre><code>pip install "git+https://github.com/chetan864/privacyhawk"</code></pre><h3>Start</h3><pre><code>privacyhawk api --source crm=./exports/crm</code></pre>
+<h3>Call it</h3><pre><code>curl http://127.0.0.1:8707/v1/check-text \
+  -H "Authorization: Bearer YOUR-TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{&quot;text&quot;: &quot;Call me on 98765 43210 or asha@example.in&quot;, &quot;region&quot;: &quot;both&quot;}'</code></pre><h3>What comes back</h3><pre><code>{
+  &quot;found&quot;: true,
+  &quot;personal_data&quot;: [
+    {
+      &quot;label&quot;: &quot;Email address&quot;,
+      &quot;sensitivity&quot;: &quot;medium&quot;,
+      &quot;laws&quot;: [
+        &quot;IN&quot;,
+        &quot;EU&quot;,
+        &quot;US&quot;,
+        &quot;UK&quot;
+      ],
+      &quot;masked&quot;: [
+        &quot;a***@example.in&quot;
+      ]
+    },
+    {
+      &quot;label&quot;: &quot;Indian mobile number&quot;,
+      &quot;sensitivity&quot;: &quot;medium&quot;,
+      &quot;laws&quot;: [
+        &quot;IN&quot;
+      ],
+      &quot;masked&quot;: [
+        &quot;XXXXX XX210&quot;
+      ]
+    }
+  ]
+}</code></pre></details>
+<div class="tw"><table><thead><tr><th>Type</th><th>Address</th><th>What it does</th></tr></thead><tbody><tr><td><code>POST</code></td><td><code>/v1/check-text</code></td><td>Find personal data in a piece of text</td></tr><tr><td><code>POST</code></td><td><code>/v1/check-rows</code></td><td>Find personal data in rows you send, with the law and a suggested fix</td></tr><tr><td><code>GET</code></td><td><code>/v1/sources</code></td><td>The sources the owner allowed with --source</td></tr><tr><td><code>POST</code></td><td><code>/v1/scan</code></td><td>Scan one of those sources</td></tr><tr><td><code>GET</code></td><td><code>/v1/kinds</code></td><td>Every kind of personal data it recognises</td></tr></tbody></table></div></article><article class="rb api" id="gate"><h2><a href="/privacyhawk/gate/">PrivacyHawk Gate</a></h2><p>Your scheduler asks whether a job may run in a country, before it starts.</p>
+<details><summary>Set it up and see a real answer</summary><h3>Install</h3><p>Gate comes with PrivacyHawk Pro and Enterprise. Write to us after you buy and we send it. The check needs Pro. The device list needs Enterprise.</p><h3>Start</h3><pre><code>privacyhawk-gate api --plan plan.toml --devices /shared/pcs</code></pre>
+<h3>Call it</h3><pre><code>curl http://127.0.0.1:8708/v1/check \
+  -H "Authorization: Bearer YOUR-TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{&quot;job&quot;: &quot;daily_payments&quot;}'</code></pre><h3>What comes back</h3><pre><code>{
+  &quot;ok_to_run&quot;: false,
+  &quot;jobs&quot;: [
+    {
+      &quot;job&quot;: &quot;daily_payments&quot;,
+      &quot;verdict&quot;: &quot;block&quot;,
+      &quot;means&quot;: &quot;not allowed&quot;,
+      &quot;reason&quot;: &quot;India payments data may not run in the US.&quot;,
+      &quot;fix&quot;: &quot;Run it in India, and send out only approved results.&quot;
+    }
+  ]
+}</code></pre></details>
+<div class="tw"><table><thead><tr><th>Type</th><th>Address</th><th>What it does</th></tr></thead><tbody><tr><td><code>POST</code></td><td><code>/v1/check</code></td><td>May these jobs run where the plan says? Send a plan, or name a job in the owner&#x27;s plan</td></tr><tr><td><code>GET</code></td><td><code>/v1/devices</code></td><td>Which office PCs are free now (Enterprise)</td></tr></tbody></table></div></article>
+<article class="rb api" id="security"><h2>Questions your security team will ask</h2>
+<h3>Who can call it?</h3><p>Only programs on the same computer, and only with the token. <code>/health</code> and <code>/openapi.json</code> need no token, and they hold no data.</p>
+<h3>Can other servers call it?</h3><p>Yes, if you choose to. Set your own long secret in <code>HAWK_API_TOKEN</code>, then add <code>--host 0.0.0.0 --allow-network</code>. The API itself speaks plain HTTP, so put it behind your own HTTPS gateway.</p>
+<h3>Can a caller reach our databases or files?</h3><p>Not by address. ParityHawk and PrivacyHawk scan only what you named when you started them, and everything else works on the data in the request.</p>
+<h3>What does it keep?</h3><p>It writes no log of requests. TokenHawk saves the token counts you send it, and PriceHawk saves the prices, because that is their job.</p>
+<h3>Is there a size limit?</h3><p>10 MB a request, and eight requests at once. For large tables, let ParityHawk or PrivacyHawk read them where they are.</p></article>
+<article class="rb api" id="runbook"><h2>Runbook</h2><div class="tw"><table><thead><tr><th>You see</th><th>Do this</th></tr></thead><tbody>
+<tr><td>401</td><td>Send the header <code>Authorization: Bearer YOUR-TOKEN</code>. The token changes on every start unless you set <code>HAWK_API_TOKEN</code>.</td></tr>
+<tr><td>400</td><td>Read <code>error</code>. It names the field to correct.</td></tr><tr><td>402</td><td>Gate only: the licence is missing, has ended, or is for a smaller plan.</td></tr><tr><td>413</td><td>Send less at a time.</td></tr><tr><td>503</td><td>It is busy. Wait a second and try again.</td></tr>
+<tr><td>500</td><td>Something went wrong inside the tool. The terminal shows the kind of error. Please send us that line, without your data.</td></tr>
+<tr><td>Your software asks for an API description</td><td>Point it at <code>/openapi.json</code>. Tools such as Postman can import it.</td></tr></tbody></table></div></article>
+<p>LearnHawk, ListHawk and DeskHawk run entirely in your browser, so they have no server to call.</p>
+<p>Need a different system connected, or an answer in another format? We can build that for an additional fee: <a style="text-decoration:underline" href="mailto:chetan.vs9202@gmail.com?subject=Hawk%20API">chetan.vs9202@gmail.com</a>.</p>
+</main></body></html>

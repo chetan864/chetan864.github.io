@@ -250,6 +250,9 @@ def main(argv=None) -> int:
     pg.add_argument("--yes", action="store_true", help="really delete (without it, nothing is deleted)")
     pg.set_defaults(fn=cmd_purge)
 
+    from .server import setup as api_setup
+    api_setup(sub)
+
     p = sub.add_parser("prices", help="list prices, or --check a model name")
     p.add_argument("--check")
     p.set_defaults(fn=cmd_prices)

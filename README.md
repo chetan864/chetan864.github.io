@@ -190,3 +190,21 @@ The bundled prices are USD per 1M tokens, taken from the official OpenAI, Anthro
 - OpenAI long-context (over 272K) prices
 
 Data lives in `~/.tokenhawk/` (set `TOKENHAWK_HOME` to move it).
+
+## Use it from your own systems (API)
+
+```
+tokenhawk api
+```
+
+This starts a private API on your own computer and prints its token. From any language:
+
+```
+curl http://127.0.0.1:8701/v1/calls \
+  -H "Authorization: Bearer YOUR-TOKEN" -H "Content-Type: application/json" \
+  -d '{"provider": "openai", "model": "gpt-4o-mini", "input_tokens": 1200, "output_tokens": 300, "tag": "support-bot", "customer": "acme"}'
+```
+
+It listens only on your computer unless you choose otherwise, and writes no log of requests. `/openapi.json` describes every call.
+[All the calls, a beginner guide and a runbook](https://chetan864.github.io/api.html#tokenhawk)
+
