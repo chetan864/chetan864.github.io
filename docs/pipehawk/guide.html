@@ -66,6 +66,7 @@
         <li><a href="#agents">Pro: fix, rerun and on-call agents</a></li>
         <li><a href="#rank">Find the dbt models that make your run slow</a></li>
         <li><a href="#plan">Understand a Spark plan</a></li>
+        <li><a href="#flow">See what a whole run does</a></li>
         <li><a href="#enterprise">Enterprise: Jira, GitHub, PagerDuty and AI</a></li>
         <li><a href="#runbook">On-call runbook</a></li>
         <li><a href="#trouble">Troubleshooting</a></li>
@@ -350,7 +351,29 @@ pipehawk plan --event-log path/to/log --query 7</pre>
     <p>A plan shows what Spark will do, not how long each step takes. Uneven data, slow storage and a busy cluster don't show up in it, so check the Spark UI too. See a <a href="plan-sample.html">sample report</a> from a real run on made-up data.</p>
     <p>For CI, <code>pipehawk plan plan.txt --fail-on high</code> exits with code 1 when it finds a serious problem.</p>
 
-    <h2 id="enterprise">13. Enterprise: Jira, GitHub, PagerDuty and AI <span class="plan-tag">Enterprise</span></h2>
+    <h2 id="flow">13. See what a whole run does</h2>
+    <p><code>pipehawk flow</code> explains a whole dbt run or Airflow DAG from start to end in plain English, with a picture. Use it to learn a project you don't know, or to see what a failed run left undone. It is free, uses no AI and only reads.</p>
+    <h3>dbt, however you run it</h3>
+    <ol>
+      <li><b>Run dbt as usual</b>, by hand, in CI or from Airflow. dbt saves <code>manifest.json</code> and <code>run_results.json</code> in the <code>target</code> folder.</li>
+      <li><b>In the project folder, type:</b> <code>pipehawk flow --dbt .</code></li>
+      <li><b>Open the picture:</b> <code>pipehawk-flow/flow.html</code></li>
+    </ol>
+    <p>Haven't run dbt yet? After <code>dbt compile</code> it shows the design, without times and results. If dbt runs somewhere else, copy both files into one folder and give that folder to <code>--dbt</code>.</p>
+    <h3>Airflow</h3>
+    <pre>pipehawk flow --airflow-url http://localhost:8080 --dag daily_sales</pre>
+    <p>You get the latest run. For another one, add <code>--run RUN_ID</code>. The login is the same as in <a href="#airflow">section 5</a>: set <code>PIPEHAWK_AIRFLOW_USER</code> and <code>PIPEHAWK_AIRFLOW_PASSWORD</code>, or <code>PIPEHAWK_AIRFLOW_TOKEN</code>. A user who can only read is enough.</p>
+    <h3>How to read the picture</h3>
+    <ul>
+      <li><b>Left to right.</b> What runs first is on the left. The final tables and dashboards are on the right.</li>
+      <li><b>Red border:</b> the step failed, or one of its checks did.</li>
+      <li><b>Dashed grey:</b> it didn't run, because something before it failed or a branch skipped it.</li>
+      <li><b>Thick orange line:</b> the slowest chain. Only a faster step on this line makes the whole run shorter.</li>
+    </ul>
+    <p>The words about each model come from its description in your .yml files and from its SQL. Better descriptions there make a better story here. In a project with more than 150 steps, the picture shows the problems and the slowest chain, and the story lists everything.</p>
+    <p>See a <a href="flow-sample.html">sample report</a> from a real dbt run on made-up data.</p>
+
+    <h2 id="enterprise">14. Enterprise: Jira, GitHub, PagerDuty and AI <span class="plan-tag">Enterprise</span></h2>
     <p>Secrets always go in environment variables, never in PipeHawk's settings file.</p>
     <h3>Jira</h3>
     <pre>pipehawk setup jira --url https://mycompany.atlassian.net --email me@mycompany.com --project DATA
@@ -391,7 +414,7 @@ pipehawk chat "load_orders" --show-context (see exactly what would be sent, and 
 
     <p>In the dashboard's Ask box, Enterprise users also get a ready-to-copy <code>pipehawk chat</code> command for the question they typed.</p>
 
-    <h2 id="runbook">14. On-call runbook</h2>
+    <h2 id="runbook">15. On-call runbook</h2>
     <p>A simple routine for whoever is on call when a pipeline fails.</p>
     <ol>
       <li><b>Start of the shift?</b> With Pro, <code>pipehawk oncall</code> shows the night's failures, most important first (section 10).</li>
@@ -405,16 +428,19 @@ pipehawk chat "load_orders" --show-context (see exactly what would be sent, and 
       <li><b>Save what worked:</b> <code>pipehawk note &lt;id&gt; "what you did"</code>. The next person gets it for free.</li>
       <li><b>Needs follow-up work?</b> <code>pipehawk ticket &lt;id&gt;</code> for a draft, or <code>--to jira</code> or <code>--to github</code> with Enterprise.</li>
       <li><b>Run getting slow, or the bill going up?</b> After the run, <code>pipehawk rank --dbt .</code> shows which models to fix first. With Pro, add <code>--runs runs/</code> and your query history to see which models got slower, what each costs, and a suggested fix (section 11).</li>
+      <li><b>Many steps red or missing?</b> <code>pipehawk flow --dbt .</code>, or <code>pipehawk flow --airflow-url URL --dag DAG</code>, shows which failure stopped the others. Fix that one first (section 13).</li>
       <li><b>A Spark job got slow, or ran out of memory?</b> Run <code>pipehawk plan --event-log path/to/log --list</code>, then <code>--query NUMBER</code> for the slow one. Fix the first item, run the job again and compare the time (section 12).</li>
       <li><b>Same unknown error twice?</b> Add a custom pattern (section 7) so PipeHawk recognises it from now on.</li>
     </ol>
 
-    <h2 id="trouble">15. Troubleshooting</h2>
+    <h2 id="trouble">16. Troubleshooting</h2>
     <div class="tablebox">
       <table class="ref">
         <thead><tr><th style="width: 36%">You see</th><th style="width: 64%">What to do</th></tr></thead>
         <tbody>
           <tr><td>No error found in this log</td><td>You picked a successful attempt or the wrong file. Use <code>--try N</code> for the failed attempt, or check the task's other log files.</td></tr>
+          <tr><td>invalid choice: 'flow'</td><td>Your PipeHawk is older than 0.6.0. Run <code>pip install --upgrade pipehawk</code>.</td></tr>
+          <tr><td>flow says manifest.json is newer than run_results.json</td><td>The project changed after its last run. Run <code>dbt build</code>, then try again.</td></tr>
           <tr><td>invalid choice: 'plan'</td><td>Your PipeHawk is older than 0.5.0. Run <code>pip install --upgrade pipehawk</code>.</td></tr>
           <tr><td>no Spark plan found</td><td>The file must include the line <code>== Physical Plan ==</code> and the lines after it. Copy the whole output of <code>df.explain("formatted")</code> again.</td></tr>
           <tr><td>PipeHawk doesn't know ... yet</td><td>Your Spark has a step PipeHawk can't describe. The rest of the explanation still works. <a href="https://github.com/chetan864/pipehawk/issues">Tell us the name</a> and we'll add it.</td></tr>
@@ -437,7 +463,7 @@ pipehawk chat "load_orders" --show-context (see exactly what would be sent, and 
     </div>
     <p>Still stuck? Email <a href="mailto:chetan.vs9202@gmail.com">chetan.vs9202@gmail.com</a> with the command you ran and the output. Remove passwords and keys first.</p>
 
-    <h2 id="commands">16. Command reference</h2>
+    <h2 id="commands">17. Command reference</h2>
     <div class="tablebox">
       <table class="ref cmds">
         <thead><tr><th style="width: 40%">Command</th><th style="width: 60%">What it does</th></tr></thead>
@@ -455,6 +481,8 @@ pipehawk chat "load_orders" --show-context (see exactly what would be sent, and 
           <tr><td>pipehawk rank --dbt PATH [--runs DIR] [--top N] [--json]</td><td>Rank dbt models by run time and show the slowest chain</td></tr>
           <tr><td>  --query-history CSV --credit-price P | --price-per-tb P | --warehouse-size S</td><td>Cost per model (Pro)</td></tr>
           <tr><td>  --fail-if-slower N</td><td>Exit 1 when a model is N times slower than usual, for CI (Pro)</td></tr>
+          <tr><td>pipehawk flow --dbt PATH [--json] [--fail-on-problem]</td><td>Explain a whole dbt run, with a picture in pipehawk-flow/flow.html</td></tr>
+          <tr><td>  --airflow-url URL --dag DAG [--run RUN_ID]</td><td>Explain one run of an Airflow DAG</td></tr>
           <tr><td>pipehawk plan FILE [--json] [--fail-on high]</td><td>Explain a Spark plan, with a picture in pipehawk-plan/plan.html</td></tr>
           <tr><td>  --event-log PATH [--list | --query N]</td><td>Explain a query from a finished run, with real sizes</td></tr>
           <tr><td>pipehawk patterns [--help-custom]</td><td>List known causes; show the custom pattern format</td></tr>
