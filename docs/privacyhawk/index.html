@@ -136,9 +136,9 @@ section{scroll-margin-top:70px}
 </style><link rel="stylesheet" href="/peel.css">
 </head><body>
 <div class="top"><div class="wrap"><a class="brand" href="/privacyhawk/" style="color:var(--text)"><div class="logo" aria-hidden="true">&#x25C6;</div>PrivacyHawk</a>
-<div class="spacer"></div><nav class="nav"><a href="/privacyhawk/demo.html">Demo</a><a href="/privacyhawk/docs/walkthrough.html">Guides</a><a href="/privacyhawk/docs/runbooks/">Runbooks</a><a href="/privacyhawk/#plans">Plans</a><a href="https://github.com/chetan864/privacyhawk">GitHub</a></nav></div></div>
+<div class="spacer"></div><nav class="nav"><a href="/privacyhawk/demo.html">Demo</a><a href="/privacyhawk/docs/walkthrough.html">Guides</a><a href="/privacyhawk/docs/runbooks/">Runbooks</a><a href="/privacyhawk/gate/">Gate</a><a href="/privacyhawk/#plans">Plans</a><a href="https://github.com/chetan864/privacyhawk">GitHub</a></nav></div></div>
 <main><div class="wrap">
-<section class="hero-big"><div class="kicker">For teams getting ready for DPDP and GDPR</div>
+<section class="hero-big"><p style="margin:0 auto 22px"><a href="#gate" style="display:inline-block;border:1px solid var(--accent);background:var(--accent-soft);border-radius:999px;padding:8px 16px;font-size:14px;font-weight:600">New: put your idle office PCs on the night shift →</a></p><div class="kicker">For teams getting ready for DPDP and GDPR</div>
 <h1>Know where your personal data lives, <span class="grad">and what to fix first.</span></h1>
 <p>Ask most firms where their Aadhaar numbers, PANs, card numbers or health records are stored and you get guesses.
 PrivacyHawk turns that guess into a map: every personal-data field across your databases, warehouses and cloud storage,
@@ -204,9 +204,15 @@ what it means under the law, a suggested fix for each one, and a one-page summar
 <div class="tablewrap"><table><thead><tr><th>Where</th><th>What</th><th>Scope</th><th>Masked</th><th>Suggested fix</th></tr></thead><tbody id="rows"></tbody></table></div>
 <p style="margin-top:14px"><a href="/privacyhawk/sample-report.html">Open the full sample report</a> · <a href="/privacyhawk/sample-summary.html">the one-page leader summary</a></p></div></div>
 
-<div class="wrap" id="gate"><h2>New: cut your Spark bill without breaking a data rule</h2>
-<p class="muted">PrivacyHawk Gate, early access. It reads your Spark logs and shows which jobs must stay in your data center, which could run on your own office PCs while they sit idle, and what that would save at your prices.</p>
-<p><a class="btn primary" href="/privacyhawk/gate/">See a sample and try your numbers</a></p></div>
+<div class="wrap" id="gate"><h2 style="font-size:32px;line-height:1.15;letter-spacing:-.02em">New: put your idle office PCs on the night shift</h2>
+<p class="muted" style="font-size:16px">An office with 50 PCs of 8 cores each has 400 cores doing nothing all night. PrivacyHawk Gate puts a small agent on your office PCs. It lends the idle ones to your Spark jobs, so you can pay for less cloud computing.</p>
+<div class="features">
+<div class="feature"><div class="ic">☾</div><b>It works while your office sleeps</b><p>A PC is lent only in the hours you set, when it is plugged in and nobody has touched it for 10 minutes.</p></div>
+<div class="feature"><div class="ic">↩</div><b>It steps aside in seconds</b><p>When someone comes back to their PC, the agent stops. Spark runs the lost piece again on another machine.</p></div>
+<div class="feature"><div class="ic">⛨</div><b>It turns down restricted jobs</b><p>Gate checks your contract and privacy labels first. A restricted job is refused on office PCs.</p></div>
+</div>
+<p><a class="btn primary" href="/privacyhawk/gate/#agent">Meet the agent</a> <a class="btn" href="/privacyhawk/gate/">See what you could save</a></p>
+<p class="muted" style="font-size:13.5px">The savings report is ready today and comes with Pro. The agent comes with Enterprise and is at pilot stage: tested on Linux so far, not yet on Windows or Mac PCs.</p></div>
 <div class="wrap" id="plans"><h2>Pick the result you need</h2><p class="muted">Each plan is its own plug-in on the same core, switched on by an offline key. Prices in US dollars, exclusive of tax; tax is added at checkout. The Free plan costs nothing for as long as you use it.</p>
 <div style="border:2px solid var(--accent);border-radius:var(--r);padding:18px 20px;margin:18px 0"><h3 style="margin:0 0 6px">Limited-time offer: try Pro free for 14 days</h3><p style="margin:0 0 12px">All of Pro, including <a href="/privacyhawk/gate/">Gate</a>'s savings report. You don't need a card. When the 14 days end, it stops by itself and you owe nothing. Ask by 31 January 2027. One trial per company.</p><a class="btn primary" href="mailto:chetan.vs9202@gmail.com?subject=PrivacyHawk%20free%20trial">Ask for a free trial</a></div>
 <div class="plans">
