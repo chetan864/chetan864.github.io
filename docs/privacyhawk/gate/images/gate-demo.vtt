@@ -17,17 +17,21 @@ It checks each job against your data rules. Restricted jobs stay in the data cen
 Then you see one number: what you could save each month. This is sample data.
 
 5
-00:00:27.150 --> 00:00:32.819
-With Enterprise, a small agent lends a PC only when it is plugged in and nobody is using it.
+00:00:27.150 --> 00:00:35.361
+With Enterprise, a small agent lends a PC only when it is plugged in, nobody is using it, and it is not busy with a backup or update.
 
 6
-00:00:33.983 --> 00:00:41.903
+00:00:36.517 --> 00:00:44.436
 When someone comes back, it steps aside in seconds, and Spark finishes the job elsewhere. We tested this on Windows, Mac and Linux.
 
 7
-00:00:43.050 --> 00:00:46.686
-Every run is on record: who asked, where it ran, and what it saved.
+00:00:45.583 --> 00:00:54.379
+Cheaper is no use if it is late. Gate measures the real speed, and if a job misses its time limit, the next run goes back to the data center.
 
 8
-00:00:47.850 --> 00:00:51.461
+00:00:55.517 --> 00:00:59.153
+Every run is on record: who asked, where it ran, and what it saved.
+
+9
+00:01:00.317 --> 00:01:03.928
 Start with the savings report. It comes with PrivacyHawk Pro.
