@@ -1,0 +1,14 @@
+/* "Share this app" block with a QR code. Used on every Hawk site */
+.qr-share{max-width:860px;margin:0 auto;padding:28px 20px;text-align:left}
+.qr-box{display:flex;gap:26px;align-items:center;border:1px solid color-mix(in srgb,currentColor 22%,transparent);border-radius:14px;padding:20px 22px}
+.qr-box img{width:176px;height:176px;flex:none;background:#fff;border-radius:10px;display:block}
+.qr-box h2{margin:0 0 6px;font-size:1.25rem;line-height:1.3;text-align:left}
+.qr-box p{margin:0 0 10px;line-height:1.55;max-width:46ch}
+.qr-box .qr-link{font-weight:600;overflow-wrap:anywhere}
+.qr-do{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;font-size:.95rem}
+.qr-do a,.qr-box .qr-link a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.qr-do button{font:inherit;font-weight:600;color:inherit;background:none;border:1px solid currentColor;border-radius:8px;padding:8px 14px;cursor:pointer}
+.qr-do button:hover{background:color-mix(in srgb,currentColor 9%,transparent)}
+.qr-do button:focus-visible,.qr-share a:focus-visible{outline:3px solid #1a66ff;outline-offset:2px}
+@media (max-width:560px){.qr-box{flex-direction:column;align-items:flex-start}.qr-box img{width:200px;height:200px}}
+@media print{.qr-do{display:none}}

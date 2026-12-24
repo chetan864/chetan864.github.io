@@ -4,7 +4,7 @@
 .peel .peel-kicker{font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;opacity:.72;margin:0 0 6px;font-weight:600}
 .peel h1,.peel h2{margin:0 0 10px;line-height:1.25;text-align:left}
 .peel .peel-lead{font-size:1.05rem;line-height:1.6;margin:0 0 18px;max-width:none}
-.peel ol.peel-steps{list-style:none;counter-reset:peel;margin:0;padding:0;display:grid;gap:12px}
+.peel ol.peel-steps{list-style:none;counter-reset:peel;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
 .peel ol.peel-steps>li{counter-increment:peel;position:relative;margin:0;border:1px solid color-mix(in srgb,currentColor 18%,transparent);border-radius:12px;padding:16px 18px 12px 62px;text-align:left;background:none}
 .peel ol.peel-steps>li::before{content:counter(peel);position:absolute;left:16px;top:14px;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1rem;background:color-mix(in srgb,currentColor 12%,transparent)}
 .peel h3{margin:4px 0 4px;font-size:1.06rem;line-height:1.35}

@@ -21,13 +21,17 @@ You also get the fix, step by step, with the line in the log that proves it.
 Make a short brief to share. It hides secrets it recognises, and guards against hidden instructions in the log.
 
 6
-00:00:31.217 --> 00:00:34.714
-It can also rank the dbt models that make your run slow.
+00:00:31.217 --> 00:00:38.664
+See the whole run as a picture. One failed check, and three later steps never ran. It does the same for Airflow and Spark.
 
 7
-00:00:35.850 --> 00:00:37.458
-Your logs stay on your own computer.
+00:00:39.817 --> 00:00:43.314
+It can also rank the dbt models that make your run slow.
 
 8
-00:00:38.617 --> 00:00:41.245
+00:00:44.450 --> 00:00:46.058
+Your logs stay on your own computer.
+
+9
+00:00:47.217 --> 00:00:49.845
 Install it free, with pip install PipeHawk.
