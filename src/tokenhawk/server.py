@@ -1,4 +1,4 @@
-"""`tokenhawk api`: record calls and read costs from any language, over a private HTTP API."""
+"""`tokenhawk api`: record calls and read costs from any language, over an HTTP API you run yourself."""
 from __future__ import annotations
 
 from . import __version__, budget, store
@@ -75,6 +75,6 @@ ROUTES = [
 
 
 def setup(sub):
-    p = sub.add_parser("api", help="run a private HTTP API, so your own systems can use TokenHawk")
+    p = sub.add_parser("api", help="run an HTTP API on this computer, so your own systems can use TokenHawk")
     add_arguments(p, 8701)
     p.set_defaults(fn=lambda a: serve("tokenhawk", __version__, ROUTES, a, (ValueError,)))

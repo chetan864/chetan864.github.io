@@ -197,7 +197,7 @@ Data lives in `~/.tokenhawk/` (set `TOKENHAWK_HOME` to move it).
 tokenhawk api
 ```
 
-This starts a private API on your own computer and prints its token. From any language:
+This starts an open API on your own computer and prints its token. From any language:
 
 ```
 curl http://127.0.0.1:8701/v1/calls \
