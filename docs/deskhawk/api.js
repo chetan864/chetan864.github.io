@@ -17,7 +17,7 @@ const cache = new Map();
 const inflight = new Map();
 
 let keys = {finnhub: "", twelve: "", alpha: ""};
-export function setKeys(k) { keys = {finnhub: (k.finnhub || "").trim(), twelve: (k.twelve || "").trim(), alpha: (k.alpha || "").trim()}; cache.clear(); }
+export function setKeys(k) { const text = v => typeof v === "string" ? v.trim() : ""; k = k || {}; keys = {finnhub: text(k.finnhub), twelve: text(k.twelve), alpha: text(k.alpha)}; cache.clear(); }
 export const isDemo = () => !keys.finnhub;
 export const hasChartKey = () => Boolean(keys.twelve);
 export const hasKey = name => Boolean(keys[name]);

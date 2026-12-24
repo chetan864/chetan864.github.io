@@ -3,7 +3,7 @@
  "title": "Learn architecture",
  "audience": "Anyone who builds or plans software and data systems",
  "description": "How systems are put together, lego-block style, from basics to advanced.",
- "version": "1.0.0",
+ "version": "1.0.1",
  "owner": "LearnHawk",
  "language": "en",
  "levels": [
@@ -27,7 +27,7 @@
      "q": "What is software architecture?",
      "options": [
       "The colour of the app",
-      "The programming language only",
+      "The choice of one programming language that every team must then use for ever",
       "The office building",
       "How a system is split into parts and how those parts talk to each other"
      ],
@@ -40,7 +40,7 @@
      "options": [
       "A type of server rack",
       "One application deployed as a single unit",
-      "Many small services deployed separately",
+      "Many small services, each deployed on its own server",
       "A database only"
      ],
      "answer": 1,
@@ -53,7 +53,7 @@
       "A kind of database table",
       "A password manager",
       "An agreed way for one program to ask another for data or actions",
-      "A design for a web page"
+      "A drawing that shows how each page of an app will look before it is built"
      ],
      "answer": 2,
      "why": "An API is a contract: as long as it stays the same, each side can change its insides freely."
@@ -62,7 +62,7 @@
      "id": "q4",
      "q": "Why add a cache?",
      "options": [
-      "To make data permanent",
+      "To make sure that data is kept permanently, even after a power cut",
       "To encrypt data",
       "To slow down users",
       "To keep frequent answers close by so they come back faster"
@@ -75,7 +75,7 @@
      "q": "In client-server design, the client is:",
      "options": [
       "The person paying",
-      "A backup copy",
+      "The backup copy of the server, used only when the main one stops working",
       "The app or browser that asks; the server is the system that answers",
       "Always a database"
      ],
@@ -109,7 +109,7 @@
      "options": [
       "To hide errors forever",
       "The app can reply at once while workers process the queue at their own pace",
-      "Queues make jobs slower on purpose",
+      "The slow job then runs inside the web request, so the user can watch it finish on screen",
       "Queues remove the need for servers"
      ],
      "answer": 1,
@@ -121,7 +121,7 @@
      "options": [
       "Changing the schema",
       "Spreading heavy read traffic, while writes go to the primary",
-      "Writing twice as fast",
+      "Writing twice as fast, because every copy accepts new rows at once",
       "Removing backups"
      ],
      "answer": 1,
@@ -143,7 +143,7 @@
      "id": "q5",
      "q": "A payment API receives the same 'pay' request twice after a network retry. What prevents a double charge?",
      "options": [
-      "A bigger database",
+      "A bigger database server, so that both requests can be stored without any delay",
       "Asking the user to wait",
       "An idempotency key, so the second request returns the first result",
       "A faster network"
@@ -167,7 +167,7 @@
       "Parts never communicate",
       "Parts talk through small, stable interfaces, so one can change or be swapped without breaking others",
       "Parts share all their code",
-      "Every part calls every other part directly"
+      "Every part calls every other part directly, so that a change in one of them reaches all the others at once"
      ],
      "answer": 1,
      "why": "LearnHawk itself works this way: blocks plug into ports and announce events instead of calling each other."
@@ -177,7 +177,7 @@
      "q": "In event-driven architecture, services:",
      "options": [
       "Publish events like 'order placed', and any interested service reacts",
-      "Call each other in a fixed chain only",
+      "Call each other one after another in a fixed chain, and wait for each reply",
       "Share one global variable",
       "Run on one machine"
      ],
@@ -191,7 +191,7 @@
       "Stops calling a failing service for a while so failures don't pile up",
       "Turns off the power",
       "Deletes the service",
-      "Speeds up a healthy service"
+      "Sends a failing service twice as many calls until it starts to answer again"
      ],
      "answer": 0,
      "why": "After errors cross a limit it 'opens', fails fast, then tries again later. This stops one fault spreading."
@@ -200,7 +200,7 @@
      "id": "q4",
      "q": "In a medallion lakehouse, bronze, silver and gold layers hold:",
      "options": [
-      "Three copies of the same data",
+      "The same data copied three times in case one is lost",
       "Three price tiers",
       "Images, video and audio",
       "Raw data, cleaned data, and business-ready tables"

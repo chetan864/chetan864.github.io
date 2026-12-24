@@ -3,7 +3,7 @@
  "title": "AI",
  "audience": "Anyone who wants to understand, use and build with AI",
  "description": "AI from basics to advanced: what it is, staying safe, working with models, and agents.",
- "version": "1.2.0",
+ "version": "1.2.1",
  "owner": "LearnHawk",
  "language": "en",
  "lessons": [
@@ -17,7 +17,7 @@
      "q": "How does a chat AI (a large language model) write its answers?",
      "options": [
       "It learned patterns from lots of text and predicts the next words",
-      "It looks up a single correct answer in a book",
+      "It looks up the one correct answer to each question in a very large book",
       "A person types every reply",
       "It reads your mind"
      ],
@@ -28,7 +28,7 @@
      "id": "q2",
      "q": "An AI gives a confident answer about a government scheme. What should you do?",
      "options": [
-      "Pay the fee it mentions",
+      "Pay the fee it mentions quickly, before the scheme closes",
       "Check it on the official website before acting",
       "Trust it completely",
       "Share it widely at once"
@@ -40,7 +40,7 @@
      "id": "q3",
      "q": "What makes a good request to an AI?",
      "options": [
-      "Many questions at once with no context",
+      "As many different questions as possible at once, with no context",
       "Only emojis",
       "A clear task, some context and the format you want",
       "One word"
@@ -97,7 +97,7 @@
      "id": "q2",
      "q": "You get a call in a relative's voice asking for money urgently. What is safest?",
      "options": [
-      "Send the money quickly",
+      "Send a small part of the money first, then ask them to prove who they are",
       "Send half now",
       "Share your bank details",
       "Hang up and call the relative back on the number you already have"
@@ -112,7 +112,7 @@
       "A faster internet plan",
       "A type of phone charger",
       "Hidden instructions in text or a web page that try to make an AI do something else",
-      "A vaccine for computers"
+      "A security update that you give to an AI model so that it can no longer be infected by viruses"
      ],
      "answer": 2,
      "why": "If an AI reads a page or a file, that text may hide its own orders. Good AI apps treat such text as data only. LearnHawk checks every text before its AI sees it."
@@ -123,7 +123,7 @@
      "options": [
       "Check whether trusted news sources report it",
       "Share it at once",
-      "Forward it to all groups",
+      "Forward it to all your groups so that others can check it",
       "Believe it because it looks real"
      ],
      "answer": 0,
@@ -158,7 +158,7 @@
       "A whole page of text",
       "A small piece of text, often part of a word, that the model reads and writes",
       "A password",
-      "A coin used to pay for answers"
+      "A coin you buy in advance, so that you can pay the company for each of its answers"
      ],
      "answer": 1,
      "why": "Models read and write text as tokens. Limits and prices are usually counted in tokens, not words."
@@ -169,7 +169,7 @@
      "options": [
       "The most text (in tokens) it can take in and produce in one go",
       "The screen size of the app",
-      "The time of day it works",
+      "The hours of the day when it is awake and able to answer people's questions",
       "The number of users"
      ],
      "answer": 0,
@@ -193,7 +193,7 @@
      "options": [
       "A list of numbers that captures the meaning of text, so similar texts get close numbers",
       "A picture inside a document",
-      "A video file",
+      "A short video or picture placed inside a document so that readers can understand it better",
       "A type of password"
      ],
      "answer": 0,
@@ -204,7 +204,7 @@
      "q": "Why give an AI a few worked examples in the prompt?",
      "options": [
       "It makes the AI slower on purpose",
-      "Examples are required by law",
+      "The law says that every request to an AI model must contain at least three examples",
       "It deletes the model's memory",
       "Examples show the format and style you want, so answers match it better"
      ],
@@ -226,7 +226,7 @@
      "options": [
       "A model without training",
       "A language model small enough to run on a common phone or laptop",
-      "Any model with fewer users",
+      "A model that has far fewer users than the large ones and so costs more",
       "A model that only knows one language"
      ],
      "answer": 1,
@@ -237,7 +237,7 @@
      "q": "Why do NVIDIA researchers argue SLMs suit many AI agent tasks?",
      "options": [
       "Agents repeat narrow tasks, and SLMs do them faster and cheaper",
-      "SLMs know more facts than any LLM",
+      "SLMs know more facts about the world than any large model does",
       "SLMs never make mistakes",
       "SLMs need a bigger data centre"
      ],
@@ -293,7 +293,7 @@
      "id": "q1",
      "q": "What makes an AI system an agent rather than a chat?",
      "options": [
-      "It only answers yes or no",
+      "It answers only yes or no, and so it can never be wrong about the goal it was given",
       "It runs on a phone",
       "It plans steps and calls tools (search, code, APIs) in a loop to reach a goal",
       "It has a name"
@@ -320,7 +320,7 @@
       "Check the price only",
       "Look at one answer",
       "Run a fixed evaluation set of questions with approved answers before and after",
-      "Ask the model if it is better"
+      "Ask the new model whether its own answers are better than the old model's, and accept its reply"
      ],
      "answer": 2,
      "why": "A golden set (as in LearnHawk and AnswerHawk) turns 'seems fine' into a measured pass or fail."
@@ -331,7 +331,7 @@
      "options": [
       "Treat fetched text as data, scan it, and limit what tools the agent may use without a person's approval",
       "Trust pages from popular sites",
-      "Give the agent more tools",
+      "Give the agent more tools and wider access, so that it can find out by itself whether the page is honest",
       "Turn off logging"
      ],
      "answer": 0,
@@ -342,7 +342,7 @@
      "q": "What does a hallucination rate measure?",
      "options": [
       "How fast it answers",
-      "How many users it has",
+      "How many different people used the model in a day compared with the day before",
       "How much memory it uses",
       "How often the model states things that are not supported by facts or sources"
      ],

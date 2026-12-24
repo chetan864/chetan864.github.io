@@ -3,7 +3,7 @@
  "title": "ML",
  "audience": "Anyone learning machine learning, from first steps to production",
  "description": "Machine learning from basics to advanced: models, evaluation and running ML in production.",
- "version": "1.0.0",
+ "version": "1.0.1",
  "owner": "LearnHawk",
  "language": "en",
  "levels": [
@@ -50,7 +50,7 @@
      "id": "q3",
      "q": "Why keep a test set the model never sees during training?",
      "options": [
-      "To make training faster",
+      "To make each round of training finish faster",
       "To store backups",
       "Because the model can't read it",
       "To measure how well it works on new data"
@@ -108,7 +108,7 @@
      "q": "What does k-fold cross-validation do?",
      "options": [
       "Trains and tests k times on different splits and averages the scores",
-      "Trains k different products",
+      "Trains k models on the same rows and keeps the one with the highest score",
       "Deletes k rows",
       "Uses only k features"
      ],
@@ -120,7 +120,7 @@
      "q": "What does regularisation (like L1 or L2) do?",
      "options": [
       "Makes the model bigger",
-      "Removes the test set",
+      "Removes the test set so that the model can train on every row",
       "Speeds up the internet",
       "Penalises large weights to reduce overfitting"
      ],
@@ -167,7 +167,7 @@
       "Storing model screenshots",
       "Backing up laptops",
       "Keeping the same feature definitions and values for training and live predictions",
-      "Selling features to customers"
+      "Selling the features your team has built to other companies, with a price for each one"
      ],
      "answer": 2,
      "why": "It prevents training-serving skew, where a feature is computed one way in training and another way live."
@@ -178,7 +178,7 @@
      "options": [
       "When predictions can be made ahead of time, like nightly churn scores",
       "When a user waits for an answer in the app",
-      "When fraud must be stopped in milliseconds",
+      "When a payment must be checked for fraud within a few milliseconds of being made",
       "Never"
      ],
      "answer": 0,
@@ -201,7 +201,7 @@
      "q": "The input data in production slowly looks different from the training data. What should you set up?",
      "options": [
       "A bigger server",
-      "Manual checks once a year",
+      "A manual check of ten random rows, done once a year by the team",
       "Monitoring for data drift with alerts and a retraining plan",
       "Nothing, models never change"
      ],
@@ -215,7 +215,7 @@
       "Many small trees each correct the previous ones' errors",
       "They need no data",
       "They use images",
-      "They never overfit"
+      "They can't overfit, however many trees you add to them"
      ],
      "answer": 0,
      "why": "Boosting builds trees in sequence, each fixing earlier mistakes. It still needs tuning and early stopping to avoid overfitting."

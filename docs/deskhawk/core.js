@@ -1,6 +1,6 @@
 // DeskHawk core: pure logic with no page or network access, so it can be tested on its own.
 
-export const VERSION = "0.2.0";
+export const VERSION = "0.2.1";
 
 // Words the command bar understands. Anything else that looks like a ticker opens that ticker.
 export const VIEWS = {
@@ -44,8 +44,9 @@ export function isCcy(s) { return typeof s === "string" && CCY.test(s); }
 
 // Turns what someone typed into one action. Never throws.
 export function parseCommand(raw) {
-  const text = String(raw ?? "").replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, 120);
+  const text = String(raw ?? "").replace(/[\u0000-\u001f\u007f]/g, " ").trim();
   if (!text) return {kind: "none"};
+  if (text.length > 1000) return {kind: "error", msg: "That line is too long. Please split it into shorter lines."};
   const parts = text.split(/\s+/);
   const head = parts[0].toLowerCase();
   const rest = parts.slice(1);
@@ -56,7 +57,7 @@ export function parseCommand(raw) {
   }
   if (head === "alert") return parseAlert(rest);
   if (head === "add" || head === "rm" || head === "del") {
-    const syms = rest.map(normSym).filter(isTicker);
+    const syms = [...new Set(rest.map(s => normSym(s.replace(/,+$/, ""))).filter(isTicker))];
     if (!syms.length) return {kind: "error", msg: `Type tickers after ${head}, like: ${head} AAPL MSFT`};
     return {kind: head === "add" ? "watchAdd" : "watchRemove", syms};
   }
@@ -93,7 +94,7 @@ function parseAlert(rest) {
   }
   const sym = normSym(rest[0]);
   const op = (rest[1] || "").toLowerCase();
-  const level = Number(rest[2]);
+  const level = Number(String(rest[2] ?? "").replace(/^(US)?[$₹€£]/i, "").replace(/,(?=\d{2,3}(\D|$))/g, "") || NaN);
   const dir = op === "above" || op === ">" || op === ">=" ? "above" : op === "below" || op === "<" || op === "<=" ? "below" : "";
   if (!isTicker(sym) || !dir || !Number.isFinite(level) || level <= 0) {
     return {kind: "error", msg: "Like: alert AAPL above 200, or alert AAPL below 150"};
@@ -105,7 +106,9 @@ function parseAlert(rest) {
 export function parseHash(hash) {
   const h = String(hash || "").replace(/^#\/?/, "");
   if (!h) return {kind: "view", view: "markets"};
-  const [a, b = "", c = ""] = h.split("/").map(x => decodeURIComponent(x));
+  let parts;
+  try { parts = h.split("/").map(x => decodeURIComponent(x)); } catch { return {kind: "view", view: "markets"}; }   // a link cut short by a chat app
+  const [a, b = "", c = ""] = parts;
   if (a === "s") {
     const sym = b.toUpperCase();
     return isTicker(sym) ? {kind: "sym", sym, sub: SUBS[c] || "overview"} : {kind: "view", view: "markets"};
@@ -233,7 +236,7 @@ export function periodStats(bars) {
 // Twelve Data daily bars, newest first, into oldest-first numbers.
 export function parseTwelveSeries(json) {
   if (!json || json.status === "error" || !Array.isArray(json.values)) return [];
-  return json.values.map(v => ({t: String(v.datetime).slice(0, 10), o: +v.open, h: +v.high, l: +v.low, c: +v.close, v: +v.volume || 0}))
+  return json.values.filter(v => v && typeof v === "object").map(v => ({t: String(v.datetime).slice(0, 10), o: +v.open, h: +v.high, l: +v.low, c: +v.close, v: +v.volume || 0}))
     .filter(b => Number.isFinite(b.c) && /^\d{4}-\d{2}-\d{2}$/.test(b.t)).reverse();
 }
 // Alpha Vantage daily prices into oldest-first bars. Its errors come back as 200 with a message.
@@ -268,7 +271,7 @@ export function parseFx(json, base) {
   const rows = [];
   const push = (date, b, q, r) => { if (isCcy(q) && Number.isFinite(+r)) rows.push({date: String(date || "").slice(0, 10), base: b || base, quote: q, rate: +r}); };
   if (Array.isArray(json)) {
-    for (const r of json) push(r.date, (r.base || base || "").toUpperCase(), String(r.quote || r.currency || "").toUpperCase(), r.rate ?? r.value);
+    for (const r of json) if (r && typeof r === "object") push(r.date, (r.base || base || "").toUpperCase(), String(r.quote || r.currency || "").toUpperCase(), r.rate ?? r.value);
   } else if (json && typeof json.rates === "object" && json.rates) {
     const b = String(json.base || base || "").toUpperCase();
     for (const [k, v] of Object.entries(json.rates)) {

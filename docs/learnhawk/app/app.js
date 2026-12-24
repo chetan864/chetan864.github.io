@@ -1,5 +1,5 @@
 // LearnHawk phone app screens. All logic runs in core.js on this phone; nothing is sent to a server.
-import {makeApp, BrowserStore, BrowserModel, NoModel} from "./core.js";
+import {makeApp, openStore, BrowserModel, NoModel} from "./core.js";
 import {Backup} from "./backup.js";
 
 const $ = id => document.getElementById(id);
@@ -16,14 +16,17 @@ function el(tag, text, cls){ const x = document.createElement(tag); if (text !==
 async function boot(){
   const data = await loadData();
   const model = await BrowserModel.detect();
-  app = makeApp({store: new BrowserStore(localStorage), data, model: model.available ? model : new NoModel()});
+  const {store, kept} = openStore(() => localStorage);
+  app = makeApp({store, data, model: model.available ? model : new NoModel()});
   info = await api("/api/info");
   try { backup = new Backup(await (await fetch("config.json")).json()); } catch(e){ backup = new Backup({}); }
   setupBackup();
   $("ai-line").textContent = info.ai ? "Explain more simply uses the AI built into this phone's browser. Nothing leaves the phone." :
     "This phone's browser has no built-in AI, so you see each lesson's own explanation. Everything still works offline.";
-  try { const me = await api("/api/me"); token = "local"; return me.user.track ? home(me) : tracks(); }
+  const note = kept ? "" : "Your browser is blocking storage, so progress won't be kept after you close this page. Allow storage for this site to keep it.";
+  try { const me = await api("/api/me"); token = "local"; await (me.user.track ? home(me) : tracks()); }
   catch(e){ show("s-signup"); }
+  if (note) $("msg").textContent = note;
 }
 async function loadData(){
   const idx = await (await fetch("data/index.json")).json();
@@ -65,6 +68,7 @@ function setupBackup(){
 }
 async function share(text){
   if (!text) return "";
+  if (!confirm("This is what will be shared. Check that it holds no names:\n\n" + text)) return " Not shared.";
   try { if (navigator.share){ await navigator.share({title: "LearnHawk feedback", text}); return " Shared."; } } catch(e){ return " Not shared."; }
   try { await navigator.clipboard.writeText(text); return " Copied, so you can paste it where you like."; } catch(e){ return ""; }
 }
@@ -119,7 +123,10 @@ function ask(){
   $("q-head").textContent = lesson.title + " · question " + (qi + 1) + " of " + lesson.questions.length;
   $("q-text").textContent = q.q;
   const box = $("q-opts"); box.replaceChildren();
-  q.options.forEach((o, i) => { const b = el("button", o, "opt"); b.onclick = () => { answers[q.id] = i; qi++; qi < lesson.questions.length ? ask() : finish(); }; box.append(b); });
+  const since = Date.now();
+  q.options.forEach((o, i) => { const b = el("button", o, "opt"); b.onclick = () => { if (Date.now() - since < 350) return;   // the second half of a double tap
+    answers[q.id] = i; qi++; qi < lesson.questions.length ? ask() : finish(); }; box.append(b); });
+  if (qi > 0){ const p = el("button", "Previous question", "ghost"); p.onclick = () => { if (Date.now() - since < 350) return; qi--; ask(); }; box.append(p); }
   show("s-q");
 }
 async function finish(){ try {
@@ -215,6 +222,10 @@ function gapItem(g){
   return d;
 }
 async function showGaps(){ const r = await api("/api/gaps"); const box = $("gp-list"); box.replaceChildren();
+  const known = (await api("/api/gaps/known")).known;
+  if (known.length){ const row = el("div", undefined, "row"); row.append(el("p", "You know (tap one to remove it):", "muted"));
+    for (const k of known){ const b = el("button", k.name + " ×", "ghost"); b.setAttribute("aria-label", "Remove " + k.name); b.onclick = async () => { try { await api("/api/gaps/forget", {id: k.id}); await showGaps(); } catch(e){ err(e); } }; row.append(b); }
+    box.append(row); }
   if (!r.gaps.length) box.append(el("p", "No gaps found yet. Tell me what you know, or take a lesson first.", "muted"));
   for (const g of r.gaps) box.append(gapItem(g)); }
 $("gaps-btn").onclick = async () => { try { show("s-gaps"); await showGaps(); } catch(e){ err(e); } };
@@ -245,7 +256,7 @@ function practiceCase(c){
   const go = el("button", "Check my answers"); box.append(go);
   go.onclick = async () => { try {
     const answers = {}; for (const t of c.tasks){ const v = $("pt-" + t.id).value; answers[t.id] = t.type === "choice" ? parseInt(v, 10) : v; }
-    const r = await api("/api/practice/answer", {case: c.id, answers}); const out = el("div");
+    const r = await api("/api/practice/answer", {case: c.id, answers}); const out = el("div"); if (go.result) go.result.remove(); go.result = out;
     out.append(el("div", r.right + " / " + r.total, "score"));
     for (const x of r.results) out.append(el("p", (x.right ? "✓ " : "✗ ") + x.why, x.right ? "ok" : "no"));
     if (r.badge){ out.append(el("p", "You earned a practice badge. It is signed on this device and records practice, not a qualification.", "shield")); const ta = el("textarea"); ta.readOnly = true; ta.rows = 3; ta.value = r.badge; out.append(ta); }

@@ -1,6 +1,6 @@
 // ListHawk marketplace screens: Browse, one listing, Messages, sign-up, your account and the owner's review queue.
 // Everything shown here goes in with textContent, so nothing in a listing or message can run as code.
-import {CATEGORIES, SAFE_TIPS, categoryOf, formatPrice, safetyCheck} from "./core.js?b=025";
+import {CATEGORIES, SAFE_TIPS, categoryOf, formatPrice, safetyCheck} from "./core.js?b=031";
 import {Market, googleButton, loadPaddle} from "./api.js?b=025";
 import {$, h, toast, ago, download, twoTap} from "./ui.js?b=020";
 
@@ -25,7 +25,7 @@ export async function initMarket(ctx) {
   let cfg = {};
   demo = new URLSearchParams(location.search).has("demo");
   if (demo) {
-    const {demoFetch} = await import("./demo.js?b=025");
+    const {demoFetch} = await import("./demo.js?b=031");
     M = new Market({apiBase: "https://demo.invalid", googleClientId: "demo.apps.googleusercontent.com", grievanceName: "Demo", grievanceEmail: "demo@example.invalid"}, demoFetch);
     M.setToken = t => { M.token = t || ""; }; M.token = "";
     document.querySelector("main").prepend(h("div", {cls: "card note small", role: "note"},

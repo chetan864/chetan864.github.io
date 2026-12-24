@@ -1,8 +1,8 @@
 // ListHawk core: pure functions with no page access, so they can be tested on their own.
 // Nothing here reads, copies or posts to any classifieds site. It only works on text the user types or pastes.
-import {mask} from "./pii.js?b=020";
+import {mask} from "./pii.js?b=031";
 
-export const VERSION = "0.3.0";
+export const VERSION = "0.3.1";
 
 export const CATEGORIES = [
   {id: "furniture", label: "Furniture", icon: "🛋️"},
@@ -24,6 +24,10 @@ export const CURRENCIES = ["INR", "USD", "CAD", "GBP", "EUR", "AED", "AUD", "SGD
 export const STATUSES = ["Interested", "Messaged", "Seeing it", "Bought", "Passed"];
 const DONE = new Set(["Bought", "Passed", "Sold"]);
 const NO_CONDITION = new Set(["housing", "services", "jobs"]);
+
+// Invisible characters. The two joiners belong in Indian scripts, Arabic and family emoji, so they count only between Latin letters
+// or digits, where they are used to slip words past filters.
+const HIDDEN = /[\u200B\u2060\uFEFF]|(?<=[A-Za-z0-9])[\u200C\u200D]+(?=[A-Za-z0-9])/g;
 
 const catById = id => CATEGORIES.find(c => c.id === id) || CATEGORIES[CATEGORIES.length - 1];
 export const categoryOf = catById;
@@ -53,7 +57,7 @@ export function formatPrice(amount, currency, category) {
 export function hide(text) { return clean(text, false); }
 
 function clean(text, showContact) {
-  const t = String(text || "").replace(/[\u200B-\u200D\u2060\uFEFF]/g, "").trim();
+  const t = String(text || "").replace(HIDDEN, "").trim();
   if (showContact) return t;
   // Friendlier words than the raw labels, because buyers read this text.
   return mask(t)[0].replace(/\[(PHONE|EMAIL|UPI)\]/g, (_, k) => `[${k === "UPI" ? "UPI ID" : k.toLowerCase()} hidden]`)
@@ -105,16 +109,22 @@ export function quality(l) {
 
 // Scam and safety signs, checked on this device. Each rule says why it matters in plain words.
 const RULES = [
-  ["code", "high", /\b(otp|one[- ]?time (pass)?code|verification code|verify code|google voice|\d[- ]?digit code|code (that )?(i|we) (just )?sent|send (me )?the code)\b/i,
+  ["code", "high", /\b(o[ .-]?t[ .-]?p|one[- ]?time (pass)?code|verification code|verify code|google voice|\d[- ]?digit code|code (that )?(i|we) (just )?sent|send (me )?the code)\b/i,
     "Asks for a code sent to your phone", "Sharing a code that was texted to you lets someone take over your number or accounts. Never share it."],
   ["giftcard", "high", /\b(gift ?cards?|itunes card|steam card|google play card|amazon card)\b/i,
     "Wants gift cards", "No honest buyer or seller pays with gift cards. Money sent this way can't be traced or returned."],
-  ["wire", "high", /\b(wire transfer|western union|moneygram|bitcoin|btc|crypto|usdt|ethereum)\b/i,
+  ["wire", "high", /\b(wire transfer|western union|moneygram)\b|\b(pay|paid|payment|send|transfer|accept|deposit)\w*\b.{0,40}\b(bitcoin|btc|crypto|usdt|ethereum)\b|\b(bitcoin|btc|crypto|usdt|ethereum)\b.{0,20}\b(payment|only|accepted|wallet|transfer)\b/i,
     "Wants a wire or crypto payment", "Wires and crypto can't be reversed, so scammers ask for them."],
   ["overpay", "high", /\b((cashier'?s|certified) che(ck|que)|money order|over ?pa(y|id|yment)|send (you|u) (extra|more)|refund (me )?the (difference|extra|balance))\b/i,
     "Overpayment or a cheque trick", "Fake cheques bounce days later, after you've sent back the 'extra' money."],
   ["away", "high", /\b((i'?m|i am|currently) (out of (town|the country|state)|overseas|abroad|deployed|on a ship|offshore|travell?ing)|my (agent|mover|shipper|courier) (will|can)|courier (will|to) (pick|collect))\b/i,
     "Seller or buyer can't meet in person", "Someone who is 'away' and sends a courier or agent is a classic scam setup."],
+  ["army", "high", /\b(army|military|crpf|bsf|cisf|air ?force|navy|jawan|fauji)\b[^]{0,120}\b(post(ed|ing)|transfer(red)?|pay(ment)?|advance|courier|driver|deliver)/i,
+    "Says they're in the army and will send it", "Posing as a posted soldier who sends the item after you pay is one of the most common scams in India."],
+  ["afterpay", "medium", /\b(after|once) (the |your |full |advance )?(payment|you pay|paying|paid)\b[^]{0,60}|\b(driver|courier|delivery boy|transport)\b[^]{0,60}\bafter (the )?payment\b/i,
+    "Will send it only after you pay", "Once the money has gone, nothing makes them send the item. See it first, then pay."],
+  ["codehi", "high", /(ओ\s?टी\s?पी|ओटीपी)|\botp\b.{0,30}\b(bhej|bata|share kar)/i,
+    "Asks for a code sent to your phone", "Sharing a code that was texted to you lets someone take over your number or accounts. Never share it."],
   ["upi", "high", /\b(scan (this|the|my) qr|qr( code)? to (receive|get)|collect request|(enter|type) (your )?(upi )?pin to (receive|get))\b/i,
     "Asks you to scan a QR or enter your PIN to get paid", "You never need to scan a QR code or enter your UPI PIN to receive money. Doing it sends money out."],
   ["idinfo", "high", /\b((send|share|give)( me)? (a )?(copy of |photo of )?(your )?(id|aadhaar|ssn|social security|pan( card)?|passport|bank (details|login)|card (number|details)))\b/i,
@@ -123,7 +133,9 @@ const RULES = [
     "Mentions escrow or extra fees", "Fake escrow services and surprise 'fees' are a common way to take money."],
   ["rental", "high", /\b((can'?t|cannot|unable to) show (you )?(the )?(place|apartment|room|house|flat)|keys? (will be )?(mailed|sent|couriered)|drive by but (don'?t|do not))\b/i,
     "Rental you can't see first", "If you can't see the place in person before paying, assume it isn't theirs to rent."],
-  ["payfirst", "medium", /\b(deposit|advance|pay (first|before|upfront|in advance)|token amount|booking amount|hold it for (you|me))\b/i,
+  ["payfirst", "medium", /\b(deposit|advance|pay (first|before|upfront|in advance)|token (amount|money|advance)|\d+ (rs )?(as )?token|token (of )?(₹|rs\.? ?)?\d+|booking amount|hold it for (you|me))\b/i,
+    "Wants money before you see it", "Paying before you've seen the item or the room is the most common way people lose money."],
+  ["payfirsthi", "medium", /(एडवांस|अग्रिम|पहले पैसे|टोकन)|\b(pehle|pahle) (paise|payment)\b/i,
     "Wants money before you see it", "Paying before you've seen the item or the room is the most common way people lose money."],
   ["links", "medium", /(https?:\/\/\S+|\bwww\.\S+|\bbit\.ly\b|\btinyurl\b|\bt\.co\/)/i,
     "Has a link", "Links in messages can lead to fake payment or sign-in pages. Type the site's address yourself instead."],
@@ -146,7 +158,7 @@ export function safetyCheck(text, opts = {}) {
   const raw = String(text || "");
   const flags = [];
   for (const [id, level, rx, label, why] of RULES) if (rx.test(raw)) flags.push({id, level, label, why});
-  if (/[\u200B-\u200D\u2060\uFEFF]/.test(raw) && !flags.some(f => f.id === "ai"))
+  if (raw.search(HIDDEN) >= 0 && !flags.some(f => f.id === "ai"))
     flags.push({id: "hidden", level: "medium", label: "Hidden characters", why: "The text has invisible characters, often used to slip past filters."});
   const [, contacts] = mask(raw);
   if (contacts && !flags.some(f => f.id === "offsite"))
@@ -167,10 +179,20 @@ export function parsePasted(text) {
   const t = String(text || "").replace(/\r/g, "").trim();
   const firstLine = (t.split("\n").find(x => x.trim()) || "").trim().slice(0, 120);
   let price = "", sym = "";
-  const a = t.match(/(₹|\brs\.?|\binr|\$|\busd|£|€|\baed)\s?(\d[\d,]*(?:\.\d{1,2})?)/i);
-  const b = a ? null : t.match(/(\d[\d,]*(?:\.\d{1,2})?)\s?(₹|rs\b|inr\b|\$|usd\b|£|€|aed\b)/i);
-  if (a) { sym = a[1]; price = a[2]; } else if (b) { sym = b[2]; price = b[1]; }
-  price = price.replace(/,/g, "");
+  // 1.5 lakh, 85k, 2.5L, 1.2 cr. A number followed by "off" is a discount, not the price.
+  const AMOUNT = String.raw`(\d[\d,]*(?:\.\d+)?)(?:\s?(lakhs?|lacs?|l|crores?|cr|k)(?![a-z]))?(?!\d)(?!\s?(?:/-)?\s?(?:off|discount|cashback)\b)`;
+  const tries = [[new RegExp(String.raw`(₹|\brs\.?|\binr|\$|\busd|£|€|\baed)\s?` + AMOUNT, "i"), 1, 2, 3],
+    [new RegExp(AMOUNT + String.raw`\s?(₹|rs\b|inr\b|\$|usd\b|£|€|aed\b)`, "i"), 3, 1, 2],
+    [new RegExp(String.raw`(?<![\w.,])(\d[\d,]*)\s?/-`), 0, 1, 0],
+    [new RegExp(String.raw`(?<![\w.,])(\d+(?:\.\d+)?)\s?(lakhs?|lacs?|l|crores?|cr)(?![a-z])`, "i"), 0, 1, 2]];
+  for (const [rx, s, n, u] of tries) {
+    const m = t.match(rx);
+    if (!m) continue;
+    const unit = (u && m[u] || "").toLowerCase(), times = !unit ? 1 : unit === "k" ? 1e3 : unit[0] === "l" ? 1e5 : 1e7;
+    price = times === 1 ? m[n].replace(/,/g, "") : String(Math.round(Number(m[n].replace(/,/g, "")) * times));
+    sym = s ? m[s] : "rs";
+    break;
+  }
   sym = sym.toLowerCase();
   const currency = /₹|rs|inr/.test(sym) ? "INR" : /£/.test(sym) ? "GBP" : /€/.test(sym) ? "EUR" : /aed/.test(sym) ? "AED" : sym ? "USD" : "";
   return {title: firstLine, price, currency};
@@ -225,7 +247,7 @@ export function decodeShare(code) {
   let o;
   try { o = JSON.parse(b64urlDecode(code)); } catch { return null; }
   if (!o || typeof o !== "object" || o.v !== 1) return null;
-  const str = (x, n) => (typeof x === "string" ? x : "").replace(/[\u200B-\u200D\u2060\uFEFF]/g, "").slice(0, n);
+  const str = (x, n) => (typeof x === "string" ? x : "").replace(HIDDEN, "").slice(0, n);
   const price = typeof o.p === "number" && Number.isFinite(o.p) && o.p >= 0 && o.p < 1e10 ? o.p : "";
   return {
     title: str(o.t, LIMITS.t), details: str(o.d, LIMITS.d), area: str(o.a, LIMITS.a), city: str(o.y, LIMITS.y), price,

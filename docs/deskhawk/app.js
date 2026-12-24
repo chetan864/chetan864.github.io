@@ -25,9 +25,12 @@ function loadKeys() {
 }
 function saveKeys(k) {
   const clean = {finnhub: String(k.finnhub || "").trim().slice(0, 80), twelve: String(k.twelve || "").trim().slice(0, 80), alpha: String(k.alpha || "").trim().slice(0, 80)};
-  localStorage.removeItem(KEYSTORE); sessionStorage.removeItem(KEYSTORE);
-  (state.remember ? localStorage : sessionStorage).setItem(KEYSTORE, JSON.stringify(clean));
-  A.setKeys(clean); showDemo();
+  A.setKeys(clean); showDemo();                      // the keys work now, even if this browser won't store them
+  try {
+    localStorage.removeItem(KEYSTORE); sessionStorage.removeItem(KEYSTORE);
+    (state.remember ? localStorage : sessionStorage).setItem(KEYSTORE, JSON.stringify(clean));
+    return true;
+  } catch { return false; }
 }
 A.setKeys(loadKeys());
 
@@ -51,7 +54,10 @@ function toast(msg, kind = "") {
   const t = $("#toast"); t.textContent = msg; t.className = "toast show " + kind;
   clearTimeout(toast.timer); toast.timer = setTimeout(() => t.className = "toast", 4200);
 }
-function errBox(e) { return h("div", {class: "err"}, e && e.message ? e.message : "Something went wrong loading this."); }
+function errBox(e) {      // our own messages are plain sentences; a fault in the code is not something to show
+  const ours = e && e.message && !(e instanceof TypeError || e instanceof RangeError || e instanceof ReferenceError || e instanceof SyntaxError);
+  return h("div", {class: "err"}, ours ? e.message : "The provider's answer couldn't be read. Please try again in a minute.");
+}
 function panel(title, ...kids) { return h("section", {class: "panel"}, h("h2", {}, title), ...kids); }
 const loading = () => h("div", {class: "muted small"}, "Loading…");
 function chg(n, text) { return h("span", {class: C.tone(n)}, text); }
@@ -103,8 +109,10 @@ function run(a) {
 }
 function addWatch(syms) {
   const fresh = syms.filter(s => !state.watch.includes(s));
-  state.watch = state.watch.concat(fresh).slice(0, 60); save(); refreshList();
-  toast(fresh.length ? `Added ${fresh.join(", ")} to your watchlist` : "Already on your watchlist");
+  const room = Math.max(0, 60 - state.watch.length), take = fresh.slice(0, room), left = fresh.slice(room);
+  state.watch = state.watch.concat(take); save(); refreshList();
+  toast((take.length ? `Added ${take.join(", ")} to your watchlist` : left.length ? "" : "Already on your watchlist")
+    + (left.length ? `${take.length ? ". " : ""}The watchlist holds 60, so these weren't added: ${left.join(", ")}` : ""));
   rerenderIf("watch");
 }
 function rerenderIf(view) { if (current.action && current.action.view === view) render(current.action); }
@@ -303,8 +311,13 @@ async function viewWatch(live) {
 }
 
 // Alerts are checked whenever quotes refresh, for every ticker that has one.
+let checking = false;
 async function checkAlerts() {
-  if (A.isDemo() || !state.alerts.length) return;
+  if (checking || A.isDemo() || !state.alerts.length) return;
+  checking = true;
+  try { await lookAtAlerts(); } finally { checking = false; }
+}
+async function lookAtAlerts() {
   let changed = false;
   for (const a of state.alerts) {
     try {
@@ -580,7 +593,7 @@ async function viewSettings() {
   const tw = h("input", {type: "password", id: "kt", autocomplete: "off", spellcheck: "false", value: k.twelve || "", placeholder: "Paste your Twelve Data key (charts, crypto)"});
   const av = h("input", {type: "password", id: "ka", autocomplete: "off", spellcheck: "false", value: k.alpha || "", placeholder: "Paste your Alpha Vantage key (other exchanges)"});
   const rem = h("input", {type: "checkbox", checked: state.remember});
-  const form = h("form", {onsubmit: e => { e.preventDefault(); state.remember = rem.checked; save(); saveKeys({finnhub: fin.value, twelve: tw.value, alpha: av.value}); toast(fin.value.trim() ? "Keys saved on this device. Loading real data." : "Saved. US stocks show demo data until you add a Finnhub key."); go({kind: "view", view: "markets"}); }},
+  const form = h("form", {onsubmit: e => { e.preventDefault(); state.remember = rem.checked; save(); const kept = saveKeys({finnhub: fin.value, twelve: tw.value, alpha: av.value}); toast(!kept ? "The keys work for this visit, but your browser is blocking storage, so they weren't saved." : fin.value.trim() ? "Keys saved on this device. Loading real data." : "Saved. US stocks show demo data until you add a Finnhub key."); go({kind: "view", view: "markets"}); }},
     h("label", {for: "kf"}, "Finnhub key (prices, news, company data)"), fin,
     h("p", {class: "hint"}, "Free, about a minute to get: ", ext("https://finnhub.io/register", "finnhub.io/register"), ". The free plan is for personal use and covers US stocks."),
     h("label", {for: "kt"}, "Twelve Data key (charts and crypto, optional)"), tw,
@@ -658,7 +671,10 @@ function tick() {
   const st = $("#session"); st.textContent = label; st.className = "sess " + s;
 }
 tick(); setInterval(tick, 20000);
-setInterval(() => { if (document.visibilityState === "visible" && current.refresh) current.refresh(); }, 30000);
+setInterval(() => {
+  if (document.visibilityState === "visible" && current.refresh) current.refresh();
+  checkAlerts();                                     // on every page, and in a background tab as often as the browser lets it
+}, 30000);
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && current.refresh) current.refresh(); });
 showDemo();
 render(C.parseHash(location.hash));

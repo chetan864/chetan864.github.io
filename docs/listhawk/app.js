@@ -1,13 +1,15 @@
 // ListHawk page logic. All text is put on the page with textContent, never as HTML,
 // so a pasted, shared or posted listing can't run code here.
 import {VERSION, CATEGORIES, CONDITIONS, PAYMENTS, CURRENCIES, STATUSES, SAFE_TIPS, categoryOf, formatPrice,
-  buildListing, listingText, quality, safetyCheck, parsePasted, safeLink, encodeShare, decodeShare, newId, hide} from "./core.js?b=025";
-import {load, save, deleteAll, exportJson} from "./store.js?b=025";
+  buildListing, listingText, quality, safetyCheck, parsePasted, safeLink, encodeShare, decodeShare, newId, hide} from "./core.js?b=031";
+import {load, save, sync, deleteAll, exportJson} from "./store.js?b=031";
 import {$, h, toast, copy, download, twoTap} from "./ui.js?b=020";
-import {initMarket, marketOn, updateTop, openShop, renderBrowse, renderInbox, renderAccount, openListing, postDraft, stopPolling, signOutLocal} from "./market.js?b=027";
+import {initMarket, marketOn, updateTop, openShop, renderBrowse, renderInbox, renderAccount, openListing, postDraft, stopPolling, signOutLocal} from "./market.js?b=031";
 
 let state = load();
 const persist = () => { if (!save(state)) toast("Couldn't save. Your browser may be blocking storage."); };
+// ListHawk open in two tabs: show here what the other one just saved.
+window.addEventListener("storage", e => { if (e.key !== "listhawk.v1" || !e.newValue || !sync(state)) return; if (current === "mine") renderMine(); if (current === "watch") renderWatch(); });
 
 // ---------- Screens ----------
 const TABS = ["browse", "sell", "inbox", "watch", "mine"];

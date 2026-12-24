@@ -3,7 +3,7 @@
  "title": "Homemakers",
  "audience": "People who run a home",
  "description": "Cooking skills and buying guides for clothes and home items.",
- "version": "1.1.0",
+ "version": "1.1.1",
  "owner": "LearnHawk",
  "language": "en",
  "lessons": [
@@ -19,7 +19,7 @@
       "To add flavour",
       "There is no reason",
       "To wash off extra starch so the rice is less sticky",
-      "To make it cook faster"
+      "To make it cook in half the time and use much less gas"
      ],
      "answer": 2,
      "why": "Rinsing removes loose starch and dust, so cooked grains stay separate."
@@ -41,7 +41,7 @@
      "q": "What should you do with leftover cooked rice?",
      "options": [
       "Leave it out overnight",
-      "Keep it in the pressure cooker for two days",
+      "Leave it in the closed pressure cooker on the counter for two days",
       "Reheat it many times",
       "Cool it and put it in the fridge within about two hours"
      ],
@@ -54,7 +54,7 @@
      "options": [
       "That the whistle is removed",
       "The rubber gasket and the steam vent are clean and in good shape",
-      "That it is very full",
+      "That it is filled right up to the lid, so that no steam is wasted while it cooks",
       "Nothing"
      ],
      "answer": 1,
@@ -85,7 +85,7 @@
      "q": "What does the ISI mark on an appliance mean?",
      "options": [
       "It meets the Bureau of Indian Standards' safety and quality standard",
-      "It is imported",
+      "It was imported and has passed the customs check at an Indian port of entry",
       "It is on sale",
       "It has a free warranty"
      ],
@@ -99,7 +99,7 @@
       "It is louder",
       "It uses less electricity",
       "It is bigger",
-      "It is cheaper to buy"
+      "It costs less to buy in the shop"
      ],
      "answer": 1,
      "why": "More stars means more energy efficient. It may cost more to buy but less to run."
@@ -122,7 +122,7 @@
      "options": [
       "Pick the nicer packet",
       "Compare the price per kg or per litre",
-      "Pick the bigger pack",
+      "Always pick the bigger pack, since it must be cheaper",
       "Pick the cheaper pack"
      ],
      "answer": 1,
@@ -135,7 +135,7 @@
       "Nothing",
       "Seller rating, return policy and the total price with delivery",
       "Only the photo",
-      "Only the discount percentage"
+      "Only how big the discount looks next to the old price on the page"
      ],
      "answer": 1,
      "why": "Big discounts can hide high delivery charges or no returns. Check the final total and the return rules."
@@ -152,7 +152,7 @@
      "id": "q1",
      "q": "What does the +F logo on a food pack mean?",
      "options": [
-      "The food is foreign",
+      "The food came from a foreign country",
       "The food is free",
       "The food is fortified to FSSAI standards",
       "The food is fat-free"
@@ -166,7 +166,7 @@
      "options": [
       "Only water",
       "Iron, folic acid and vitamin B12",
-      "Sugar and salt",
+      "Sugar, salt and a little cooking oil for taste",
       "Caffeine"
      ],
      "answer": 1,
@@ -176,7 +176,7 @@
      "id": "q3",
      "q": "What note is printed on fortified rice bags for people with thalassemia?",
      "options": [
-      "Eat double the amount",
+      "Eat double the usual amount to make up for lost iron",
       "There is no note",
       "Take fortified rice under medical supervision",
       "Never eat rice"
@@ -190,7 +190,7 @@
      "options": [
       "Rice, wheat flour, oil, milk and salt",
       "Only chocolate",
-      "Only soft drinks",
+      "Only soft drinks, biscuits and packed snacks for children",
       "Only fruit"
      ],
      "answer": 0,

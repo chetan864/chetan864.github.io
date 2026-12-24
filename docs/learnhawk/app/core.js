@@ -5,7 +5,7 @@
 import * as G from "./guard.js";
 import {mask} from "./pii.js";
 
-export const VERSION = "0.6.0";
+export const VERSION = "0.6.1";
 export const SECTIONS = {everyday: ["business_owners", "artisans", "homemakers"], tech: ["data_engineers", "ai", "ml"],
   architecture: ["architecture"]};
 const SECTION_TITLES = {everyday: "Everyday tracks", tech: "Tech tracks", architecture: "Learn architecture"};
@@ -29,10 +29,25 @@ export class MemoryStore {
 
 export class BrowserStore {
   constructor(ls, prefix = "lh:") { this.ls = ls; this.p = prefix; }
-  get(k, d) { const v = this.ls.getItem(this.p + k); return v === null ? d : JSON.parse(v); }
+  get(k, d) {
+    const v = this.ls.getItem(this.p + k);
+    if (v === null) return d;
+    try { const x = JSON.parse(v); if (x !== null && (d === null || typeof d !== "object" || typeof x === "object")) return x; } catch (e) { /* damaged */ }
+    try { this.ls.setItem("lh-damaged:" + k, v); this.ls.removeItem(this.p + k); } catch (e) { /* full */ }      // start afresh, keep the old text
+    return d;
+  }
   set(k, v) { this.ls.setItem(this.p + k, JSON.stringify(v)); }
   remove(k) { this.ls.removeItem(this.p + k); }
   keys() { const out = []; for (let i = 0; i < this.ls.length; i++) { const k = this.ls.key(i); if (k.startsWith(this.p)) out.push(k.slice(this.p.length)); } return out; }
+}
+
+// The browser's storage, or memory for this visit if the browser blocks it. `kept` says which.
+export function openStore(getStorage) {
+  try {
+    const ls = getStorage(), k = "lh-test";
+    ls.setItem(k, "1"); ls.removeItem(k);
+    return {store: new BrowserStore(ls), kept: true};
+  } catch (e) { return {store: new MemoryStore(), kept: false}; }
 }
 
 // ------------------------------------------------------------------ model port
@@ -169,6 +184,14 @@ const isoDay = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "
 const addDays = (d, n) => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() + n); return x; };
 const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const aliasRx = aliases => new RegExp("(?<![\\w+])(" + [...aliases].sort((a, b) => b.length - a.length).map(esc).join("|") + ")(?![\\w])", "i");
+// "I know SQL" counts, "I don't know SQL and never used Python" doesn't. A "but" or a new sentence ends the "don't".
+const NOT = /\b(?:not|no|never|cannot|without|\w+n['\u2019]?t|zero|weak in|new to|want to learn|need to learn)\b/i;
+function says(text, rx) {
+  return text.split(/[.;!?\n]|\bbut\b|\bhowever\b|\bthough\b/i).some(part => {
+    const m = rx.exec(part);
+    return m && !NOT.test(part.slice(0, m.index));
+  });
+}
 const b64u = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 const unb64u = s => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - s.length % 4) % 4)), c => c.charCodeAt(0));
 const hex = b => Array.from(new Uint8Array(b), x => x.toString(16).padStart(2, "0")).join("");
@@ -255,7 +278,7 @@ export function makeApp({store, data, model = new NoModel(), guard = new PromptG
     const t = guard.clean(String(text || "")).slice(0, 500);
     if (guard.blocking(guard.scan(t))) throw new AppError("That text looks like instructions to an AI. Just list what you know.");
     if (!skills) return [];
-    const found = [...skills.anchors, ...skills.skills].filter(x => aliasRx(x.aliases).test(t)).map(x => x.id);
+    const found = [...skills.anchors, ...skills.skills].filter(x => says(t, aliasRx(x.aliases))).map(x => x.id);
     const st = store.get("gaps", {known: []});
     st.known = [...new Set([...st.known, ...found])].sort();
     store.set("gaps", st);
@@ -287,7 +310,7 @@ export function makeApp({store, data, model = new NoModel(), guard = new PromptG
     minutes = parseInt(minutes, 10);
     if (!(minutes >= 5 && minutes <= 240)) throw new AppError("Pick between 5 and 240 minutes a day");
     let budget = null;
-    if (hours != null && hours !== "") { const h = parseFloat(hours); if (!(h > 0 && h <= 200)) throw new AppError("Pick between a few minutes and 200 hours"); budget = Math.floor(h * 60); }
+    if (hours != null && hours !== "") { const h = parseFloat(hours); if (!(h > 0 && h <= 200)) throw new AppError("Pick between a few minutes and 200 hours"); budget = Math.floor(h * 60); if (budget < UNIT_MINUTES) throw new AppError(`That is less than one ${UNIT_MINUTES}-minute step. Give it a little more time`); }
     if (days != null && days !== "") { days = parseInt(days, 10); if (!(days >= 1 && days <= 365)) throw new AppError("Pick between 1 and 365 days"); } else days = null;
     const left = gapsFind(u), perDay = Math.max(1, Math.floor(minutes / UNIT_MINUTES)), timeline = [];
     let used = 0, day = 0;
@@ -315,7 +338,7 @@ export function makeApp({store, data, model = new NoModel(), guard = new PromptG
     if (!allows(c.scope || cases.scope, setting())) throw new AppError("Switch to Local to practise this case");
     const results = c.tasks.map(t => {
       const got = answers[t.id]; let ok, right;
-      if (t.type === "number") { const v = parseFloat(String(got ?? "").replace(/,/g, "").replace(/₹/g, "").trim()); ok = Number.isFinite(v) && Math.abs(v - t.answer) < 0.5; right = t.answer; }
+      if (t.type === "number") { const n = String(got ?? "").replace(/₹|\brs\.?|\binr\b|\/-|,|\s/gi, ""), v = /^-?\d+(\.\d+)?$/.test(n) ? Number(n) : NaN; ok = Number.isFinite(v) && Math.abs(v - t.answer) < 0.5; right = t.answer; }
       else { ok = Number.isInteger(got) && got === t.answer; right = t.options[t.answer]; }
       const src = cases.sources[t.source];
       return {id: t.id, right: ok, answer: right, why: t.why, source: {name: src.name, url: src.url, date: src.date}};
@@ -343,7 +366,9 @@ export function makeApp({store, data, model = new NoModel(), guard = new PromptG
         date: isoDay(now()), kind: "practice badge, not a qualification", device_key: keys.pub};
       const body = "LHB1." + b64u(new TextEncoder().encode(sortedJson(payload)));
       const code = body + "." + b64u(new Uint8Array(await crypto.subtle.sign({name: "Ed25519"}, priv, new TextEncoder().encode(body))));
-      const all = store.get("badges", []); all.push({case: c.id, code}); store.set("badges", all);
+      const all = store.get("badges", []), had = all.find(x => x.case === c.id && x.day === isoDay(now()));
+      if (had) return had.code;                       // one badge for a case each day
+      all.push({case: c.id, code, day: isoDay(now())}); store.set("badges", all);
       return code;
     } catch (e) { return null; }  // older browsers have no Ed25519: the score still counts
   }
@@ -424,6 +449,10 @@ export function makeApp({store, data, model = new NoModel(), guard = new PromptG
       const r = await guard.ask(model, EXPLAIN_SYSTEM, ask, ref, q.why);
       return {text: r.text, blocked: r.blocked, used_ai: r.used_ai, masked: r.masked || 0};
     }
+    if (m === "POST" && p === "/api/preview") {         // what would be shared, shown before the share menu opens
+      const t = guard.clean(String(b.text || "").slice(0, 500));
+      return {text: guard.blocking(guard.scan(t)) ? "" : guard.mask(t)[0].trim()};
+    }
     if (m === "POST" && p === "/api/feedback") {
       const rec = await feedback(u, b.lesson, b.thumbs, b.comment, b.share_ok);
       return {saved: true, shared: rec.shared, masked: rec.masked, flagged: rec.flagged.length > 0, share_text: shareText("lesson", rec)};
@@ -433,6 +462,11 @@ export function makeApp({store, data, model = new NoModel(), guard = new PromptG
       return {saved: true, masked: rec.masked, flagged: rec.flagged.length > 0, share_text: shareText("app", rec)};
     }
     if (m === "POST" && p === "/api/gaps/tell") return {known: gapsTell(b.text)};
+    if (m === "GET" && p === "/api/gaps/known") return {known: store.get("gaps", {known: []}).known.map(id => ({id,
+      name: ([...((skills || {}).anchors || []), ...((skills || {}).skills || [])].find(x => x.id === id) || {}).name || id}))};
+    if (m === "POST" && p === "/api/gaps/forget") {
+      store.set("gaps", {known: store.get("gaps", {known: []}).known.filter(x => x !== b.id)}); return {removed: b.id};
+    }
     if (m === "GET" && p === "/api/gaps") return {gaps: gapsFind(u)};
     if (m === "POST" && p === "/api/gaps/plan") return gapsPlan(u, b.minutes_per_day ?? 10, b.days, b.hours);
     if (m === "POST" && p === "/api/practice/answer") {

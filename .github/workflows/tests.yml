@@ -19,3 +19,4 @@ jobs:
         with: {python-version: "${{ matrix.python-version }}"}
       - run: pip install -e . pytest
       - run: python -m pytest -q tests
+      - run: node --test tests/web/edge-cases.test.mjs

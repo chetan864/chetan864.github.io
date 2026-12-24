@@ -3,7 +3,7 @@
  "title": "Artisans",
  "audience": "Weavers, potters, craftspeople and makers",
  "description": "Pricing, product photos and selling online, in simple English. Voice and picture lessons come next.",
- "version": "1.0.0",
+ "version": "1.0.1",
  "owner": "LearnHawk",
  "language": "en",
  "lessons": [
@@ -17,7 +17,7 @@
      "q": "Your price for a handmade piece should cover:",
      "options": [
       "Only the materials",
-      "Whatever the neighbour charges",
+      "Whatever the neighbour's stall charges, less a little to win buyers",
       "Only your time",
       "Materials, your time, other costs and a profit"
      ],
@@ -43,7 +43,7 @@
       "There is never a reason",
       "They buy many pieces at once and pay for a steady flow",
       "They always pay more later",
-      "It is the law"
+      "The law says a maker must accept every wholesale order that is offered to them"
      ],
      "answer": 1,
      "why": "Lower price per piece can still work if the order is large and regular. Check that the price is still above your cost."
@@ -67,7 +67,7 @@
       "Stop selling",
       "Work out your cost again, update your price and tell regular buyers early",
       "Keep the old price forever",
-      "Use worse yarn without telling anyone"
+      "Quietly use a cheaper yarn and keep the same price, so that regular buyers don't notice"
      ],
      "answer": 1,
      "why": "Recalculate, then explain the change to regular buyers ahead of time. Most understand when you are honest and early."
@@ -86,7 +86,7 @@
      "options": [
       "Soft daylight near a window",
       "A tube light at night",
-      "Direct midday sun",
+      "Direct sun at midday, with no shade at all",
       "The phone's flash only"
      ],
      "answer": 0,
@@ -97,7 +97,7 @@
      "q": "What background should you use?",
      "options": [
       "Other products",
-      "A crowded market",
+      "A crowded market, so that buyers see it is popular",
       "A plain background that does not distract",
       "A busy, colourful wall"
      ],
@@ -110,7 +110,7 @@
      "options": [
       "Only one",
       "None, words are enough",
-      "Fifty of the same angle",
+      "Fifty or more, all taken from the same angle in the same light",
       "Several: front, back, close-up of detail, and in use"
      ],
      "answer": 3,
@@ -121,7 +121,7 @@
      "q": "How can a photo show the size of a piece?",
      "options": [
       "Place it next to a common object, and write the measurements",
-      "Zoom in as close as possible",
+      "Zoom in as close as the phone allows, so the piece fills the whole picture",
       "Use a filter",
       "Size does not matter online"
      ],
@@ -152,7 +152,7 @@
      "id": "q1",
      "q": "What does a GI (Geographical Indication) tag, such as the one for Pochampally Ikat, mean?",
      "options": [
-      "It is made in a factory",
+      "The product was made in a factory that the government has inspected and approved",
       "It is tax-free",
       "It is cheaper",
       "The product comes from a specific place and has qualities linked to it"
@@ -167,7 +167,7 @@
       "Material, size, colour, care instructions and delivery time",
       "Only the price",
       "Only a photo",
-      "Your home address"
+      "Your full home address, bank account number and UPI PIN"
      ],
      "answer": 0,
      "why": "Clear details help buyers decide and cut down returns and questions."
@@ -178,7 +178,7 @@
      "options": [
       "In newspaper only",
       "With padding all around, in a strong box, and take a photo of the packed parcel",
-      "In a thin plastic bag",
+      "In a thin plastic bag with the word fragile written on it, so that the courier takes extra care",
       "Without any packing"
      ],
      "answer": 1,
@@ -188,7 +188,7 @@
      "id": "q4",
      "q": "A buyer says they will send money but asks for your UPI PIN. What is true?",
      "options": [
-      "You must share the PIN to receive money",
+      "You must type your PIN once so that the buyer's bank can send the money to you",
       "Sharing the PIN is safe with buyers",
       "The PIN is the same as your phone number",
       "You never need your PIN to receive money; never share it"
@@ -202,7 +202,7 @@
      "options": [
       "Buyers know the rules and disputes are easier to settle",
       "It is not useful",
-      "So you never accept returns",
+      "So that you can refuse every return, even when the piece arrives broken",
       "It replaces photos"
      ],
      "answer": 0,

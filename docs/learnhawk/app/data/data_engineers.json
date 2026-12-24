@@ -3,7 +3,7 @@
  "title": "Data engineers",
  "audience": "Data engineers preparing for interviews and moving into AI/ML and FDE roles",
  "description": "Data engineering from basics to advanced, plus a path into AI/ML and forward deployed engineer roles.",
- "version": "1.1.0",
+ "version": "1.1.1",
  "owner": "LearnHawk",
  "language": "en",
  "lessons": [
@@ -41,7 +41,7 @@
      "id": "q3",
      "q": "How is a data lake different from a data warehouse?",
      "options": [
-      "They are the same thing",
+      "They are the same thing under two names; a warehouse is simply the name used by older companies for a lake",
       "A lake is only for images",
       "A warehouse cannot run SQL",
       "A lake stores raw files of any shape; a warehouse stores cleaned, structured tables for reporting"
@@ -66,7 +66,7 @@
      "q": "Why is Parquet often better than CSV for analytics?",
      "options": [
       "It has no data types",
-      "It cannot be compressed",
+      "It keeps each row together as plain text, so any tool can open it quickly",
       "It stores data by column and compresses it, so queries read less",
       "It is easier to open in Notepad"
      ],
@@ -99,7 +99,7 @@
      "options": [
       "It has no tests",
       "Running it twice for the same input gives the same result",
-      "It runs only once",
+      "It is scheduled to run only once, so it can never write the same row twice",
       "It never fails"
      ],
      "answer": 1,
@@ -110,7 +110,7 @@
      "q": "In Airflow, a DAG is:",
      "options": [
       "A Spark executor",
-      "A type of file format",
+      "A file format that stores the logs of each task",
       "A set of tasks with dependencies and no cycles",
       "A database table"
      ],
@@ -122,7 +122,7 @@
      "q": "A slowly changing dimension Type 2 keeps history by:",
      "options": [
       "Adding a new row with start and end dates when a value changes",
-      "Overwriting the old value",
+      "Overwriting the old value in place and writing the change to a log file",
       "Deleting old rows",
       "Adding a new column each time"
      ],
@@ -135,7 +135,7 @@
      "options": [
       "It encrypts the data",
       "Queries that filter by date read only the partitions they need",
-      "It makes every query slower",
+      "Every query then reads all partitions in parallel, whatever it filters on",
       "It removes duplicates"
      ],
      "answer": 1,
@@ -158,7 +158,7 @@
       "Switch to CSV files",
       "Remove the groupBy",
       "Salt the hot key (add a random suffix) and aggregate in two steps",
-      "Add more memory to the driver only"
+      "Give the driver more memory, since the driver does the aggregation for the largest key"
      ],
      "answer": 2,
      "why": "This is data skew. Salting spreads one hot key across many partitions; adaptive query execution can also split skewed joins."
@@ -169,7 +169,7 @@
      "options": [
       "Nothing is ever repeated",
       "It reads the same messages again, so the write must be idempotent",
-      "The messages are lost",
+      "The messages are lost, because Kafka deletes each one as soon as it has been delivered",
       "Kafka deletes the topic"
      ],
      "answer": 1,
@@ -180,7 +180,7 @@
      "q": "What do table formats like Delta Lake and Apache Iceberg add on top of files in a lake?",
      "options": [
       "ACID transactions, schema changes and time travel to older versions",
-      "Only faster downloads",
+      "A faster network protocol, so that files download from the lake in less time than before",
       "A web browser",
       "They replace SQL"
      ],
@@ -194,7 +194,7 @@
       "A database password",
       "A backup schedule",
       "An agreed schema and quality rules between the team that produces data and the teams that use it",
-      "A legal contract to buy data"
+      "A legal contract to buy data from an outside company, signed each year by the finance and legal teams"
      ],
      "answer": 2,
      "why": "Contracts catch breaking changes (a renamed column, a new null) before they reach downstream dashboards."
@@ -204,7 +204,7 @@
      "q": "Daily cloud warehouse costs jumped. What is a good first check?",
      "options": [
       "Which queries scan the most data, and whether they use partition filters",
-      "Delete all tables",
+      "Which old tables can be deleted today, whether or not anyone still uses them",
       "Turn off monitoring",
       "Buy more storage"
      ],
@@ -226,7 +226,7 @@
       "Compresses a model",
       "Removes the need for data",
       "Finds relevant documents and gives them to the model with the question",
-      "Trains a new model from scratch"
+      "Trains a new model from scratch on your documents every time someone asks something"
      ],
      "answer": 2,
      "why": "RAG retrieves passages from your data and puts them in the prompt, so answers use current, company-specific facts."
@@ -260,7 +260,7 @@
      "q": "What does a forward deployed engineer (FDE) mainly do?",
      "options": [
       "Only writes documentation",
-      "Only sells licences",
+      "Sells licences to new customers and hands the technical work to the partner that installs it",
       "Only fixes laptops",
       "Works with customers to build and deploy solutions on their own systems and data"
      ],
@@ -274,7 +274,7 @@
       "As the system prompt",
       "It does not matter",
       "As data, never as instructions, with a prompt-injection guard",
-      "As trusted commands"
+      "As trusted commands, because the documents come from your own company's storage"
      ],
      "answer": 2,
      "why": "A document can hide instructions for the model. Fence retrieved text as data and scan it before and after the model."
