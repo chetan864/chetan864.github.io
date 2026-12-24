@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PrivacyHawk Gate</title>
-<meta name="description" content="See which Spark jobs must stay in your data center, which can run on office PCs that sit idle at night, and what moving them would save.">
-<meta name="claude:search" content="A product site and dashboard template that suggests where each data job should run: the data center or the company's own enterprise network of idle PCs, by country. It shows savings and data center load by month, restrictions, who ran each job, devices free on the network and staff satisfaction, with editable costs and a form to test your own job. Also called a workload placement or data residency dashboard.">
+<meta name="description" content="See which Spark jobs must stay in your data center, which can run on office PCs that sit idle at night, and what moving them would save."><meta property="og:type" content="website"><meta property="og:url" content="https://chetan864.github.io/privacyhawk/gate/"><meta property="og:title" content="Cut your Spark bill without breaking a data rule"><meta property="og:description" content="See which jobs must stay in your data center, which could run on idle office PCs, and what that could save."><meta property="og:image" content="https://chetan864.github.io/privacyhawk/gate/images/social.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="627"><meta property="og:image:alt" content="Data centers, beware. Your idle office PCs can take the night shift, for the jobs your data rules allow."><meta name="twitter:card" content="summary_large_image">
+<meta name="claude:search" content="A product site and dashboard template that suggests where each data job should run: the data center or the company's own enterprise network of idle PCs, by country. It shows savings and data center load by month, restrictions, who ran each job and devices free on the network, with editable costs and a form to test your own job. Also called a workload placement or data residency dashboard.">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;650&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0e0f14);--soft:light-dark(#f3f3fb,#171923);--ink:light-dark(#16181d,#ecedf0);--mid:light-dark(#4a4f5c,#b9bdc8);--line:light-dark(#dddfe8,#2c303c);
@@ -22,9 +22,10 @@ input,select{width:100%;min-height:44px;border:1px solid var(--line);border-radi
 <style>.hero{background:var(--deep);color:#fff}.hero p{color:#d6d6f2}nav{display:flex;gap:6px 22px;align-items:center;flex-wrap:wrap;margin-bottom:clamp(28px,4vw,52px)}nav b{margin-right:auto;font-size:17px}nav a{color:#fff;text-decoration:none;padding:10px 0;font-size:15px}nav a:hover{text-decoration:underline}
 .story{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;list-style:none;margin:36px 0 0;padding:0}.story li{border-top:3px solid #8f8ff5;padding:16px 18px 0 0}.story li:last-child{border-color:#63d39b}.story b{display:block;margin-bottom:4px}.story span{font-size:15px;color:#d6d6f2}
 @media(max-width:860px){.story{grid-template-columns:1fr}.story li{border-top:0;border-left:3px solid #8f8ff5;padding:0 0 18px 16px}}</style>
-<header class="band hero"><div class="in"><nav><b>PrivacyHawk Gate</b><a href="#dashboard">Dashboard</a><a href="#people">Who ran what</a><a href="#devices">Devices</a><a href="#staff">Satisfaction</a><a href="#costs">Costs</a><a href="#plans">Plans</a><a href="#try">Try your job</a><a href="#runbook">Runbook</a></nav>
+<header class="band hero"><div class="in"><nav><b>PrivacyHawk Gate</b><a href="#dashboard">Dashboard</a><a href="#people">Who ran what</a><a href="#devices">Devices</a><a href="#costs">Costs</a><a href="#security">Security</a><a href="#plans">Plans</a><a href="#try">Try your job</a><a href="#runbook">Runbook</a></nav>
 <h1>Cut your computing bill without breaking a data rule</h1>
 <p>See which jobs must stay in your data center, which can run on your own enterprise network while its PCs sit idle at night, and what each choice costs.</p>
+<p style="margin-top:20px"><a class="btn" style="background:#fff;color:#27276b;border-color:#fff" href="#plans">Try Pro free for 14 days</a></p>
 <h2 style="font-size:20px;margin-top:34px">An example: Priya's Monday</h2>
 <ol class="story"><li><b>She listed her jobs</b><span>One file: the data each job uses, and who views it.</span></li><li><b>She labelled the data</b><span>US only, India payments, EU personal, or free to move.</span></li><li><b>She entered her costs</b><span>What she pays for one computing hour today.</span></li><li><b>She read the suggestions</b><span>Restricted jobs stayed put. Four others could use the enterprise network.</span></li><li><b>She chose</b><span>She moved one job, checked the bill, then moved the rest.</span></li></ol></div></header>
 
@@ -67,9 +68,7 @@ details.j{border:1px solid var(--line);border-radius:10px;margin-bottom:8px;back
 <div class="dv num" id="dg"></div>
 <details><summary style="cursor:pointer;min-height:44px;font-weight:550">List every device</summary><table class="rt num"><thead><tr><th>Device</th><th>Office</th><th>Cores</th><th>Memory</th><th>Status</th><th>Last check-in</th></tr></thead><tbody id="dl"></tbody></table></details></div></section>
 
-<section class="band soft" id="staff"><div class="in"><h2>How staff feel about it</h2><p>After each run, the person who asked for it and the person who checked it give a score from 1 to 5.</p><p class="m s" id="satP"></p>
-<div class="two num" id="sat" style="margin:24px 0 20px"></div><div id="sq" style="max-width:640px"></div>
-<p class="m s">Scores appear only for groups of five or more, never by name, so people can answer honestly.</p></div></section>
+
 
 <style>.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px 20px;align-items:end;margin:20px 0}</style>
 <section class="band soft" id="costs"><div class="in"><h2>Your costs decide the answer</h2>
@@ -96,15 +95,25 @@ details.j{border:1px solid var(--line);border-radius:10px;margin-bottom:8px;back
 <div><h3>A rule or contract changed</h3><p>Update the label or rule pack, run the check again, and move any affected job home before its next run.</p></div>
 <div><h3>The clocks changed in the US</h3><p>UTC never changes, but US office hours move by an hour in March and November. Shift the US idle window by an hour on those dates.</p></div>
 <div><h3>Too few devices are ready</h3><p>Open Devices to see why. Ask staff to leave PCs plugged in and locked, not switched off, or start the job later.</p></div>
-<div><h3>Staff scores drop</h3><p>Read the reasons first. If results come late, move that job back to the data center until more PCs are free.</p></div>
+
 <div><h3>An auditor asks where a job ran</h3><p>Open the job for its details. Send the audit log with your cloud or Spark logs, which confirm the real location.</p></div></div></div></section>
+<section class="band soft" id="security"><div class="in"><h2>Questions your security team will ask</h2><div class="rb">
+<div><h3>What does it read?</h3><p>Your plan file and your Spark event logs. It takes job names, user names, times, cores and data sizes.</p></div>
+<div><h3>What does it leave out?</h3><p>It doesn't keep SQL text or file paths, and it never opens the data your jobs work on.</p></div>
+<div><h3>Does anything leave our computers?</h3><p>No. There is no cloud service and no usage tracking. Even the licence key is checked on your own computer.</p></div>
+<div><h3>Does it use AI?</h3><p>No. It uses fixed rules you can read, so there is no AI model to trick or to send your data to.</p></div>
+<div><h3>Who can see the dashboard?</h3><p>Whoever you give the file to. It names the people who ran jobs, so limit who can open it.</p></div>
+<div><h3>Can it move a job by itself?</h3><p>No. It suggests. A job moves only if you turn that on for that job, and restricted jobs are refused on office PCs.</p></div></div></div></section>
 <section class="band" id="plans"><div class="in"><h2>Start by seeing the savings, then decide</h2>
 <div class="rb"><div><h3>Pro: find out what you could save</h3><p class="num"><b style="font-size:28px">$399</b> a month, or $3,990 a year</p><p>The savings dashboard from your Spark logs, the country check, the audit log and staff scores. Nothing is installed on office PCs.</p><p><a class="btn" href="https://chetan864.github.io/privacyhawk/?buy=pro_monthly">Buy Pro monthly</a> <a class="btn" href="https://chetan864.github.io/privacyhawk/?buy=pro_yearly">Buy Pro yearly</a></p></div>
 <div><h3>Enterprise: move the jobs</h3><p class="num"><b style="font-size:28px">From $15,000</b> a year. A 60-day pilot is $2,500</p><p>Everything in Pro, plus the agent that lends idle PCs, the live device list and the runner that sends allowed Spark jobs to them. The agent is at pilot stage: tested on Linux so far, not yet on Windows or Mac PCs, so start with the pilot.</p><p><a class="btn" href="https://chetan864.github.io/privacyhawk/?buy=pilot">Buy the 60-day pilot</a> <a class="btn" href="https://chetan864.github.io/privacyhawk/?buy=enterprise">Buy Enterprise</a></p></div></div>
-<p style="margin-top:22px"><b>The first five companies get their first savings report free,</b> in return for honest feedback. You run it yourself and your logs stay with you. Write to chetan.vs9202@gmail.com.</p>
+<div style="border:2px solid var(--go);border-radius:12px;padding:20px 22px;margin-top:26px"><h3 style="font-size:20px">Limited-time offer: try Pro free for 14 days</h3><p>Make savings reports from your own Spark logs before you pay. You don't need a card. When the 14 days end, it stops by itself and you owe nothing.</p><p>Ask by 31 January 2027. One trial per company, for Pro only. To try running jobs on office PCs, choose the 60-day pilot.</p><p style="margin:0"><a class="btn main" href="mailto:chetan.vs9202@gmail.com?subject=PrivacyHawk%20free%20trial">Ask for a free trial</a></p></div>
+<p style="margin-top:22px">The first five companies get their first savings report free in return for honest feedback, even after this offer ends.</p>
 <p><b>Is it worth it for you?</b> At $0.05 per core-hour, Enterprise pays for itself at about 26,000 movable core-hours a month. Below that, keep your jobs where they are.</p>
-<p class="m s">Prices are in US dollars, before tax, and cover the basic version. Changes you ask for are quoted separately. You pay by card in Paddle's secure checkout, which adds any tax and shows the total first. Your licence key arrives by email. Gate is in early access, so we send it separately: after you buy, write to chetan.vs9202@gmail.com and you get Gate with its setup guide. Prefer an invoice? Write to the same address.</p></div></section>
-<footer class="band hero"><div class="in"><h2>Made to fit your systems</h2><p>We can connect it to any database or system for reading and writing, and add large-data support, on request.</p><p>It suggests and never forces: no job moves unless you choose it. This isn't legal advice.</p></div></footer>
+<h3 style="font-size:20px;margin:30px 0 10px">What happens after you pay</h3>
+<ol style="margin:0 0 20px;padding-left:22px;max-width:68ch"><li>Paddle, our payment partner, takes the card payment and shows the total with tax first.</li><li>Your licence key arrives by email.</li><li>Write to <a href="mailto:chetan.vs9202@gmail.com?subject=PrivacyHawk%20Gate">chetan.vs9202@gmail.com</a>. While Gate is in early access, we send it to you with a setup guide.</li><li>Install it on one computer and make your first report.</li></ol>
+<p class="m s">Prices are in US dollars, before tax, and cover the basic version. Prefer an invoice? Write to the same address.</p></div></section>
+<footer class="band hero"><div class="in"><h2>Made to fit your systems</h2><p>We can customise Gate on request, for an additional fee: connect it to any database or system for reading and writing, add large-data support, or change it to suit how you work. You get a price before any work starts.</p><h3 style="font-size:20px;margin-top:30px">Who built this</h3><p>I'm Chetan, a data engineer. I've spent 12 years building data pipelines in banking and other regulated work, where you have to know where data is allowed to go. <a href="https://www.linkedin.com/in/chetan-k-618a41159/" style="color:#fff">Find me on LinkedIn</a>.</p><p>It suggests and never forces: no job moves unless you choose it. This isn't legal advice.</p></div></footer>
 
 <script>// Mirrors placement.py `model`. A test keeps the two equal.
 function model(jobs, c, nets) {
@@ -238,9 +247,11 @@ function devices(out) {
   $('dl').innerHTML = V.map(d => `<tr><td data-l="Device">${esc(d.id)}</td><td data-l="Office">${esc(d.o)}</td><td data-l="Cores">${d.cores}</td><td data-l="Memory">${d.mem} GB</td><td data-l="Status">${esc(d.now)}</td><td data-l="Last check-in" class="ts">${esc(d.seen)}</td></tr>`).join('');
 }
 const R = D.ratings;
+if ($('sat')) {
 $('satP').textContent = R.period ? `Ratings from ${R.period}.` : '';
 $('sat').innerHTML = R.groups.map(({ title, scores: a }) => { if (!a) return `<div><h3>${esc(title)}</h3><p>Fewer than five ratings so far, so no score is shown.</p></div>`; const n = a.reduce((x, y) => x + y), av = a.reduce((x, y, i) => x + y * (5 - i), 0) / n, ok = Math.round((a[0] + a[1]) / n * 100); return `<div><h3>${esc(title)}</h3><div class="big" style="font-size:52px">${av.toFixed(1)}</div><p>out of 5, from ${n} ratings. ${ok}% gave 4 or 5.</p>${a.map((v, i) => bar(['5, very happy', '4', '3', '2', '1, unhappy'][i], v, v, Math.max(...a), i < 2)).join('')}</div>` }).join('');
 $('sq').innerHTML = R.reasons.length ? '<h3 style="margin-bottom:12px">What unhappy staff said, by number of ratings</h3>' + R.reasons.map(a => bar(a[0], a[1], a[1], Math.max(...R.reasons.map(b => b[1])))).join('') : '';
+}
 $('dj').innerHTML = J.map(j => `<option>${esc(j.name)}</option>`).join('');
 const kind = o => { own = o; $('c-rate').value = o ? .005 : (D.own ? .05 : D.costs.rate); $('c-egress').value = o ? 0 : (D.own ? .09 : D.costs.egress); draw() };
 $('cloud').onclick = () => kind(false); $('owned').onclick = () => kind(true);
