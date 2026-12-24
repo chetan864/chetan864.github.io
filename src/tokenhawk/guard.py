@@ -101,6 +101,10 @@ def run_budget(limit: Optional[float] = None, max_calls: Optional[int] = None,
     Runs can be nested; every enclosing run is charged. Async tasks started inside share the run."""
     if limit is None and max_calls is None:
         raise ValueError("give run_budget a limit (USD), max_calls, or both")
+    if limit is not None and limit != float("inf"):
+        budget.amount(limit, "run_budget's limit")
+    if max_calls is not None and max_calls != max_calls or (max_calls or 0) < 0:
+        raise ValueError("max_calls must be 0 or more")
     run = Run(limit=limit, max_calls=max_calls, name=name)
     token = _runs.set(_runs.get() + (run,))
     try:
@@ -129,12 +133,17 @@ def set_loop_guard(repeats: Optional[int] = 5, per_minute: Optional[int] = None,
     `per_minute` calls in 60 seconds. action: "block" (raise LoopDetected), "warn" or "off"."""
     if action not in ("block", "warn", "off"):
         raise ValueError("action must be 'block', 'warn' or 'off'")
-    cfg = budget.get()
+    for name, v in (("repeats", repeats), ("per_minute", per_minute), ("window", window)):
+        if v is None and name != "window":
+            continue
+        if isinstance(v, bool) or not isinstance(v, (int, float)) or not 1 <= v < float("inf"):
+            raise ValueError(f"{name} must be 1 or more")
+    cfg = budget.get(strict=True)
     if action == "off":
         cfg.pop("loop_guard", None)
     else:
         cfg["loop_guard"] = {"repeats": repeats, "window": int(window), "per_minute": per_minute, "action": action}
-    budget._file().write_text(json.dumps(cfg, indent=2))
+    budget.save(cfg)
     return cfg.get("loop_guard", {"action": "off"})
 
 

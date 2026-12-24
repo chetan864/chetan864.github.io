@@ -3,11 +3,12 @@ from __future__ import annotations
 
 import argparse
 import csv
+import sqlite3
 import sys
 import time
 from datetime import datetime
 
-from . import budget, store
+from . import budget, paths, store
 from .pricing import find_price, load_prices
 
 
@@ -55,7 +56,9 @@ def cmd_export(a) -> int:
     w = csv.writer(sys.stdout)
     w.writerow(["time", "provider", "model", "tag", "input_tokens", "cached_tokens",
                 "cache_write_tokens", "output_tokens", "cost_usd", "customer"])
-    w.writerows(store.rows(store.period_start(a.period)))
+    # Excel runs a cell that starts like a formula, and a tag or customer name can come from anyone
+    w.writerows([("'" + v if isinstance(v, str) and v[:1] in ("=", "+", "-", "@", "\t", "\r") else v) for v in r]
+                for r in store.rows(store.period_start(a.period)))
     return 0
 
 
@@ -288,7 +291,13 @@ def main(argv=None) -> int:
             stub.set_defaults(fn=cmd_pro_missing)
 
     a = ap.parse_args(argv)
-    return a.fn(a)
+    try:
+        return a.fn(a)
+    except sqlite3.DatabaseError as e:
+        print(f"tokenhawk: {paths.home() / 'usage.db'} can't be read ({e}). Move it away and a new one is started", file=sys.stderr)
+    except (OSError, ValueError) as e:
+        print(f"tokenhawk: {e}", file=sys.stderr)
+    return 1
 
 
 if __name__ == "__main__":

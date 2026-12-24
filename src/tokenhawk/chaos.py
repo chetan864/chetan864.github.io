@@ -302,7 +302,7 @@ def _dummy_keys() -> Iterator[None]:
 @dataclass
 class ChaosResult:
     scenario: str
-    outcome: str                     # handled | under budget | crashed | runaway | unsupported
+    outcome: str                     # handled | under budget | over budget | crashed | runaway | unsupported | not tested
     passed: bool
     calls: int                       # fake responses returned
     attempts: int                    # calls the agent tried, blocked ones included
@@ -370,6 +370,10 @@ def chaos_test(fn: Callable, *args: Any, scenario: str = "cost-spiral", budget: 
                 if asyncio.iscoroutine(result):
                     asyncio.run(result)
                 outcome = "handled" if st.blocked_at else "under budget"
+                if st.attempts == 0:
+                    outcome = "not tested"
+                    hint = ("No AI call was made, so nothing was tested. Give the function that calls the AI, and check that it "
+                            "uses the OpenAI, Anthropic or Gemini SDK.")
                 if not st.blocked_at and budget is not None and run.spent > budget:
                     outcome = "over budget"
                     hint = (f"One run cost ${run.spent:.2f}, over the ${budget:.2f} budget: the last call pushed it "
@@ -386,7 +390,7 @@ def chaos_test(fn: Callable, *args: Any, scenario: str = "cost-spiral", budget: 
                 outcome, error, where = "crashed", f"{type(e).__name__}: {e}", _user_frame(e)
                 hint = ("BudgetExceeded was not caught" + (f" in {where}" if where else "") +
                         ". Catch tokenhawk.BudgetExceeded and give the user a graceful reply.")
-            except Exception as e:  # noqa: BLE001
+            except (Exception, SystemExit) as e:  # noqa: BLE001  exit(0) inside an agent stops your whole app
                 outcome, error, where = "crashed", f"{type(e).__name__}: {e}", _user_frame(e)
                 hint = f"{type(e).__name__} was not handled" + (f" in {where}" if where else "") + "."
     finally:

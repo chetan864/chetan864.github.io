@@ -11,6 +11,7 @@ import warnings
 from typing import Any, Iterator, Optional
 
 from . import budget, chaos, guard, hooks, store
+from .paths import warn_once
 from .pricing import Usage, cost_usd
 from .streams import TrackedAsyncStream, TrackedStream
 from .usage import _get, from_response
@@ -77,7 +78,11 @@ def _record(u: Usage, tag: Optional[str], customer: Optional[str], response_id: 
     if not _first_sight(response_id):
         return None
     the_tag, the_customer = tag or _tag.get(), customer or _customer.get()
-    cost = cost_usd(u)
+    try:
+        cost = cost_usd(u)
+    except Exception as e:  # noqa: BLE001 - count the tokens even when the price can't be worked out
+        warn_once("cost", f"the cost of {u.model} couldn't be worked out ({e}); the call is counted without one")
+        cost = None
     guard.charge(cost)
     if chaos.active():          # simulated call: count it against the run, keep it out of your history
         return u
@@ -100,7 +105,8 @@ def track(response: Any, model: Optional[str] = None, tag: Optional[str] = None,
         return _record(u, tag, customer, rid)
     except budget.BudgetExceeded:
         raise
-    except Exception:  # noqa: BLE001 - tracking must never break the caller
+    except Exception as e:  # noqa: BLE001 - tracking must never break the caller
+        _lost(e)
         return None
 
 
@@ -117,8 +123,14 @@ def record_usage(provider: str, model: str, input_tokens: int = 0, output_tokens
         return _record(u, tag, customer, response_id)
     except budget.BudgetExceeded:
         raise
-    except Exception:  # noqa: BLE001
+    except Exception as e:  # noqa: BLE001
+        _lost(e)
         return None
+
+
+def _lost(e: Exception) -> None:
+    warn_once("lost", f"a call could not be recorded, so your spend may be too low ({type(e).__name__}: {e}). "
+              "If usage.db is damaged, move it out of your .tokenhawk folder and a new one is started")
 
 
 def check_budget() -> None:
@@ -132,7 +144,12 @@ def _before_call(fingerprint: Optional[str] = None) -> None:
     if chaos.active():
         chaos.before_call()
     else:
-        budget.check_before_call()
+        try:
+            budget.check_before_call()
+        except budget.BudgetExceeded:
+            raise
+        except Exception as e:  # noqa: BLE001 - a damaged file must not stop your AI calls
+            warn_once("before", f"the budget could not be checked, so it isn't applied ({type(e).__name__}: {e})")
         hooks.run_before({"tag": _tag.get(), "customer": _customer.get()})
     guard.before_call(fingerprint)
 

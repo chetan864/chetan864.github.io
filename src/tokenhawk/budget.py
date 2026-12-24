@@ -2,10 +2,12 @@
 from __future__ import annotations
 
 import json
+import math
+import os
 import warnings
 from typing import Optional
 
-from .paths import home
+from .paths import home, warn_once
 from . import store
 
 
@@ -21,23 +23,59 @@ def _file():
     return home() / "config.json"
 
 
-def get() -> dict:
+def get(strict: bool = False) -> dict:
+    """The settings. A damaged file must not make your AI calls fail: it's reported once and treated as empty.
+    With strict (used before a change is saved) it raises instead, so your settings aren't overwritten."""
     f = _file()
-    return json.loads(f.read_text()) if f.exists() else {}
+    if not f.exists():
+        return {}
+    try:
+        cfg = json.loads(f.read_text(encoding="utf-8-sig"))
+        if not isinstance(cfg, dict):
+            raise ValueError("it isn't a set of settings")
+    except (OSError, ValueError) as e:
+        msg = f"{f} can't be read ({e}). Correct it, or delete it and set your budget again"
+        if strict:
+            raise ValueError(msg) from None
+        warn_once("config", msg + ". Until then no budget, loop guard or retention is applied")
+        return {}
+    for k in ("daily", "monthly"):
+        if cfg.get(k) is not None:
+            try:
+                cfg[k] = amount(cfg[k], k)
+            except ValueError as e:
+                warn_once(f"config {k}", f"{f}: {e}. This limit is not applied")
+                del cfg[k]
+    return cfg
+
+
+def amount(value, name: str) -> float:
+    """A limit in dollars. NaN, infinity and negatives would switch the protection off without a word."""
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or value < 0:
+        raise ValueError(f"{name} must be a number of 0 or more")
+    return value
+
+
+def save(cfg: dict) -> None:
+    """Write to the side and swap, so a full disk or a second writer can't leave half a file."""
+    f = _file()
+    tmp = f.with_name(f"{f.name}.{os.getpid()}.tmp")
+    tmp.write_text(json.dumps(cfg, indent=2), encoding="utf-8")
+    os.replace(tmp, f)
 
 
 def set_budget(daily: Optional[float] = None, monthly: Optional[float] = None,
                action: Optional[str] = None) -> dict:
-    cfg = get()
+    cfg = get(strict=True)
     if daily is not None:
-        cfg["daily"] = daily
+        cfg["daily"] = amount(daily, "daily")
     if monthly is not None:
-        cfg["monthly"] = monthly
+        cfg["monthly"] = amount(monthly, "monthly")
     if action is not None:
         if action not in ("warn", "block"):
             raise ValueError("action must be 'warn' or 'block'")
         cfg["action"] = action
-    _file().write_text(json.dumps(cfg, indent=2))
+    save(cfg)
     return cfg
 
 
@@ -70,13 +108,13 @@ def check_after_call() -> None:
 
 
 def set_retention(days: Optional[float]) -> dict:
-    """Keep recorded calls for this many days (None or 0: keep everything, the default)."""
-    cfg = get()
-    if days:
-        if days < 1:
+    """Keep recorded calls for this many days (None: keep everything, the default)."""
+    cfg = get(strict=True)
+    if days is not None:
+        if not isinstance(days, (int, float)) or not math.isfinite(days) or days < 1:
             raise ValueError("retention must be at least 1 day")
         cfg["retention_days"] = days
     else:
         cfg.pop("retention_days", None)
-    _file().write_text(json.dumps(cfg, indent=2))
+    save(cfg)
     return cfg
