@@ -50,3 +50,14 @@
 .rb-help{margin:24px 0 0}
 /* Demo video on each product page */
 .peel .peel-video{width:100%;aspect-ratio:16/9;height:auto;display:block;border-radius:12px;border:1px solid color-mix(in srgb,currentColor 18%,transparent)}
+.t-scroll{overflow-x:auto;margin:16px 0 28px}
+.t-sum{border-collapse:collapse;width:100%;min-width:560px}
+.t-sum th,.t-sum td{text-align:left;padding:8px 10px;border-bottom:1px solid rgba(127,127,127,.35);vertical-align:top}
+.t-sum a,.rb-when a{text-decoration:underline}
+.t-total td{font-weight:700}
+.t-list{list-style:none;margin:0;padding:0}
+.t-list li{padding:12px 0;border-top:1px solid rgba(127,127,127,.3)}
+.t-list p{margin:0;overflow-wrap:anywhere}
+.t-now{margin-top:4px!important;opacity:.9}
+.sev-h,.sev-m,.sev-l{display:inline-block;min-width:66px;text-align:center;border-radius:4px;padding:1px 6px;margin-right:6px;font-size:.8rem;color:#fff}
+.sev-h{background:#a3271f}.sev-m{background:#8a5a00}.sev-l{background:#4c5a64}
