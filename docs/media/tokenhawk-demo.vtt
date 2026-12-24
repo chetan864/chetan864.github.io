@@ -1,0 +1,33 @@
+WEBVTT
+
+1
+00:00:00.450 --> 00:00:07.080
+AI bills arrive at the end of the month, when it is too late. TokenHawk shows what every call costs, as it happens.
+
+2
+00:00:08.217 --> 00:00:13.827
+Add two lines to your code. Your OpenAI, Claude and Gemini calls are tracked from then on.
+
+3
+00:00:14.983 --> 00:00:17.994
+One command shows what today cost, model by model.
+
+4
+00:00:19.150 --> 00:00:22.634
+Ask by feature or by customer, and you see where the money goes.
+
+5
+00:00:23.783 --> 00:00:28.954
+Set a daily budget. TokenHawk can warn you, or stop the next call before it is sent.
+
+6
+00:00:30.117 --> 00:00:33.436
+It can also stop an agent that keeps sending the same request.
+
+7
+00:00:34.583 --> 00:00:38.872
+It keeps only token counts and cost, on your own computer. Never your prompts.
+
+8
+00:00:40.017 --> 00:00:42.718
+Install it free, with pip install TokenHawk.

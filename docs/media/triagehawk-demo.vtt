@@ -1,0 +1,33 @@
+WEBVTT
+
+1
+00:00:00.450 --> 00:00:06.085
+Every customer wants something different. TriageHawk tells you which request to build next, and why.
+
+2
+00:00:07.250 --> 00:00:11.321
+Put your customer requests in one file: mail, call notes, or tickets.
+
+3
+00:00:12.483 --> 00:00:15.509
+One command groups the same asks together, and ranks them.
+
+4
+00:00:16.650 --> 00:00:20.644
+Each request gets a clear problem, and one number that proves it is fixed.
+
+5
+00:00:21.783 --> 00:00:26.779
+It also says who should act: a script, your engineers, or a talk with the customer first.
+
+6
+00:00:27.917 --> 00:00:31.528
+A request that tries to trick the ranking is held for a person to check.
+
+7
+00:00:32.683 --> 00:00:36.591
+And every place on the list has a reason, so planning takes less arguing.
+
+8
+00:00:37.750 --> 00:00:40.498
+Install it free, with pip install TriageHawk.

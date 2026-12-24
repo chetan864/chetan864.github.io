@@ -1,0 +1,33 @@
+WEBVTT
+
+1
+00:00:00.450 --> 00:00:09.864
+Your office PCs sit idle all night while you pay for cloud computing. PrivacyHawk Gate shows which Spark jobs they could take, without breaking a data rule.
+
+2
+00:00:11.017 --> 00:00:15.005
+It reads your own Spark logs, on your own computer. Nothing is sent out.
+
+3
+00:00:16.150 --> 00:00:20.935
+It checks each job against your data rules. Restricted jobs stay in the data center.
+
+4
+00:00:22.083 --> 00:00:26.009
+Then you see one number: what you could save each month. This is sample data.
+
+5
+00:00:27.150 --> 00:00:32.819
+With Enterprise, a small agent lends a PC only when it is plugged in and nobody is using it.
+
+6
+00:00:33.983 --> 00:00:41.903
+When someone comes back, it steps aside in seconds, and Spark finishes the job elsewhere. We tested this on Windows, Mac and Linux.
+
+7
+00:00:43.050 --> 00:00:46.686
+Every run is on record: who asked, where it ran, and what it saved.
+
+8
+00:00:47.850 --> 00:00:51.461
+Start with the savings report. It comes with PrivacyHawk Pro.

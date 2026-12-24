@@ -1,0 +1,33 @@
+WEBVTT
+
+1
+00:00:00.450 --> 00:00:10.857
+From the first of January 2027, a discount shown in India must use the lowest price of the last thirty days. PriceHawk works it out for every product.
+
+2
+00:00:12.017 --> 00:00:16.708
+Start with the orders you already have. PriceHawk rebuilds your past prices from them.
+
+3
+00:00:17.850 --> 00:00:19.526
+Then log your prices once a day.
+
+4
+00:00:20.683 --> 00:00:27.371
+It checks every discount you show. This one says it was twelve ninety-nine, but the thirty-day low was eight ninety-nine.
+
+5
+00:00:28.517 --> 00:00:32.550
+Planning a sale? Check it before it goes live, and get the right price to show.
+
+6
+00:00:33.717 --> 00:00:37.172
+Seal the price log, so you can show that nobody changed it later.
+
+7
+00:00:38.317 --> 00:00:42.374
+Your prices stay on your computer. It is guidance, not legal advice.
+
+8
+00:00:43.517 --> 00:00:46.165
+Install it free, with pip install PriceHawk.

@@ -1,0 +1,33 @@
+WEBVTT
+
+1
+00:00:00.450 --> 00:00:06.754
+It is two in the morning and a pipeline has failed. PipeHawk tells you why, and how to fix it, in plain English.
+
+2
+00:00:07.917 --> 00:00:11.992
+Start with the log you already have, from Airflow, dbt or Spark.
+
+3
+00:00:13.150 --> 00:00:17.208
+One command says what broke and why. Here, a login has expired.
+
+4
+00:00:18.350 --> 00:00:22.544
+You also get the fix, step by step, with the line in the log that proves it.
+
+5
+00:00:23.683 --> 00:00:30.057
+Make a short brief to share. It hides secrets it recognises, and guards against hidden instructions in the log.
+
+6
+00:00:31.217 --> 00:00:34.714
+It can also rank the dbt models that make your run slow.
+
+7
+00:00:35.850 --> 00:00:37.458
+Your logs stay on your own computer.
+
+8
+00:00:38.617 --> 00:00:41.245
+Install it free, with pip install PipeHawk.

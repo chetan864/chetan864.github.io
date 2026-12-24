@@ -1,0 +1,33 @@
+WEBVTT
+
+1
+00:00:00.450 --> 00:00:07.920
+A newer, cheaper AI model comes out. Does it still tell your customers the right things? AnswerHawk checks, with your own questions.
+
+2
+00:00:09.083 --> 00:00:13.107
+Bring the questions your customers ask, and the facts each answer must keep.
+
+3
+00:00:14.250 --> 00:00:19.492
+It asks both models and compares every answer. In this demo, five of nine changed.
+
+4
+00:00:20.650 --> 00:00:24.776
+The new answer reads well, but the rate is wrong. AnswerHawk catches it.
+
+5
+00:00:25.917 --> 00:00:30.537
+It also tries attacks. Here, the new model gives away its secret instructions.
+
+6
+00:00:31.683 --> 00:00:34.793
+You get one clear verdict. Here it says: do not switch yet.
+
+7
+00:00:35.950 --> 00:00:38.767
+And you keep the evidence, ready for your compliance team.
+
+8
+00:00:39.917 --> 00:00:42.560
+Install it free, with pip install AnswerHawk.
