@@ -65,6 +65,7 @@
         <li><a href="#alerts">Pro: Slack and Teams alerts</a></li>
         <li><a href="#agents">Pro: fix, rerun and on-call agents</a></li>
         <li><a href="#rank">Find the dbt models that make your run slow</a></li>
+        <li><a href="#plan">Understand a Spark plan</a></li>
         <li><a href="#enterprise">Enterprise: Jira, GitHub, PagerDuty and AI</a></li>
         <li><a href="#runbook">On-call runbook</a></li>
         <li><a href="#trouble">Troubleshooting</a></li>
@@ -317,7 +318,39 @@ pipehawk oncall --post</pre>
     </ul>
     <p>Your SQL never leaves your machine. The report shows model names and paths, not SQL. See a sample <a href="rank-sample-free.html">free report</a> and <a href="rank-sample-pro.html">Pro report</a> on a made-up project.</p>
 
-    <h2 id="enterprise">12. Enterprise: Jira, GitHub, PagerDuty and AI <span class="plan-tag">Enterprise</span></h2>
+    <h2 id="plan">12. Understand a Spark plan</h2>
+    <p>Before Spark runs a query, it makes a plan. <code>pipehawk plan</code> explains that plan from start to finish in plain English, draws it as a picture, and lists what to fix first. It is free, uses no AI and doesn't run your query.</p>
+    <h3>From a notebook or script</h3>
+    <ol>
+      <li><b>Print the plan.</b> In Python or Scala: <code>df.explain("formatted")</code>. In SQL: <code>EXPLAIN FORMATTED SELECT ...</code></li>
+      <li><b>Save it.</b> Copy everything it prints into a file called <code>plan.txt</code>. Include the line <code>== Physical Plan ==</code>.</li>
+      <li><b>Explain it.</b> Type <code>pipehawk plan plan.txt</code>, then open <code>pipehawk-plan/plan.html</code>.</li>
+    </ol>
+    <p>In a Jupyter or Databricks notebook you can skip the file. This shows the whole report under the cell:</p>
+    <pre>%pip install pipehawk
+import pipehawk
+pipehawk.explain_plan(df)</pre>
+    <h3>From a finished run, with real sizes</h3>
+    <p>Spark can save an event log of each application (<code>spark.eventLog.enabled</code>). It holds the sizes Spark measured, so the advice is more exact.</p>
+    <pre>pipehawk plan --event-log path/to/log --list
+pipehawk plan --event-log path/to/log --query 7</pre>
+    <p>Without <code>--query</code>, you get the slowest query. Plain and .gz logs work. For .zstd or .lz4 logs, unpack them first.</p>
+    <h3>How to read the picture</h3>
+    <ul>
+      <li><b>Top to bottom.</b> Your tables are at the top and the result is at the bottom.</li>
+      <li><b>Thick orange lines</b> are rows copied over the network. These are usually the slow parts.</li>
+      <li><b>A red or orange border with "!"</b> marks a step with a problem. Select the box to read about it.</li>
+    </ul>
+    <h3>What the levels mean</h3>
+    <ul>
+      <li><b>Fix this first:</b> it can make the query fail or run for hours.</li>
+      <li><b>Worth fixing:</b> it often costs real time.</li>
+      <li><b>Good to know:</b> it may be right for your data. Check before you change anything.</li>
+    </ul>
+    <p>A plan shows what Spark will do, not how long each step takes. Uneven data, slow storage and a busy cluster don't show up in it, so check the Spark UI too. See a <a href="plan-sample.html">sample report</a> from a real run on made-up data.</p>
+    <p>For CI, <code>pipehawk plan plan.txt --fail-on high</code> exits with code 1 when it finds a serious problem.</p>
+
+    <h2 id="enterprise">13. Enterprise: Jira, GitHub, PagerDuty and AI <span class="plan-tag">Enterprise</span></h2>
     <p>Secrets always go in environment variables, never in PipeHawk's settings file.</p>
     <h3>Jira</h3>
     <pre>pipehawk setup jira --url https://mycompany.atlassian.net --email me@mycompany.com --project DATA
@@ -358,7 +391,7 @@ pipehawk chat "load_orders" --show-context (see exactly what would be sent, and 
 
     <p>In the dashboard's Ask box, Enterprise users also get a ready-to-copy <code>pipehawk chat</code> command for the question they typed.</p>
 
-    <h2 id="runbook">13. On-call runbook</h2>
+    <h2 id="runbook">14. On-call runbook</h2>
     <p>A simple routine for whoever is on call when a pipeline fails.</p>
     <ol>
       <li><b>Start of the shift?</b> With Pro, <code>pipehawk oncall</code> shows the night's failures, most important first (section 10).</li>
@@ -372,15 +405,19 @@ pipehawk chat "load_orders" --show-context (see exactly what would be sent, and 
       <li><b>Save what worked:</b> <code>pipehawk note &lt;id&gt; "what you did"</code>. The next person gets it for free.</li>
       <li><b>Needs follow-up work?</b> <code>pipehawk ticket &lt;id&gt;</code> for a draft, or <code>--to jira</code> or <code>--to github</code> with Enterprise.</li>
       <li><b>Run getting slow, or the bill going up?</b> After the run, <code>pipehawk rank --dbt .</code> shows which models to fix first. With Pro, add <code>--runs runs/</code> and your query history to see which models got slower, what each costs, and a suggested fix (section 11).</li>
+      <li><b>A Spark job got slow, or ran out of memory?</b> Run <code>pipehawk plan --event-log path/to/log --list</code>, then <code>--query NUMBER</code> for the slow one. Fix the first item, run the job again and compare the time (section 12).</li>
       <li><b>Same unknown error twice?</b> Add a custom pattern (section 7) so PipeHawk recognises it from now on.</li>
     </ol>
 
-    <h2 id="trouble">14. Troubleshooting</h2>
+    <h2 id="trouble">15. Troubleshooting</h2>
     <div class="tablebox">
       <table class="ref">
         <thead><tr><th style="width: 36%">You see</th><th style="width: 64%">What to do</th></tr></thead>
         <tbody>
           <tr><td>No error found in this log</td><td>You picked a successful attempt or the wrong file. Use <code>--try N</code> for the failed attempt, or check the task's other log files.</td></tr>
+          <tr><td>invalid choice: 'plan'</td><td>Your PipeHawk is older than 0.5.0. Run <code>pip install --upgrade pipehawk</code>.</td></tr>
+          <tr><td>no Spark plan found</td><td>The file must include the line <code>== Physical Plan ==</code> and the lines after it. Copy the whole output of <code>df.explain("formatted")</code> again.</td></tr>
+          <tr><td>PipeHawk doesn't know ... yet</td><td>Your Spark has a step PipeHawk can't describe. The rest of the explanation still works. <a href="https://github.com/chetan864/pipehawk/issues">Tell us the name</a> and we'll add it.</td></tr>
           <tr><td>invalid choice: 'rank'</td><td>Your PipeHawk is older than 0.4.0. Run <code>pip install --upgrade pipehawk</code>.</td></tr>
           <tr><td>rank says cost and trends need a Pro licence</td><td>Run <code>pipehawk license</code>. Cost, trends and suggested fixes need Pro 1.6.0 or newer and an active key; the free ranking still works.</td></tr>
           <tr><td>invalid choice: 'brief'</td><td>Your PipeHawk is older than 0.3.0. Run <code>pip install --upgrade pipehawk</code>.</td></tr>
@@ -400,7 +437,7 @@ pipehawk chat "load_orders" --show-context (see exactly what would be sent, and 
     </div>
     <p>Still stuck? Email <a href="mailto:chetan.vs9202@gmail.com">chetan.vs9202@gmail.com</a> with the command you ran and the output. Remove passwords and keys first.</p>
 
-    <h2 id="commands">15. Command reference</h2>
+    <h2 id="commands">16. Command reference</h2>
     <div class="tablebox">
       <table class="ref cmds">
         <thead><tr><th style="width: 40%">Command</th><th style="width: 60%">What it does</th></tr></thead>
@@ -418,6 +455,8 @@ pipehawk chat "load_orders" --show-context (see exactly what would be sent, and 
           <tr><td>pipehawk rank --dbt PATH [--runs DIR] [--top N] [--json]</td><td>Rank dbt models by run time and show the slowest chain</td></tr>
           <tr><td>  --query-history CSV --credit-price P | --price-per-tb P | --warehouse-size S</td><td>Cost per model (Pro)</td></tr>
           <tr><td>  --fail-if-slower N</td><td>Exit 1 when a model is N times slower than usual, for CI (Pro)</td></tr>
+          <tr><td>pipehawk plan FILE [--json] [--fail-on high]</td><td>Explain a Spark plan, with a picture in pipehawk-plan/plan.html</td></tr>
+          <tr><td>  --event-log PATH [--list | --query N]</td><td>Explain a query from a finished run, with real sizes</td></tr>
           <tr><td>pipehawk patterns [--help-custom]</td><td>List known causes; show the custom pattern format</td></tr>
           <tr><td>pipehawk activate KEY</td><td>Activate a Pro licence</td></tr>
           <tr><td>pipehawk license</td><td>Show the licence on this machine</td></tr>

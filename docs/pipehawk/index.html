@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PipeHawk: plain-English explanations for Airflow and dbt failures</title>
-<meta name="description" content="PipeHawk reads a failed Airflow task or dbt run and tells you what broke, why, how to fix it and what else is affected. Runs on your own machine. Free and open source, with paid Pro features.">
+<meta name="description" content="PipeHawk reads a failed Airflow task or dbt run and tells you what broke, why and how to fix it. It also explains Spark plans in plain English, with a picture. Runs on your own machine. Free and open source, with paid Pro features.">
 <link rel="stylesheet" href="../style.css">
 <link rel="stylesheet" href="pipehawk.css">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2314213d'/%3E%3Cpath d='M6 20 L16 10 L26 20 L21 20 L16 15 L11 20Z' fill='%23e5a50a'/%3E%3C/svg%3E">
@@ -29,6 +29,7 @@
     <nav>
       <a class="opt" href="#how">How it works</a>
       <a class="opt" href="#use-cases">Use cases</a>
+      <a class="opt" href="#plan">Spark plans</a>
       <a class="opt" href="#agents">Agents</a>
       <a href="guide.html">Guide</a>
       <a href="guide.html#runbook">Runbook</a>
@@ -94,6 +95,7 @@
 <li><h3>Still stuck? Ask an AI assistant, without pasting the whole log</h3><p>If PipeHawk doesn&#x27;t know the error, make a short brief of the log and paste that into your AI assistant.</p><pre><code>pipehawk brief failed.log &gt; brief.txt</code></pre><p class="peel-see"><b>You'll see:</b> A small text file: the likely cause, the lines around the error, and repeated lines folded into one with a count. A short log is kept whole.</p><p><b>Then:</b> open brief.txt, copy it all, paste it into a new chat with an AI assistant such as Claude or ChatGPT, type &quot;Why did this fail, and what should I check first?&quot; and press Enter.</p><p class="peel-fix"><b>Before you share it:</b> Passwords and keys are removed and personal data is hidden, but masking can miss things, so read it first. This needs PipeHawk 0.3.0 or newer.</p></li>
 <li><h3>With Pro: let PipeHawk draft the fix</h3><p>PipeHawk Pro gives every failure a number. Ravi's was incident 12, so he typed this.</p><pre><code>pipehawk fix 12</code></pre><p class="peel-see"><b>You'll see:</b> The small change it suggests (for example, a longer timeout), the file it is in, and what to check before you approve it. Nothing in your code changes yet.</p><p class="peel-fix"><b>If it doesn't work:</b> &quot;PipeHawk doesn&#x27;t know where your code is&quot; means you tell it once: <code>pipehawk agents repo path/to/your/repo</code>. Some failures, like a wrong password or bad data, get advice instead of a code change, on purpose.</p></li>
 <li><h3>Is the dbt run slow? Find the models to fix first</h3><p>After the run, type this in the dbt project folder.</p><pre><code>pipehawk rank --dbt .</code></pre><p class="peel-see"><b>You'll see:</b> Every model ranked by run time, its share of the run, and the slowest chain of models, the one that decides how long the whole run takes.</p><p class="peel-fix"><b>If it doesn't work:</b> &quot;invalid choice: &#x27;rank&#x27;&quot; means your PipeHawk is older than 0.4.0. Type <code>pip install --upgrade pipehawk</code>. With Pro, it also shows what each model costs, which ones got slower, and a fix to try for each.</p></li>
+<li><h3>Is a Spark query slow? See what it does</h3><p>In your notebook, run <code>df.explain("formatted")</code>, or <code>EXPLAIN FORMATTED</code> and your query in SQL. Copy what it prints into a file called plan.txt, then type this.</p><pre><code>pipehawk plan plan.txt</code></pre><p class="peel-see"><b>You'll see:</b> What the query does, step by step in plain English, and what to fix first. Open <code>pipehawk-plan/plan.html</code> for the picture.</p><p class="peel-fix"><b>If it doesn't work:</b> &quot;no Spark plan found&quot; means the copy missed the start. It must include the line <code>== Physical Plan ==</code>.</p></li>
 </ol>
 <p class="peel-end">Ravi posts the cause and the fix in the team chat in a few minutes. Emails, phone numbers and ID numbers in the log are hidden in PipeHawk&#x27;s output by default.</p>
 </div>
@@ -233,9 +235,36 @@ default_args = {
 <p class="uc-note">See sample reports on a made-up project: <a href="rank-sample-free.html">free</a> and <a href="rank-sample-pro.html">Pro</a>. Full steps are in the <a href="guide.html#rank">guide</a>.</p>
 </section>
 
+<section id="plan" class="uc-sec">
+<h2>Your Spark query is slow and the plan looks like code. What should you change?</h2>
+<p class="uc-note">Spark can tell you exactly what it will do, but in a wall of operator names. PipeHawk turns that plan into a picture and a plain story from start to finish, with the first thing to fix at the top. It uses fixed rules, calls no AI and never runs your query.</p>
+<div class="uc-grid">
+<article class="uc-card">
+<p class="uc-tag">Free</p>
+<h3>Read the plan as a story</h3>
+<p><b>The problem.</b> A Spark plan is written from the bottom up, in words like <code>SortMergeJoin</code> and <code>Exchange hashpartitioning</code>.</p>
+<p><b>How PipeHawk helps.</b> <code>pipehawk plan plan.txt</code> tells you each step in order, in plain English, with a picture that shows where rows move between machines.</p>
+</article>
+<article class="uc-card">
+<p class="uc-tag">Free</p>
+<h3>Know what to fix first</h3>
+<p><b>The problem.</b> A slow query can have many causes, and advice on the web rarely matches your query.</p>
+<p><b>How PipeHawk helps.</b> It checks for 17 common problems, such as a join that compares every pair of rows, a small table that is shuffled, or a filter that can't skip files. Each one comes with the reason, the fix and a way to check it.</p>
+</article>
+<article class="uc-card">
+<p class="uc-tag">Free</p>
+<h3>Use the real sizes of a finished run</h3>
+<p><b>The problem.</b> A plan alone doesn't show how much data each step handled.</p>
+<p><b>How PipeHawk helps.</b> Give it Spark's event log. It starts with the slowest query and uses the sizes Spark measured, so it can say "this side of the join is only 31 KB".</p>
+</article>
+</div>
+<figure style="margin:26px 0 0"><a href="plan-sample.html"><img src="plan-sample.png" width="1200" height="760" loading="lazy" alt="Part of a sample report: a Spark plan drawn as boxes, from two tables at the top to the result at the bottom, with one join marked as a problem" style="width:100%;height:auto;border-radius:12px;border:1px solid color-mix(in srgb,currentColor 18%,transparent)"></a><figcaption class="uc-note">From a real Spark run on made-up data. <a href="plan-sample.html">Open the full sample report</a>.</figcaption></figure>
+<p class="uc-note">Works with open-source Spark 3 and 4, and with plans copied from Databricks, EMR and Dataproc. We tested it on 124 plans from Spark 3.5 and 4.x. Photon, Comet and Gluten names are recognised, but we haven't tested them on live clusters. Full steps are in the <a href="guide.html#plan">guide</a>.</p>
+</section>
+
 <section id="pricing">
       <h2>Pick the result you need</h2>
-      <p>The free version explains failures and ranks your slowest dbt models. Pro adds what on-call teams need next: what else breaks, whether it has happened before, a draft fix to review, a message in Slack or Teams, and what each dbt model costs.</p>
+      <p>The free version explains failures, ranks your slowest dbt models and explains Spark plans. Pro adds what on-call teams need next: what else breaks, whether it has happened before, a draft fix to review, a message in Slack or Teams, and what each dbt model costs.</p>
       <div class="plans">
         <div class="plan">
           <h3>Free</h3>
@@ -246,6 +275,7 @@ default_args = {
             <li>Automatic Airflow failure callback</li>
             <li>Short, safe log briefs for your AI assistant</li>
             <li>dbt models ranked by run time, with the slowest chain</li>
+            <li>Spark plans in plain English, with a picture and what to fix</li>
             <li>JSON output and custom error patterns</li>
             <li>Personal data masking</li>
             <li>MIT licence</li>
@@ -342,6 +372,10 @@ default_args = {
       <details>
         <summary>Which tools does it support?</summary>
         <p>dbt Core, on its own or run from Airflow (it reads target/run_results.json and manifest.json), and Apache Airflow 2 and 3, including self-hosted Airflow. For dbt Cloud, download a run's artifacts and point PipeHawk at them. Support for other schedulers will be added based on what customers ask for.</p>
+      </details>
+      <details>
+        <summary>Does explaining a Spark plan run my query or use AI?</summary>
+        <p>Neither. PipeHawk reads the plan text or the event log on your machine and explains it with fixed rules. It hides personal data in filters by default. A plan can't show everything, so test each change before you keep it.</p>
       </details>
       <details>
         <summary>How accurate are the explanations?</summary>
