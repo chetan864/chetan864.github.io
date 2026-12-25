@@ -1,8 +1,8 @@
 // ListHawk marketplace screens: Browse, one listing, Messages, sign-up, your account and the owner's review queue.
 // Everything shown here goes in with textContent, so nothing in a listing or message can run as code.
-import {KINDS, kindOf, priceLabel, kindTags, reminder, goodDate, CATEGORIES, SAFE_TIPS, categoryOf, formatPrice, safetyCheck} from "./core.js?b=049";
-import {Market, googleButton, loadPaddle} from "./api.js?b=049";
-import {$, h, toast, ago, download, twoTap, once, choices} from "./ui.js?b=049";
+import {KINDS, kindOf, priceLabel, kindTags, reminder, goodDate, CATEGORIES, SAFE_TIPS, categoryOf, formatPrice, safetyCheck} from "./core.js?b=050";
+import {Market, googleButton, loadPaddle} from "./api.js?b=050";
+import {$, h, toast, ago, download, twoTap, once, choices} from "./ui.js?b=050";
 
 const REASONS = [["scam", "Looks like a scam"], ["prohibited", "Something that isn't allowed"], ["offensive", "Rude, hateful or threatening"],
   ["sexual", "Sexual content or nudity"], ["private_info", "Shares someone's private details or photos"], ["spam", "Spam or a repeat post"], ["other", "Something else"]];
@@ -29,7 +29,7 @@ export async function initMarket(ctx) {
   // The pretend marketplace is only for testing on a developer's own machine. The live site is always the real one.
   demo = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && new URLSearchParams(location.search).has("demo");
   if (demo) {
-    const {demoFetch} = await import("./demo.js?b=049");
+    const {demoFetch} = await import("./demo.js?b=050");
     M = new Market({apiBase: "https://demo.invalid", googleClientId: "demo.apps.googleusercontent.com", grievanceName: "Demo", grievanceEmail: "demo@example.invalid"}, demoFetch);
     M.setToken = t => { M.token = t || ""; }; M.token = "";
     document.querySelector("main").prepend(h("div", {cls: "card note small", role: "note"},
@@ -40,8 +40,8 @@ export async function initMarket(ctx) {
     M = new Market(cfg);
   }
   $("mkOff").hidden = M.on; $("bForm").hidden = !M.on;
-  $("postBtn").hidden = !M.on; app.renderPhotos();
-  if (M.on) $("sellNote").textContent = "Post it on ListHawk, or copy the text for any other site. ListHawk never posts to other sites for you.";
+  $("postBtn").hidden = $("sellNote").hidden = !M.on; app.renderPhotos();
+  if (!M.on) $("moreShare").open = true;
   for (const ul of document.querySelectorAll(".safe-tips")) ul.replaceChildren(...SAFE_TIPS.map(t => h("li", {text: t})));
   $("pRules").replaceChildren(h("b", {text: "The ListHawk rules, in short"}), h("ul", {cls: "tips"}, RULES_SHORT.map(t => h("li", {text: t}))));
   setupBrowse(); setupThread(); setupProfile();
@@ -125,7 +125,7 @@ async function needAccount(after, why, container) {
   if (M.signedIn && !me) { try { await loadMe(); } catch (e) { toast(e.message); return false; } }
   if (M.signedIn && me && !me.needsProfile && !me.rulesDue) return true;
   if (M.signedIn && me && (me.needsProfile || me.rulesDue)) { afterProfile = after; showProfile(); return false; }
-  if (container) container.replaceChildren(signInBox(after, why));
+  if (container) { container.replaceChildren(signInBox(after, why)); container.scrollIntoView({behavior: "smooth", block: "center"}); }
   else { app.go("inbox"); $("inboxAuth").replaceChildren(signInBox(after, why)); }
   return false;
 }
@@ -164,41 +164,59 @@ function setupBrowse() {
   const drawKinds = () => choices($("bKinds"), kinds, browseState.kind, id => { browseState.kind = id; drawKinds(); search(); });
   drawKinds();
   $("bForm").addEventListener("submit", e => { e.preventDefault(); search(); });
+  $("bCity").addEventListener("change", () => { if ($("bCity").value.trim() !== browseState.city) search(); });
+  $("needBtn").addEventListener("click", () => {
+    const open = $("findMore").hidden;
+    $("findMore").hidden = !open; $("needBtn").setAttribute("aria-expanded", String(open));
+    if (open) { $("bQ").focus(); return; }
+    // Closing it clears the search, so Home shows the newest items again.
+    if (browseState.q || browseState.cat || browseState.kind) { $("bQ").value = ""; browseState.cat = browseState.kind = ""; draw(); drawKinds(); search(); }
+  });
   $("bMore").addEventListener("click", () => search(true));
 }
 
 export function renderBrowse() {
   if (!M || !M.on) return;
   if (!$("bCity").value) $("bCity").value = browseState.city || app.state.settings.city || "";
-  if ($("bCity").value && !$("bList").childElementCount) search();
-  else if (!$("bCity").value) $("bList").replaceChildren(h("div", {cls: "empty"}, h("span", {"aria-hidden": "true", text: "📍"}), "Type your city to see what's near you."));
+  search();
 }
+let searchRun = 0; // only the latest search may fill the list
 
 async function search(more = false) {
-  const city = $("bCity").value.trim();
-  if (!city) { toast("Type your city first."); $("bCity").focus(); return; }
+  const city = $("bCity").value.trim(), run = ++searchRun;
   if (city !== app.state.settings.city) { app.state.settings.city = city; app.persist(); }
   browseState = {...browseState, city, q: $("bQ").value.trim()};
-  if (!more) { browseState.next = null; $("bList").replaceChildren(h("p", {cls: "muted pad", text: "Looking…"})); }
+  if (!more) { browseState.next = null; $("bMore").hidden = true; if (!$("bList").childElementCount) $("bList").replaceChildren(h("p", {cls: "muted pad", text: "Looking…"})); }
+  const picky = browseState.q || browseState.cat || browseState.kind;
+  $("listH").textContent = picky ? "Results" : "Newest";
   try {
     const r = await M.browse({city, q: browseState.q, cat: browseState.cat, kind: browseState.kind, before: more ? browseState.next : null});
-    const cards = r.listings.map(resultCard);
+    if (run !== searchRun) return;
+    const card = l => resultCard(l, !city), cards = r.listings.map(card);
     const feat = !more && r.featured && r.featured.length ? [h("div", {cls: "featured-strip"},
-      h("p", {cls: "small muted", text: "Featured · sellers paid to show these first"}), ...r.featured.map(resultCard))] : [];
+      h("p", {cls: "small muted", text: "Featured · sellers paid to show these first"}), ...r.featured.map(card))] : [];
     if (more) $("bList").append(...cards);
-    else $("bList").replaceChildren(...feat, ...(cards.length ? cards : [h("div", {cls: "empty"}, h("span", {"aria-hidden": "true", text: "🔎"}),
-      `Nothing ${browseState.q ? "matching that " : ""}in ${city} yet. Try another word, or be the first to post on the Sell / Rent tab.`)]));
+    else if (cards.length || feat.length) $("bList").replaceChildren(...feat, ...cards);
+    else {
+      const q = browseState.q;
+      const none = h("div", {cls: "empty card"}, h("span", {"aria-hidden": "true", text: "🔎"}), h("p", {text: `Nothing ${picky ? "like that " : ""}${city ? "in " + city + " " : ""}yet.`}),
+        h("button", {type: "button", cls: "btn", on: {click: () => (picky ? app.startNew("want", q) : app.startNew("sell"))}}, picky ? "Ask for it" : "Be the first to post"));
+      // An empty city shouldn't look like an empty app: show what's new elsewhere.
+      const other = city && !picky ? (await M.browse({city: "", q: "", cat: "", kind: "", before: null})).listings.slice(0, 10) : [];
+      if (run !== searchRun) return;
+      $("bList").replaceChildren(none, ...(other.length ? [h("h2", {cls: "pad", text: "New in other cities"}), ...other.map(l => resultCard(l, true))] : []));
+    }
     browseState.next = r.next; $("bMore").hidden = !r.next;
-  } catch (e) { $("bList").replaceChildren(h("div", {cls: "empty", text: e.message})); }
+  } catch (e) { if (run === searchRun) $("bList").replaceChildren(h("div", {cls: "empty", text: e.message})); }
 }
 
-function resultCard(l) {
+function resultCard(l, showCity = false) {
   const cat = categoryOf(l.category);
   const price = priceLabel(l), tags = kindTags(l), first = M.photoUrl((l.photos || [])[0] || "");
   return h("button", {type: "button", cls: "result", on: {click: () => openListing(l.id, l)}},
     first ? h("img", {cls: "thumb", src: first, alt: "", loading: "lazy"}) : h("span", {cls: "ico", "aria-hidden": "true", text: cat.icon}),
     h("span", {}, h("b", {text: l.title}), price ? h("span", {cls: "price", text: price}) : null,
-      h("span", {cls: "sub", text: [l.area, ago(l.created)].filter(Boolean).join(" · ")}),
+      h("span", {cls: "sub", text: [l.area, showCity ? l.city : "", ago(l.created)].filter(Boolean).join(" · ")}),
       tags.length || l.featured || (l.seller && l.seller.pro) ? h("span", {cls: "chips-row"}, tags.map(t => h("span", {cls: "tag kind", text: t})),
         l.featured ? h("span", {cls: "tag paid", text: "Featured"}) : null,
         l.seller && l.seller.pro ? h("span", {cls: "tag pro", text: "Pro seller"}) : null) : null));
@@ -213,7 +231,7 @@ export async function openShop(id) {
     $("shopHead").replaceChildren(h("h1", {text: `${d.shop.nickname}'s listings`}),
       h("p", {cls: "muted small"}, h("span", {cls: "tag pro", text: "Pro seller"}), ` ${d.shop.city ? d.shop.city + " · " : ""}on ListHawk since ${new Date(d.shop.since).toLocaleDateString()}`),
       h("button", {type: "button", cls: "btn ghost", on: {click: () => copyShop(id)}}, "Copy this shop's link"));
-    $("shopList").replaceChildren(...(d.listings.length ? d.listings.map(resultCard) : [h("div", {cls: "empty", text: "Nothing here right now."})]));
+    $("shopList").replaceChildren(...(d.listings.length ? d.listings.map(l => resultCard(l)) : [h("div", {cls: "empty", text: "Nothing here right now."})]));
   } catch (e) { $("shopHead").replaceChildren(h("div", {cls: "empty", text: e.message})); }
 }
 const shopLink = id => `${location.origin}${location.pathname}${demo ? "?demo=1" : ""}#shop=${id}`;
@@ -257,7 +275,7 @@ function drawListing(l) {
     h("h2", {text: check.level === "high" ? "Be very careful with this one" : "A few things to check"}),
     check.flags.filter(f => f.level !== "low").map(f => h("div", {cls: "flag"}, h("b", {text: f.label}), h("span", {cls: "small", text: f.why}))))] : []));
   const acts = $("lvActions");
-  if (l.mine) { acts.replaceChildren(h("p", {text: "This is your listing. Manage it under Mine."}), h("button", {type: "button", cls: "btn ghost", on: {click: () => app.go("mine")}}, "Go to Mine")); return; }
+  if (l.mine) { acts.replaceChildren(h("p", {text: "This is your listing. Manage it under Me."}), h("button", {type: "button", cls: "btn ghost", on: {click: () => app.go("mine")}}, "Go to my items")); return; }
   const ta = h("textarea", {rows: "3", maxlength: "1000", "aria-label": "Your message"});
   const kind = kindOf(l);
   ta.value = kind === "want" ? "Hi, I have this. Do you still need it?" : kind === "rent" ? "Hi, is this free to rent? I need it from … until …" : "Hi, is this still available?";
@@ -274,8 +292,8 @@ function drawListing(l) {
   const save = h("button", {type: "button", cls: "btn ghost", on: {click: () => {
     app.addToShortlist({title: l.title, price: kind === "rent" || l.price == null ? "" : String(l.price), currency: l.currency,
       link: `${location.origin}${location.pathname}#listing=${l.id}`, notes: (kind === "rent" ? `Rent: ${priceLabel(l)}\n` : "") + (l.area ? `Pickup: ${l.area}, ${l.city}` : l.city)});
-    toast("Saved to your shortlist.");
-  }}}, "Save to shortlist");
+    toast("Saved. It's under Me, in Saved.");
+  }}}, "⭐ Save for later");
   const reportBox = h("div");
   const report = h("button", {type: "button", cls: "btn text", on: {click: () => reportForm(reportBox, "listing", l.id)}}, "Report this listing");
   acts.replaceChildren(l.status === "sold" ? h("p", {cls: "muted", text: kind === "rent" ? "Someone is renting this now." : kind === "want" ? "They found what they needed." : "The seller marked this as sold."}) : h("div", {},
@@ -412,14 +430,15 @@ function drawThreadTools(t) {
 
 // ---------- Mine: account, posted listings, owner's queue ----------
 export async function renderAccount() {
-  const card = $("acctCard");
-  if (googleOnly()) { card.hidden = false; $("mkMine").replaceChildren(); $("adminCard").replaceChildren(); $("proCard").replaceChildren(); $("draftsH").hidden = true; googleCheckCard(card); return; }
-  if (!M || !M.on) { card.hidden = true; $("mkMine").replaceChildren(); $("adminCard").replaceChildren(); $("draftsH").hidden = true; return; }
-  card.hidden = false; $("draftsH").hidden = false;
+  const card = $("acctCard"), top = $("meCard");
+  card.replaceChildren();
+  if (googleOnly()) { top.hidden = false; $("mkMine").replaceChildren(); $("adminCard").replaceChildren(); $("proCard").replaceChildren(); googleCheckCard(top); return; }
+  if (!M || !M.on) { top.hidden = true; $("mkMine").replaceChildren(); $("adminCard").replaceChildren(); return; }
+  top.hidden = false;
   if (!plans) { try { plans = await M.plans(); } catch { /* offline: try next time */ } }
-  if (!M.signedIn) { $("proCard").replaceChildren(); card.replaceChildren(h("h2", {text: "Your ListHawk account"}), signInBox(() => app.go("mine"), "Sign in to post on ListHawk and see your listings and messages.")); $("mkMine").replaceChildren(); $("adminCard").replaceChildren(); return; }
-  if (!me) { try { await loadMe(); } catch (e) { card.replaceChildren(h("p", {text: e.message})); return; } }
-  if (!me || me.needsProfile) { card.replaceChildren(h("h2", {text: "Finish your profile"}), h("button", {type: "button", cls: "btn", on: {click: showProfile}}, "Finish profile")); return; }
+  if (!M.signedIn) { $("proCard").replaceChildren(); app.setPosted(null); top.replaceChildren(h("h2", {text: "Sign in to ListHawk"}), signInBox(() => app.go("mine"), "To post, message people and see your items.")); $("mkMine").replaceChildren(); $("adminCard").replaceChildren(); return; }
+  if (!me) { try { await loadMe(); } catch (e) { top.replaceChildren(h("p", {text: e.message})); return; } }
+  if (!me || me.needsProfile) { $("mkMine").replaceChildren(); top.replaceChildren(h("h2", {text: "Finish your profile"}), h("button", {type: "button", cls: "btn", on: {click: showProfile}}, "Finish profile")); return; }
   const exportBtn = h("button", {type: "button", cls: "btn ghost", on: {click: async () => {
     try { download("listhawk-account.json", JSON.stringify(await M.exportData(), null, 2)); } catch (e) { toast(e.message); } }}}, "Download my ListHawk data");
   const delBtn = h("button", {type: "button", cls: "btn danger"});
@@ -427,15 +446,14 @@ export async function renderAccount() {
     try { const r = await M.deleteAccount(); M.signOut(); me = null; app.onSignedChange(); renderAccount(); toast(r.proCancelled === false ? "Deleted. Paddle didn't answer, so we'll cancel your Pro within a day." : "Your account, listings and messages are deleted."); }
     catch (e) { toast(e.message); }
   });
-  card.replaceChildren(h("h2", {text: `Signed in as ${me.user.nickname}`}), h("p", {cls: "muted small", text: me.user.city ? `City: ${me.user.city}` : ""}),
+  top.replaceChildren(h("div", {cls: "between"}, h("span", {}, "Signed in as ", h("b", {text: me.user.nickname})), h("button", {type: "button", cls: "mini", on: {click: signOutNow}}, "Sign out")));
+  card.replaceChildren(h("h2", {text: "Your account"}), h("p", {cls: "muted small", text: me.user.city ? `City: ${me.user.city}` : ""}),
     h("div", {cls: "actions"},
       h("button", {type: "button", cls: "btn ghost", on: {click: showProfile}}, "Edit name and city"),
       exportBtn,
-      h("button", {type: "button", cls: "btn ghost", on: {click: signOutNow}}, "Sign out"),
       delBtn),
     h("p", {cls: "muted small", text: "Deleting your account removes your listings and messages at once. A small record (a scrambled id, your nickname and dates) stays 180 days because India's IT Rules ask for it."
       + (me.plan && me.plan.pro ? " It also cancels ListHawk Pro." : "")}));
-  renderPro();
   renderBlocked(card);
   renderMyPosted();
   if (me.admin) renderQueue(); else $("adminCard").replaceChildren();
@@ -450,10 +468,11 @@ async function renderBlocked(card) {
 }
 
 // ---------- Paid options ----------
+let postedCount = 0;
 function renderPro() {
   const box = $("proCard");
   const plan = me && me.plan;
-  if (!plans || !plans.on || !plan) { box.replaceChildren(); return; }
+  if (!plans || !plans.on || !plan || !(plan.pro || postedCount)) { box.replaceChildren(); return; } // offered once you have something posted
   if (plan.pro) {
     box.replaceChildren(h("div", {cls: "card pro-card"},
       h("h2", {}, h("span", {cls: "tag pro", text: "Pro"}), " ListHawk Pro"),
@@ -526,20 +545,19 @@ function sellFaster(l, box) {
   box.hidden = false;
 }
 
-// Before the first post: how to start, and what the paid extras are, so nobody has to go looking for them.
+// Before the first post: only how to start. Paid extras show on an item once it is posted.
 function nothingPosted() {
-  const list = plans && plans.on ? plans.items.filter(i => !i.pro) : [];
-  return h("div", {cls: "card"}, h("p", {text: "Nothing posted yet. Posting is free."}),
+  return h("div", {cls: "card"}, h("p", {text: "Nothing here yet. Posting is free."}),
     h("div", {cls: "actions"}, h("button", {type: "button", cls: "btn", on: {click: () => app.startNew("rent")}}, "Rent something out"),
-      h("button", {type: "button", cls: "btn ghost", on: {click: () => app.startNew("sell")}}, "Sell something")),
-    list.length ? h("p", {cls: "small", text: "Once it's posted, you can buy extras for it here, if you want them:"}) : null,
-    list.length ? h("ul", {cls: "tips"}, list.map(i => h("li", {text: `${i.label}: ${fee(i)}`}))) : null);
+      h("button", {type: "button", cls: "btn ghost", on: {click: () => app.startNew("sell")}}, "Sell something")));
 }
 async function renderMyPosted() {
   const box = $("mkMine");
   try {
     const {listings} = await M.myListings();
-    if (!listings.length) { box.replaceChildren(nothingPosted()); return; }
+    postedCount = listings.length; renderPro();
+    if (!listings.length) { app.setPosted([]); box.replaceChildren(nothingPosted()); return; }
+    app.setPosted(listings.map(l => l.id));
     box.replaceChildren(...listings.map(l => {
       const price = priceLabel(l), kind = kindOf(l), done = DONE[kind];
       const payToKeep = kind === "rent" && !!(item("rent90") || item("rent365")) && !(me && me.plan && me.plan.pro);
@@ -598,7 +616,7 @@ async function renderQueue() {
 
 // ---------- posting from the Sell tab ----------
 export async function postDraft(draft, photos, video, onPosted) {
-  const ok = await needAccount(() => postDraft(draft, photos, video, onPosted), "Sign in to post your listing on ListHawk.");
+  const ok = await needAccount(() => postDraft(draft, photos, video, onPosted), "One last step: sign in to post it.", $("postAuth"));
   if (!ok) return;
   if (!String(draft.city || "").trim()) { toast("Add your city so nearby buyers find it."); $("fCity").focus(); return; }
   try {

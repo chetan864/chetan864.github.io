@@ -1,8 +1,8 @@
 // ListHawk core: pure functions with no page access, so they can be tested on their own.
 // Nothing here reads, copies or posts to any classifieds site. It only works on text the user types or pastes.
-import {mask} from "./pii.js?b=049";
+import {mask} from "./pii.js?b=050";
 
-export const VERSION = "0.5.5";
+export const VERSION = "0.6.0";
 
 export const CATEGORIES = [
   {id: "furniture", label: "Furniture", icon: "🛋️"},
@@ -51,6 +51,20 @@ export function kindTags(l) {
   return out.filter(Boolean);
 }
 export const PAYMENTS = ["Cash", "UPI", "Card in person", "Bank app in person"];
+// Picks a category from the name, so nobody has to. Whole words only; the first match wins.
+const GUESS = [["housing", "flat apartment room rooms pg hostel 1bhk 2bhk 3bhk"], ["kids", "toy toys pram stroller crib cradle baby kids"], ["vehicles", "cycle bicycle bike motorbike scooter car activa bullet helmet tyre tyres"],
+  ["electronics", "phone iphone laptop macbook tv television camera lens headphones earphones monitor printer tablet ipad speaker console playstation xbox router charger projector computer"],
+  ["furniture", "desk table chair sofa couch bed mattress wardrobe cupboard shelf bookshelf almirah stool dresser"],
+  ["tools", "drill grinder saw ladder generator tiller mower pump welder hammer tools toolbox compressor mixer-machine sprayer"],
+  ["books", "book books novel guitar violin keyboard drums tent cricket bat racket football chess"],
+  ["clothes", "shirt dress saree sari lehenga jacket coat shoes sneakers jeans suit kurta sherwani handbag"],
+  ["home", "fridge refrigerator washing cooker mixer grinder-mixer microwave oven kettle fan cooler heater lamp curtains utensils vacuum purifier"]]
+  .map(([id, words]) => [id, new Set(words.split(" "))]);
+export function guessCategory(title) {
+  const words = String(title || "").toLowerCase().split(/[^a-z0-9]+/);
+  for (const [id, set] of GUESS) if (words.some(w => set.has(w))) return id;
+  return "other";
+}
 // Ways to pay that make sense for the listing's currency: UPI works only in India.
 export const paymentsFor = currency => (currency === "INR" ? PAYMENTS : PAYMENTS.filter(p => p !== "UPI"));
 export const CURRENCIES = ["INR", "USD", "CAD", "GBP", "EUR", "AED", "AUD", "SGD", "NZD", "CHF", "JPY", "MYR", "PHP", "IDR", "THB", "BDT", "LKR", "NPR", "PKR", "SAR", "QAR", "KWD", "OMR", "ZAR", "NGN", "KES", "EGP", "TRY", "BRL", "MXN", "SEK", "NOK", "DKK", "PLN"];

@@ -1,10 +1,10 @@
 // ListHawk page logic. All text is put on the page with textContent, never as HTML,
 // so a pasted, shared or posted listing can't run code here.
-import {paymentsFor, KINDS, AFTER, SOON, kindOf, priceLabel, kindTags, VERSION, CATEGORIES, CONDITIONS, PAYMENTS, CURRENCIES, STATUSES, SAFE_TIPS, categoryOf, formatPrice,
-  buildListing, listingText, quality, safetyCheck, parsePasted, safeLink, encodeShare, decodeShare, newId, hide} from "./core.js?b=049";
-import {load, save, sync, deleteAll, exportJson} from "./store.js?b=049";
-import {$, h, toast, copy, download, twoTap, once, choices, shrinkPhoto, shrinkVideo, canShrinkVideo} from "./ui.js?b=049";
-import {initMarket, marketOn, liveListing, saveEdit, dropMedia, mediaUrl, updateTop, openShop, renderBrowse, renderInbox, renderAccount, openThread, openListing, postDraft, stopPolling, signOutLocal} from "./market.js?b=049";
+import {guessCategory, paymentsFor, KINDS, AFTER, SOON, kindOf, priceLabel, kindTags, VERSION, CATEGORIES, CONDITIONS, PAYMENTS, CURRENCIES, STATUSES, SAFE_TIPS, categoryOf, formatPrice,
+  buildListing, listingText, quality, safetyCheck, parsePasted, safeLink, encodeShare, decodeShare, newId, hide} from "./core.js?b=050";
+import {load, save, sync, deleteAll, exportJson} from "./store.js?b=050";
+import {$, h, toast, copy, download, twoTap, once, choices, shrinkPhoto, shrinkVideo, canShrinkVideo} from "./ui.js?b=050";
+import {initMarket, marketOn, liveListing, saveEdit, dropMedia, mediaUrl, updateTop, openShop, renderBrowse, renderInbox, renderAccount, openThread, openListing, postDraft, stopPolling, signOutLocal} from "./market.js?b=050";
 
 let state = load();
 const persist = () => { if (!save(state)) toast("Couldn't save. Your browser may be blocking storage."); };
@@ -12,7 +12,7 @@ const persist = () => { if (!save(state)) toast("Couldn't save. Your browser may
 window.addEventListener("storage", e => { if (e.key !== "listhawk.v1" || !e.newValue || !sync(state)) return; if (current === "mine") renderMine(); if (current === "watch") renderWatch(); });
 
 // ---------- Screens ----------
-const TABS = ["browse", "sell", "inbox", "watch", "mine"];
+const TABS = ["browse", "sell", "inbox", "mine"];
 const VIEWS = {browse: "tab-browse", sell: "tab-sell", inbox: "tab-inbox", watch: "tab-watch", mine: "tab-mine", safe: "tab-safe",
   listing: "view-listing", thread: "view-thread", profile: "view-profile", share: "view-share", shop: "view-shop"};
 const BASE_TITLE = document.title;
@@ -79,10 +79,12 @@ function listingCard(l, opts = {}) {
 }
 
 // ---------- Sell ----------
-const blank = () => ({id: null, remoteId: null, editing: null, category: "furniture", title: "", price: "", currency: state.settings.currency, offers: true,
+const blank = () => ({id: null, remoteId: null, editing: null, category: "other", catPicked: false, title: "", price: "", currency: state.settings.currency, offers: true,
   condition: "", city: state.settings.city || "", area: "", details: "", payments: ["Cash"], ships: false, showContact: false,
   kind: "sell", rates: {}, after: "", soon: ""});
 let draft = {...blank(), ...(state.draft || {})};
+// A draft from before the short form: keep the category it had, unless nothing was written yet.
+if (state.draft && state.draft.catPicked === undefined) { draft.catPicked = !!String(draft.title).trim(); if (!draft.catPicked) draft.category = "other"; }
 let video = null, videoRun = 0, videoBusy = false; // videoRun: a video still being made small is dropped if you move on to another listing
 let live = null;                                  // the photos and video already up, while you edit a posted listing
 let photos = []; // for the listing being written; they stay in this page and go up only when you post
@@ -141,7 +143,7 @@ function renderSellControls() {
   radioChips($("afterChips"), opts(AFTER), draft.after, v => { draft.after = draft.after === v ? "" : v; syncSell(); });
   radioChips($("soonChips"), opts(SOON), draft.soon, v => { draft.soon = v; syncSell(); });
   renderPhotos(); renderVideo();
-  radioChips($("catGrid"), draft.kind === "sell" ? CATEGORIES : CATEGORIES.filter(c => c.id !== "free"), draft.category, v => { draft.category = v; syncSell(); }, "cat");
+  radioChips($("catGrid"), draft.kind === "sell" ? CATEGORIES : CATEGORIES.filter(c => c.id !== "free"), draft.category, v => { draft.category = v; draft.catPicked = true; syncSell(); });
   radioChips($("condChips"), CONDITIONS, draft.condition, v => { draft.condition = draft.condition === v ? "" : v; syncSell(); });
   $("payChips").replaceChildren(...paymentsFor(draft.currency).map(p => h("button", {type: "button", cls: "chip", "aria-pressed": String(draft.payments.includes(p)),
     on: {click: () => { draft.payments = draft.payments.includes(p) ? draft.payments.filter(x => x !== p) : [...draft.payments, p]; syncSell(); }}}, p)));
@@ -159,6 +161,7 @@ function readForm() {
   draft.ships = $("fShips").checked; draft.showContact = $("fShow").checked;
 }
 function syncSell() {
+  if (!draft.catPicked) draft.category = guessCategory(draft.title); // the category follows the name until someone picks one
   renderSellControls();
   const kind = kindOf(draft), rent = kind === "rent", want = kind === "want";
   if (want && draft.category === "free") draft.category = "other";
@@ -169,17 +172,18 @@ function syncSell() {
   $("fTitle").placeholder = want ? "e.g. A drill for one weekend" : rent ? "e.g. Bosch drill with bits" : "e.g. Wooden study desk, 120 x 60 cm";
   $("fDetails").placeholder = want ? "What do you need it for, from when, and for how long?" : rent ? "How old is it? Any marks or faults? What comes with it?" : "How old is it? Any marks or faults? Why are you selling?";
   $("condRow").hidden = want || ["housing", "services", "jobs"].includes(draft.category);
-  $("priceRow").hidden = draft.category === "free";
+  $("priceRow").hidden = draft.category === "free" && kind === "sell";
   $("showWarn").hidden = !draft.showContact;
-  $("showWarn").textContent = marketOn() ? "This is only for text you copy or share yourself. On ListHawk your contact details always stay hidden." : "Your contact details will be visible to anyone who reads the listing.";
+  $("showWarn").textContent = marketOn() ? "Only in text you copy or share yourself. On ListHawk they always stay hidden." : "Your contact details will be visible to anyone who reads the listing.";
   $("detCount").textContent = draft.details.length ? `${draft.details.length}/1500` : "";
   const q = quality(draft);
   $("qBar").style.width = q.score + "%";
   $("qLabel").textContent = q.score >= 80 ? "Looks great" : q.score >= 50 ? "Almost there" : "Getting started";
   $("qTips").replaceChildren(...q.tips.slice(0, 3).map(t => h("li", {text: t})));
   $("preview").replaceChildren(listingCard(draft, {showContact: draft.showContact, photos: want ? [] : [...((live && live.photos) || []).map(mediaUrl), ...photos]}));
-  $("saveBtn").textContent = draft.id ? "Update my saved copy" : "Save to my listings";
-  $("postBtn").textContent = draft.editing ? "Save changes on ListHawk" : "Post on ListHawk";
+  $("saveBtn").textContent = draft.id ? "Update my draft" : "Save as a draft";
+  $("postBtn").textContent = draft.editing ? "Save changes" : "Post";
+  $("sell-h").textContent = draft.editing ? "Change your listing" : "Post something";
   state.draft = draft; persist();
 }
 $("sellForm").addEventListener("input", () => { readForm(); syncSell(); });
@@ -206,33 +210,35 @@ function saveLocal(extra = {}) {
 }
 $("saveBtn").addEventListener("click", () => {
   if (!draft.title.trim()) { toast("Add a title first."); $("fTitle").focus(); return; }
-  saveLocal(); toast("Saved in My listings.");
+  saveLocal(); toast("Saved. It's under Me, in Drafts.");
 });
 async function editPosted(id, local = {}) {
   try {
     const l = await liveListing(id);
-    draft = {...blank(), id: local.id || null, remoteId: id, editing: id, title: l.title, details: l.details, price: l.price == null || l.kind === "rent" ? "" : String(l.price), currency: l.currency, category: l.category,
+    draft = {...blank(), id: local.id || null, remoteId: id, editing: id, title: l.title, details: l.details, price: l.price == null || l.kind === "rent" ? "" : String(l.price), currency: l.currency, category: l.category, catPicked: true,
       condition: l.condition, city: l.city, area: l.area, payments: l.payments, offers: l.offers, ships: l.ships, kind: l.kind, rates: l.rates, after: l.after, soon: l.soon};
     photos = []; dropVideo(); live = {photos: l.photos || [], video: l.video || ""};
   } catch (e) {
     if (e.status !== 404) { toast(e.message); return; }
     draft = {...blank(), ...local, remoteId: null, editing: null}; photos = []; dropVideo(); live = null; toast("That listing isn't up any more. You can post it again.");
   }
-  writeForm(); syncSell(); go("sell");
+  writeForm(); syncSell(); $("moreFields").open = !!draft.editing; go("sell");
 }
 $("postBtn").addEventListener("click", () => once($("postBtn"), async () => {
   readForm();
-  if (draft.title.trim().length < 4) { toast("Add a title first."); go("sell"); $("fTitle").focus(); return; }
+  if (draft.title.trim().length < 4) { toast("Say what it is first."); $("fTitle").focus(); return; }
+  if (kindOf(draft) === "rent" && !Object.values(draft.rates).some(v => Number(v) > 0)) { toast("Add the rent: a day, a month or a year."); $("fDay").focus(); return; }
+  if (kindOf(draft) === "sell" && !["free", "services", "jobs"].includes(draft.category) && draft.price === "") { toast("Add a price. For free things, type 0."); $("fPrice").focus(); return; }
   if (draft.city) { state.settings.city = draft.city; persist(); }
   if (videoBusy) { toast("The video is still being made small. Wait a few seconds."); return; }
   const pics = kindOf(draft) === "want" ? [] : [...photos], clip = kindOf(draft) === "rent" && video ? video.data : "";
   if (draft.editing) {
-    if (await saveEdit({...draft}, pics, clip)) { photos = []; dropVideo(); live = null; const id = draft.editing; draft.editing = null; if (draft.id) saveLocal({remoteId: id}); else { draft = blank(); writeForm(); } syncSell(); go("mine"); }
+    if (await saveEdit({...draft}, pics, clip)) { photos = []; dropVideo(); live = null; const id = draft.editing; draft.editing = null; if (draft.id) saveLocal({remoteId: id}); draft = blank(); writeForm(); syncSell(); $("moreFields").open = false; go("mine"); }
     return;
   }
-  await postDraft({...draft}, kindOf(draft) === "want" ? [] : [...photos], kindOf(draft) === "rent" && video ? video.data : "", remoteId => { photos = []; dropVideo(); live = null; saveLocal({remoteId}); go("mine"); });
+  await postDraft({...draft}, kindOf(draft) === "want" ? [] : [...photos], kindOf(draft) === "rent" && video ? video.data : "", remoteId => { photos = []; dropVideo(); live = null; saveLocal({remoteId}); draft = blank(); writeForm(); syncSell(); $("moreFields").open = $("moreShare").open = false; $("postAuth").replaceChildren(); go("mine"); });
 }));
-$("newBtn").addEventListener("click", () => { draft = blank(); photos = []; dropVideo(); live = null; writeForm(); syncSell(); $("fTitle").focus(); });
+$("newBtn").addEventListener("click", () => { draft = blank(); photos = []; dropVideo(); live = null; writeForm(); syncSell(); $("moreFields").open = false; $("postAuth").replaceChildren(); });
 
 // ---------- Shortlist ----------
 $("wPaste").addEventListener("input", () => {
@@ -259,7 +265,7 @@ $("wSave").addEventListener("click", () => {
     link, notes: $("wNotes").value.trim(), keep: $("wKeep").checked, paste});
   for (const id of ["wPaste", "wTitle", "wPrice", "wUsual", "wLink", "wNotes"]) $(id).value = "";
   $("addWatch").open = false; renderWatch();
-  toast(check.level === "high" ? "Added. Careful: it shows scam signs." : "Added to your shortlist.");
+  toast(check.level === "high" ? "Added. Careful: it shows scam signs." : "Saved.");
 });
 $("wSort").addEventListener("change", renderWatch);
 
@@ -319,27 +325,33 @@ $("sClear").addEventListener("click", () => { for (const id of ["sText", "sPrice
 
 // ---------- Mine ----------
 const DONE_WORD = {sell: "Sold", rent: "Rented", want: "Found"};
+let postedIds = null; // what is up on ListHawk now, so a posted item isn't listed twice; null while signed out or not known yet
 function renderMine() {
   renderAccount();
-  if (!state.listings.length) {
-    $("mineList").replaceChildren(h("div", {cls: "empty card"}, h("span", {"aria-hidden": "true", text: "📦"}), "No saved listings on this phone yet. Write one on the Sell tab."));
-  } else {
-    $("mineList").replaceChildren(...state.listings.map(x => {
+  $("savedBtn").textContent = state.watch.length ? `⭐ Saved (${state.watch.length})` : "⭐ Saved";
+  fillSelect($("setCur"), CURRENCIES, state.settings.currency);
+  $("setKeep").value = String(state.settings.retention);
+  renderDrafts();
+}
+function renderDrafts() {
+  const list = state.listings.filter(x => !x.remoteId || (postedIds && !postedIds.has(x.remoteId)));
+  $("draftsH").hidden = !list.length;
+  if (!list.length) $("mineList").replaceChildren();
+  else {
+    $("mineList").replaceChildren(...list.map(x => {
       const cat = categoryOf(x.category);
       const price = priceLabel(x);
       const sold = x.status === "Sold";
       return h("div", {cls: "item" + (sold ? " status-done" : "")},
-        h("div", {cls: "between"}, h("h3", {}, `${cat.icon} `, x.showContact ? x.title : hide(x.title)), h("span", {cls: "badge", text: sold ? DONE_WORD[kindOf(x)] : x.remoteId ? "Posted" : "Draft"})),
+        h("div", {cls: "between"}, h("h3", {}, `${cat.icon} `, x.showContact ? x.title : hide(x.title)), h("span", {cls: "badge", text: sold ? DONE_WORD[kindOf(x)] : "Draft"})),
         price ? h("div", {cls: "price", text: price}) : null,
         h("div", {cls: "tools"},
           h("button", {type: "button", on: {click: () => { if (x.remoteId && marketOn()) { editPosted(x.remoteId, x); return; } draft = {...blank(), ...x, editing: null}; photos = []; dropVideo(); live = null; writeForm(); syncSell(); go("sell"); }}}, "Edit"),
           h("button", {type: "button", on: {click: async () => toast(await copy(listingText(x, {showContact: x.showContact})) ? "Copied." : "Couldn't copy.")}}, "Copy text"),
-          h("button", {type: "button", on: {click: () => { x.status = sold ? "Active" : "Sold"; x.updatedAt = Date.now(); persist(); renderMine(); }}}, sold ? "Mark active" : `Mark ${DONE_WORD[kindOf(x)].toLowerCase()}`),
-          h("button", {type: "button", cls: "del", on: {click: () => { state.listings = state.listings.filter(y => y.id !== x.id); if (draft.id === x.id) draft.id = null; persist(); renderMine(); toast("Deleted from this phone."); }}}, "Delete")));
+          h("button", {type: "button", on: {click: () => { x.status = sold ? "Active" : "Sold"; x.updatedAt = Date.now(); persist(); renderDrafts(); }}}, sold ? "Mark active" : `Mark ${DONE_WORD[kindOf(x)].toLowerCase()}`),
+          h("button", {type: "button", cls: "del", on: {click: () => { state.listings = state.listings.filter(y => y.id !== x.id); if (draft.id === x.id) draft.id = null; persist(); renderDrafts(); toast("Deleted from this phone."); }}}, "Delete")));
     }));
   }
-  fillSelect($("setCur"), CURRENCIES, state.settings.currency);
-  $("setKeep").value = String(state.settings.retention);
 }
 $("setCur").addEventListener("change", () => { state.settings.currency = $("setCur").value; state.settings.currencyPicked = true; persist(); toast("Saved."); });
 $("setKeep").addEventListener("change", () => { state.settings.retention = Number($("setKeep").value); persist(); toast("Saved."); });
@@ -368,6 +380,7 @@ function openFromLink() {
   document.title = `${l.title || "Listing"} · ListHawk`;
   return true;
 }
+$("haveBtn").addEventListener("click", () => { if (draft.kind === "want" || draft.editing) { $("newBtn").click(); draft.kind = "sell"; syncSell(); } go("sell"); });
 $("shareMakeOwn").addEventListener("click", () => { history.replaceState(null, "", location.pathname); go("sell"); });
 window.addEventListener("hashchange", () => { if (!openFromLink()) go(marketOn() ? "browse" : "sell"); });
 
@@ -382,7 +395,7 @@ $("ver").textContent = VERSION;
 $("safeTips").replaceChildren(...SAFE_TIPS.map(t => h("li", {text: t})));
 $("shareTips").replaceChildren(...SAFE_TIPS.map(t => h("li", {text: t})));
 writeForm(); syncSell();
-initMarket({go, startNew: kind => { $("newBtn").click(); draft.kind = kind; syncSell(); go("sell"); }, editPosted, renderPhotos: () => { renderPhotos(); renderVideo(); }, back, persist, get state() { return state; }, listingCard, addToShortlist: x => { addToShortlist(x); },
+initMarket({go, startNew: (kind, title = "") => { $("newBtn").click(); draft.kind = kind; draft.title = title; writeForm(); syncSell(); go("sell"); }, setPosted: ids => { postedIds = ids && new Set(ids); renderDrafts(); }, editPosted, renderPhotos: () => { renderPhotos(); renderVideo(); }, back, persist, get state() { return state; }, listingCard, addToShortlist: x => { addToShortlist(x); },
   onSignedChange: () => { updateTop(); if (current === "mine") renderMine(); }}).finally(async () => {
   if (draft.editing) { if (marketOn()) { try { const l = await liveListing(draft.editing); live = {photos: l.photos || [], video: l.video || ""}; } catch { draft.editing = null; } syncSell(); } }
   if (!openFromLink()) go(marketOn() ? "browse" : "sell");

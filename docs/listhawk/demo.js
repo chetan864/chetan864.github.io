@@ -1,6 +1,6 @@
 // ListHawk demo mode (?demo=1): a pretend marketplace that lives in this page only, so you can try
 // Browse, posting and Messages before the real server is set up. Nothing is saved or sent anywhere.
-import {hide} from "./core.js?b=049";
+import {hide} from "./core.js?b=050";
 
 const DAY = 86400000;
 const now = () => Date.now();
@@ -81,9 +81,10 @@ export async function demoFetch(url, opts = {}) {
   if (p === "/me/export") return ok({app: "ListHawk (demo)", profile: users.u_you, listings: listings.filter(l => l.user_id === "u_you")});
   if (p === "/listings" && m === "GET") {
     const city = (u.searchParams.get("city") || "").toLowerCase(), q = (u.searchParams.get("q") || "").toLowerCase(), cat = u.searchParams.get("cat"), kind = u.searchParams.get("kind");
-    const rows = listings.filter(l => l.status === "active" && l.city.toLowerCase() === city && (!cat || l.category === cat) && (!kind || l.kind === kind)
+    const rows = listings.filter(l => l.status === "active" && (!city || l.city.toLowerCase() === city) && (!cat || l.category === cat) && (!kind || l.kind === kind)
       && (!q || (l.title + " " + l.details).toLowerCase().includes(q))).sort((a, b2) => b2.sort_at - a.sort_at);
-    return ok({featured: rows.filter(l => l.featured_until > now()).slice(0, 3).map(pub), listings: rows.map(pub), next: null});
+    const feat = rows.filter(l => l.featured_until > now()).slice(0, 3);
+    return ok({featured: feat.map(pub), listings: rows.filter(l => !feat.includes(l)).map(pub), next: null});
   }
   if (p === "/listings" && m === "POST") {
     if (!signedIn) return err(401, "Sign in first.");
