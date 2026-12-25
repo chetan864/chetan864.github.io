@@ -114,3 +114,7 @@ test("small ones: long words in search, newest messages, unblock list, odd input
   assert.equal((await w.call(a, "POST", "/listings", {title: "Study desk", price: " ", category: "furniture", city: "Pune"})).listing.price, null); assert.equal((await w.call(a, "POST", "/listings", [])).status, 400);
   const jpeg = Buffer.concat([Buffer.from([255, 216, 255, 224]), Buffer.alloc(200, 7)]).toString("base64"), {photo} = await w.call(a, "POST", `/listings/${id}/photos`, {jpeg}); assert.equal((await w.call(b, "DELETE", photo)).status, 404); assert.equal((await w.call(a, "DELETE", photo)).status, 200);
 });
+test("fees show in rupees in India and in dollars elsewhere", async () => {
+  const w = world(PAY), p = await w.call("", "GET", "/plans"); assert.equal(p.currency, "USD"); assert.ok(p.items.every(i => i.usd > 0 && i.inr >= 60));
+  const {default: server} = await import("../worker.js"); const r = await server.fetch(new Request("https://api.test/plans", {headers: {"CF-IPCountry": "IN"}}), w.env, {}, {}); assert.equal((await r.json()).currency, "INR");
+});

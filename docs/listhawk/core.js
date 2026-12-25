@@ -1,8 +1,8 @@
 // ListHawk core: pure functions with no page access, so they can be tested on their own.
 // Nothing here reads, copies or posts to any classifieds site. It only works on text the user types or pastes.
-import {mask} from "./pii.js?b=043";
+import {mask} from "./pii.js?b=044";
 
-export const VERSION = "0.4.2";
+export const VERSION = "0.5.0";
 
 export const CATEGORIES = [
   {id: "furniture", label: "Furniture", icon: "🛋️"},
@@ -51,7 +51,9 @@ export function kindTags(l) {
   return out.filter(Boolean);
 }
 export const PAYMENTS = ["Cash", "UPI", "Card in person", "Bank app in person"];
-export const CURRENCIES = ["INR", "USD", "CAD", "GBP", "EUR", "AED", "AUD", "SGD"];
+// Ways to pay that make sense for the listing's currency: UPI works only in India.
+export const paymentsFor = currency => (currency === "INR" ? PAYMENTS : PAYMENTS.filter(p => p !== "UPI"));
+export const CURRENCIES = ["INR", "USD", "CAD", "GBP", "EUR", "AED", "AUD", "SGD", "NZD", "CHF", "JPY", "MYR", "PHP", "IDR", "THB", "BDT", "LKR", "NPR", "PKR", "SAR", "QAR", "KWD", "OMR", "ZAR", "NGN", "KES", "EGP", "TRY", "BRL", "MXN", "SEK", "NOK", "DKK", "PLN"];
 export const STATUSES = ["Interested", "Messaged", "Seeing it", "Bought", "Passed"];
 const DONE = new Set(["Bought", "Passed", "Sold"]);
 const NO_CONDITION = new Set(["housing", "services", "jobs"]);
@@ -111,7 +113,7 @@ export function buildListing(l, opts = {}) {
   const place = [clean(l.area, show), clean(l.city, show)].filter(Boolean);
   const area = place.join(", ");
   if (area) lines.push(`${l.category === "housing" || l.category === "jobs" || l.category === "services" || kind === "want" ? "Area" : "Pickup"}: ${area}`);
-  const pays = (kind === "want" ? [] : l.payments || []).filter(p => PAYMENTS.includes(p));
+  const pays = (kind === "want" ? [] : l.payments || []).filter(p => paymentsFor(l.currency).includes(p));
   if (pays.length) lines.push(`Payment: ${pays.join(", ")}, when we meet`);
   if (kind !== "want") lines.push(l.ships ? "Shipping: possible, ask me" : "Local pickup only, no shipping");
   if (kind === "rent") lines.push("Deposit, dates and terms: we agree on them together, directly.");

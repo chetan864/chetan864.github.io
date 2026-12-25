@@ -1,21 +1,21 @@
 // ListHawk marketplace screens: Browse, one listing, Messages, sign-up, your account and the owner's review queue.
 // Everything shown here goes in with textContent, so nothing in a listing or message can run as code.
-import {KINDS, kindOf, priceLabel, kindTags, reminder, goodDate, CATEGORIES, SAFE_TIPS, categoryOf, formatPrice, safetyCheck} from "./core.js?b=043";
-import {Market, googleButton, loadPaddle} from "./api.js?b=043";
-import {$, h, toast, ago, download, twoTap, once, choices} from "./ui.js?b=043";
+import {KINDS, kindOf, priceLabel, kindTags, reminder, goodDate, CATEGORIES, SAFE_TIPS, categoryOf, formatPrice, safetyCheck} from "./core.js?b=044";
+import {Market, googleButton, loadPaddle} from "./api.js?b=044";
+import {$, h, toast, ago, download, twoTap, once, choices} from "./ui.js?b=044";
 
 const REASONS = [["scam", "Looks like a scam"], ["prohibited", "Something that isn't allowed"], ["offensive", "Rude, hateful or threatening"],
   ["sexual", "Sexual content or nudity"], ["private_info", "Shares someone's private details or photos"], ["spam", "Spam or a repeat post"], ["other", "Something else"]];
 const RULES_SHORT = [
   "Be 18 or older, and post only things you own and may sell.",
-  "No weapons, drugs, wildlife, medicines, fakes, adult services, stolen goods or anything illegal in India.",
+  "No weapons, drugs, wildlife, medicines, fakes, adult services, stolen goods, or anything illegal in India or where you are.",
   "Be honest about the item and the price. No scams, spam or repeat posts.",
   "Be polite. No threats, hate, or other people's private details or photos.",
   "Breaking the rules can get a listing removed or an account closed, and illegal posts may be reported to the authorities.",
 ];
 
 let M = null, app = null, me = null, demo = false, plans = null;
-const rupees = n => "₹" + Number(n).toLocaleString("en-IN");
+const fee = i => (plans.currency === "INR" ? "₹" + i.inr.toLocaleString("en-IN") : "$" + (i.usd % 1 ? i.usd.toFixed(2) : i.usd)); // Paddle charges the same: rupees in India, dollars elsewhere
 const item = kind => plans && plans.items.find(i => i.kind === kind);
 const DONE = {sell: "Sold", rent: "Rented", want: "Found"};
 const who = (kind, role) => kind === "rent" ? (role === "selling" ? "Renter" : "Owner") : kind === "want" ? (role === "selling" ? "Can help" : "Needs it") : role === "selling" ? "Buyer" : "Seller";
@@ -28,7 +28,7 @@ export async function initMarket(ctx) {
   let cfg = {};
   demo = new URLSearchParams(location.search).has("demo");
   if (demo) {
-    const {demoFetch} = await import("./demo.js?b=043");
+    const {demoFetch} = await import("./demo.js?b=044");
     M = new Market({apiBase: "https://demo.invalid", googleClientId: "demo.apps.googleusercontent.com", grievanceName: "Demo", grievanceEmail: "demo@example.invalid"}, demoFetch);
     M.setToken = t => { M.token = t || ""; }; M.token = "";
     document.querySelector("main").prepend(h("div", {cls: "card note small", role: "note"},
@@ -468,9 +468,9 @@ function renderPro() {
       h("li", {text: "A Pro seller badge, and your own shop page to share"}),
       h("li", {text: "See how many people viewed and messaged about each listing"})),
     h("div", {cls: "actions"},
-      m ? h("button", {type: "button", cls: "btn", on: {click: () => buy("pro_month")}}, `${rupees(m.inr)} a month`) : null,
-      y ? h("button", {type: "button", cls: "btn ghost", on: {click: () => buy("pro_year")}}, `${rupees(y.inr)} a year (save 16%)`) : null),
-    h("p", {cls: "muted small", text: "Prices include taxes. Paddle handles the payment and sends the receipt. Cancel any time; Pro stays until the end of the period you paid for."})));
+      m ? h("button", {type: "button", cls: "btn", on: {click: () => buy("pro_month")}}, `${fee(m)} a month`) : null,
+      y ? h("button", {type: "button", cls: "btn ghost", on: {click: () => buy("pro_year")}}, `${fee(y)} a year (save 16%)`) : null),
+    h("p", {cls: "muted small", text: "Prices include taxes. Your card may be charged in your own currency. Paddle handles the payment and sends the receipt. Cancel any time; Pro stays until the end of the period you paid for."})));
 }
 
 async function manageBilling() {
@@ -504,7 +504,7 @@ function sellFaster(l, box) {
   if (!box.hidden) { box.hidden = true; return; }
   const plan = me && me.plan;
   const opt = (kind, what) => { const i = item(kind); if (!i) return null;
-    return h("button", {type: "button", cls: "opt", on: {click: () => buy(kind, l.id)}}, h("b", {text: `${i.label} · ${rupees(i.inr)}`}), h("span", {cls: "small muted", text: what})); };
+    return h("button", {type: "button", cls: "opt", on: {click: () => buy(kind, l.id)}}, h("b", {text: `${i.label} · ${fee(i)}`}), h("span", {cls: "small muted", text: what})); };
   const rent = kindOf(l) === "rent" && !(plan && plan.pro), on = l.status === "active";
   box.replaceChildren(...[
     rent && item("rent90") ? opt("rent90", "Adds 90 days to your rent listing. You keep all of the rent.") : null,
@@ -516,7 +516,7 @@ function sellFaster(l, box) {
     on && opt("boost", "Moves it to the top of the newest listings in your city, once."),
     on && opt("feature7", "Shown above other listings in your city, marked Featured, for 7 days."),
     on && opt("feature30", "Same, for 30 days."),
-    h("p", {cls: "muted small", text: "Prices include taxes. If your listing is removed for breaking the rules, the payment isn't refunded."})].filter(Boolean));
+    h("p", {cls: "muted small", text: "Prices include taxes. Your card may be charged in your own currency. If your listing is removed for breaking the rules, the payment isn't refunded."})].filter(Boolean));
   box.hidden = false;
 }
 

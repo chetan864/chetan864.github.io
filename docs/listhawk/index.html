@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<link rel="stylesheet" href="app.css?b=043">
+<link rel="stylesheet" href="app.css?b=044">
 <title>ListHawk · rent out, buy and sell locally</title>
 </head>
 <body>
@@ -43,7 +43,7 @@
       </div>
       <form id="bForm" autocomplete="off" hidden>
         <div class="row two">
-          <div><label for="bCity">City</label><input id="bCity" type="text" maxlength="40" placeholder="e.g. Hyderabad"></div>
+          <div><label for="bCity">City</label><input id="bCity" type="text" maxlength="40" placeholder="e.g. Hyderabad or London"></div>
           <div><label for="bQ">Looking for</label><input id="bQ" type="text" maxlength="60" placeholder="e.g. cycle"></div>
         </div>
         <div id="bKinds" class="chips" role="radiogroup" aria-label="Buy, rent or wanted" style="padding-top:12px"></div>
@@ -108,7 +108,7 @@
       <label for="pNick">Nickname</label>
       <input id="pNick" type="text" maxlength="24" placeholder="e.g. Ravi K">
       <label for="pCity">City</label>
-      <input id="pCity" type="text" maxlength="40" placeholder="e.g. Hyderabad">
+      <input id="pCity" type="text" maxlength="40" placeholder="e.g. Hyderabad or London">
       <div class="card note small" id="pRules"></div>
       <label class="check"><input id="pAdult" type="checkbox"><span>I'm 18 or older.</span></label>
       <label class="check"><input id="pAgree" type="checkbox"><span>I've read the <a href="rules.html" target="_blank" rel="noopener">ListHawk rules</a> and the <a href="privacy.html" target="_blank" rel="noopener">privacy notice</a>, and I agree to them.</span></label>
@@ -189,10 +189,10 @@
       </fieldset>
 
       <label for="fCity">City</label>
-      <input id="fCity" type="text" maxlength="40" placeholder="e.g. Hyderabad">
+      <input id="fCity" type="text" maxlength="40" placeholder="e.g. Hyderabad or London">
 
       <label for="fArea">Neighbourhood</label>
-      <input id="fArea" type="text" maxlength="60" placeholder="e.g. Kondapur, near the metro">
+      <input id="fArea" type="text" maxlength="60" placeholder="e.g. near the main station">
       <p class="hint">Never your full address. Share that only after you've agreed to meet.</p>
 
       <label for="fDetails">Details <span id="detCount" class="muted small"></span></label>
@@ -313,6 +313,6 @@
   <button type="button" data-tab="mine"><span aria-hidden="true">📦</span>Mine</button>
 </nav>
 <div id="toast" role="status" aria-live="polite"></div>
-<script type="module" src="app.js?b=043"></script>
+<script type="module" src="app.js?b=044"></script>
 </body>
 </html>

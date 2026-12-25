@@ -1,10 +1,10 @@
 // ListHawk page logic. All text is put on the page with textContent, never as HTML,
 // so a pasted, shared or posted listing can't run code here.
-import {KINDS, AFTER, SOON, kindOf, priceLabel, kindTags, VERSION, CATEGORIES, CONDITIONS, PAYMENTS, CURRENCIES, STATUSES, SAFE_TIPS, categoryOf, formatPrice,
-  buildListing, listingText, quality, safetyCheck, parsePasted, safeLink, encodeShare, decodeShare, newId, hide} from "./core.js?b=043";
-import {load, save, sync, deleteAll, exportJson} from "./store.js?b=043";
-import {$, h, toast, copy, download, twoTap, once, choices, shrinkPhoto, shrinkVideo, canShrinkVideo} from "./ui.js?b=043";
-import {initMarket, marketOn, liveListing, saveEdit, dropMedia, mediaUrl, updateTop, openShop, renderBrowse, renderInbox, renderAccount, openThread, openListing, postDraft, stopPolling, signOutLocal} from "./market.js?b=043";
+import {paymentsFor, KINDS, AFTER, SOON, kindOf, priceLabel, kindTags, VERSION, CATEGORIES, CONDITIONS, PAYMENTS, CURRENCIES, STATUSES, SAFE_TIPS, categoryOf, formatPrice,
+  buildListing, listingText, quality, safetyCheck, parsePasted, safeLink, encodeShare, decodeShare, newId, hide} from "./core.js?b=044";
+import {load, save, sync, deleteAll, exportJson} from "./store.js?b=044";
+import {$, h, toast, copy, download, twoTap, once, choices, shrinkPhoto, shrinkVideo, canShrinkVideo} from "./ui.js?b=044";
+import {initMarket, marketOn, liveListing, saveEdit, dropMedia, mediaUrl, updateTop, openShop, renderBrowse, renderInbox, renderAccount, openThread, openListing, postDraft, stopPolling, signOutLocal} from "./market.js?b=044";
 
 let state = load();
 const persist = () => { if (!save(state)) toast("Couldn't save. Your browser may be blocking storage."); };
@@ -143,7 +143,7 @@ function renderSellControls() {
   renderPhotos(); renderVideo();
   radioChips($("catGrid"), draft.kind === "sell" ? CATEGORIES : CATEGORIES.filter(c => c.id !== "free"), draft.category, v => { draft.category = v; syncSell(); }, "cat");
   radioChips($("condChips"), CONDITIONS, draft.condition, v => { draft.condition = draft.condition === v ? "" : v; syncSell(); });
-  $("payChips").replaceChildren(...PAYMENTS.map(p => h("button", {type: "button", cls: "chip", "aria-pressed": String(draft.payments.includes(p)),
+  $("payChips").replaceChildren(...paymentsFor(draft.currency).map(p => h("button", {type: "button", cls: "chip", "aria-pressed": String(draft.payments.includes(p)),
     on: {click: () => { draft.payments = draft.payments.includes(p) ? draft.payments.filter(x => x !== p) : [...draft.payments, p]; syncSell(); }}}, p)));
 }
 function writeForm() {

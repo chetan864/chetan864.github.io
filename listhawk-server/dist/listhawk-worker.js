@@ -246,13 +246,13 @@ var FREE_ACTIVE = 5;
 var PRO_ACTIVE = 50;
 var PRO_BOOSTS = 4;
 var PAID = {
-  boost: { label: "Boost to top", inr: 149, env: "PADDLE_PRICE_BOOST", listing: true },
-  feature7: { label: "Featured for 7 days", inr: 199, env: "PADDLE_PRICE_FEATURE7", listing: true, days: 7 },
-  feature30: { label: "Featured for 30 days", inr: 499, env: "PADDLE_PRICE_FEATURE30", listing: true, days: 30 },
-  rent90: { label: "Rent listing for 90 days", inr: 199, env: "PADDLE_PRICE_RENT90", listing: true, keep: 90 },
-  rent365: { label: "Rent listing for a year", inr: 599, env: "PADDLE_PRICE_RENT365", listing: true, keep: 365 },
-  pro_month: { label: "ListHawk Pro, monthly", inr: 499, env: "PADDLE_PRICE_PRO_MONTH", pro: true },
-  pro_year: { label: "ListHawk Pro, yearly", inr: 4999, env: "PADDLE_PRICE_PRO_YEAR", pro: true }
+  boost: { label: "Boost to top", inr: 149, usd: 2.99, env: "PADDLE_PRICE_BOOST", listing: true },
+  feature7: { label: "Featured for 7 days", inr: 199, usd: 3.99, env: "PADDLE_PRICE_FEATURE7", listing: true, days: 7 },
+  feature30: { label: "Featured for 30 days", inr: 499, usd: 9.99, env: "PADDLE_PRICE_FEATURE30", listing: true, days: 30 },
+  rent90: { label: "Rent listing for 90 days", inr: 199, usd: 3.99, env: "PADDLE_PRICE_RENT90", listing: true, keep: 90 },
+  rent365: { label: "Rent listing for a year", inr: 599, usd: 9.99, env: "PADDLE_PRICE_RENT365", listing: true, keep: 365 },
+  pro_month: { label: "ListHawk Pro, monthly", inr: 499, usd: 9.99, env: "PADDLE_PRICE_PRO_MONTH", pro: true },
+  pro_year: { label: "ListHawk Pro, yearly", inr: 4999, usd: 99, env: "PADDLE_PRICE_PRO_YEAR", pro: true }
 };
 var itemOn = (env, kind) => !!(env.PADDLE_WEBHOOK_SECRET && env.PADDLE_CLIENT_TOKEN && env[PAID[kind].env] && (!PAID[kind].pro || env.PADDLE_API_KEY));
 var paidOn = (env) => Object.keys(PAID).some((k) => itemOn(env, k));
@@ -271,7 +271,7 @@ var MEDIA_ROOM = 4e8;
 var VIDEO_ROOM = 25e7;
 var PHOTO_BYTES = 22e4;
 var PAYMENTS = ["Cash", "UPI", "Card in person", "Bank app in person"];
-var CURRENCIES = ["INR", "USD", "CAD", "GBP", "EUR", "AED", "AUD", "SGD"];
+var CURRENCIES = ["INR", "USD", "CAD", "GBP", "EUR", "AED", "AUD", "SGD", "NZD", "CHF", "JPY", "MYR", "PHP", "IDR", "THB", "BDT", "LKR", "NPR", "PKR", "SAR", "QAR", "KWD", "OMR", "ZAR", "NGN", "KES", "EGP", "TRY", "BRL", "MXN", "SEK", "NOK", "DKK", "PLN"];
 var REASONS = ["scam", "prohibited", "offensive", "sexual", "private_info", "spam", "other"];
 var FAST_HIDE = /* @__PURE__ */ new Set(["sexual", "private_info"]);
 var HIDE_AFTER = 3;
@@ -985,14 +985,16 @@ async function route(req, env, ctx, deps) {
   }
   if (path === "/plans" && method === "GET") {
     const on = paidOn(env);
+    const country = req.cf && req.cf.country || req.headers.get("CF-IPCountry") || "";
     return {
       on,
+      currency: country === "IN" ? "INR" : "USD",
       env: env.PADDLE_ENV === "sandbox" ? "sandbox" : "production",
       token: on ? env.PADDLE_CLIENT_TOKEN : "",
       freeActive: FREE_ACTIVE,
       proActive: PRO_ACTIVE,
       proBoosts: PRO_BOOSTS,
-      items: Object.entries(PAID).filter(([kind]) => itemOn(env, kind)).map(([kind, p]) => ({ kind, label: p.label, inr: p.inr, listing: !!p.listing, pro: !!p.pro, keep: p.keep || 0 }))
+      items: Object.entries(PAID).filter(([kind]) => itemOn(env, kind)).map(([kind, p]) => ({ kind, label: p.label, inr: p.inr, usd: p.usd, listing: !!p.listing, pro: !!p.pro, keep: p.keep || 0 }))
     };
   }
   if (path === "/checkout" && method === "POST") {

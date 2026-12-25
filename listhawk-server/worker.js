@@ -32,13 +32,13 @@ export const FREE_ACTIVE = 5;
 export const PRO_ACTIVE = 50;
 export const PRO_BOOSTS = 4;              // boosts included in Pro every 30 days
 export const PAID = {
-  boost: {label: "Boost to top", inr: 149, env: "PADDLE_PRICE_BOOST", listing: true},
-  feature7: {label: "Featured for 7 days", inr: 199, env: "PADDLE_PRICE_FEATURE7", listing: true, days: 7},
-  feature30: {label: "Featured for 30 days", inr: 499, env: "PADDLE_PRICE_FEATURE30", listing: true, days: 30},
-  rent90: {label: "Rent listing for 90 days", inr: 199, env: "PADDLE_PRICE_RENT90", listing: true, keep: 90},
-  rent365: {label: "Rent listing for a year", inr: 599, env: "PADDLE_PRICE_RENT365", listing: true, keep: 365},
-  pro_month: {label: "ListHawk Pro, monthly", inr: 499, env: "PADDLE_PRICE_PRO_MONTH", pro: true},
-  pro_year: {label: "ListHawk Pro, yearly", inr: 4999, env: "PADDLE_PRICE_PRO_YEAR", pro: true},
+  boost: {label: "Boost to top", inr: 149, usd: 2.99, env: "PADDLE_PRICE_BOOST", listing: true},
+  feature7: {label: "Featured for 7 days", inr: 199, usd: 3.99, env: "PADDLE_PRICE_FEATURE7", listing: true, days: 7},
+  feature30: {label: "Featured for 30 days", inr: 499, usd: 9.99, env: "PADDLE_PRICE_FEATURE30", listing: true, days: 30},
+  rent90: {label: "Rent listing for 90 days", inr: 199, usd: 3.99, env: "PADDLE_PRICE_RENT90", listing: true, keep: 90},
+  rent365: {label: "Rent listing for a year", inr: 599, usd: 9.99, env: "PADDLE_PRICE_RENT365", listing: true, keep: 365},
+  pro_month: {label: "ListHawk Pro, monthly", inr: 499, usd: 9.99, env: "PADDLE_PRICE_PRO_MONTH", pro: true},
+  pro_year: {label: "ListHawk Pro, yearly", inr: 4999, usd: 99, env: "PADDLE_PRICE_PRO_YEAR", pro: true},
 };
 // Each option is on once its own price is set. Pro also needs the API key, because closing an account has to cancel the subscription.
 export const itemOn = (env, kind) => !!(env.PADDLE_WEBHOOK_SECRET && env.PADDLE_CLIENT_TOKEN && env[PAID[kind].env] && (!PAID[kind].pro || env.PADDLE_API_KEY));
@@ -58,7 +58,7 @@ export const MEDIA_ROOM = 400_000_000;               // the free database holds 
 export const VIDEO_ROOM = 250_000_000;
 export const PHOTO_BYTES = 220_000;                  // the app makes photos small before it sends them
 export const PAYMENTS = ["Cash", "UPI", "Card in person", "Bank app in person"];
-export const CURRENCIES = ["INR", "USD", "CAD", "GBP", "EUR", "AED", "AUD", "SGD"];
+export const CURRENCIES = ["INR", "USD", "CAD", "GBP", "EUR", "AED", "AUD", "SGD", "NZD", "CHF", "JPY", "MYR", "PHP", "IDR", "THB", "BDT", "LKR", "NPR", "PKR", "SAR", "QAR", "KWD", "OMR", "ZAR", "NGN", "KES", "EGP", "TRY", "BRL", "MXN", "SEK", "NOK", "DKK", "PLN"];
 export const REASONS = ["scam", "prohibited", "offensive", "sexual", "private_info", "spam", "other"];
 const FAST_HIDE = new Set(["sexual", "private_info"]); // hidden at once, then checked (IT Rules' 2-hour categories)
 const HIDE_AFTER = 3;                                  // other reasons: hidden after 3 different people report it
@@ -599,9 +599,11 @@ async function route(req, env, ctx, deps) {
   // ---------- paid options ----------
   if (path === "/plans" && method === "GET") {
     const on = paidOn(env);
-    return {on, env: env.PADDLE_ENV === "sandbox" ? "sandbox" : "production", token: on ? env.PADDLE_CLIENT_TOKEN : "",
+    // Rupees in India and dollars elsewhere, by the visitor's country, which is how Paddle picks the price too.
+    const country = (req.cf && req.cf.country) || req.headers.get("CF-IPCountry") || "";
+    return {on, currency: country === "IN" ? "INR" : "USD", env: env.PADDLE_ENV === "sandbox" ? "sandbox" : "production", token: on ? env.PADDLE_CLIENT_TOKEN : "",
       freeActive: FREE_ACTIVE, proActive: PRO_ACTIVE, proBoosts: PRO_BOOSTS,
-      items: Object.entries(PAID).filter(([kind]) => itemOn(env, kind)).map(([kind, p]) => ({kind, label: p.label, inr: p.inr, listing: !!p.listing, pro: !!p.pro, keep: p.keep || 0}))};
+      items: Object.entries(PAID).filter(([kind]) => itemOn(env, kind)).map(([kind, p]) => ({kind, label: p.label, inr: p.inr, usd: p.usd, listing: !!p.listing, pro: !!p.pro, keep: p.keep || 0}))};
   }
 
   if (path === "/checkout" && method === "POST") {
