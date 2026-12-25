@@ -15,13 +15,13 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<link rel="stylesheet" href="app.css?b=047">
+<link rel="stylesheet" href="app.css?b=048">
 <title>ListHawk · rent out, buy and sell locally</title>
 </head>
 <body>
 <header class="top">
   <div class="brand"><img src="icons/icon-192.png" alt="" width="32" height="32"><div><b>ListHawk</b><span>Rent out, buy and sell near you</span></div></div>
-  <div class="top-actions"><a class="pill" href="how-to-use.html" style="text-decoration:none">How to use</a><button id="signInTop" class="pill ghost-pill" type="button" hidden>Sign in</button><button id="installBtn" class="pill" hidden>Install</button></div>
+  <div class="top-actions"><a class="pill" href="how-to-use.html" style="text-decoration:none">How to use</a><button id="signInTop" class="pill ghost-pill" type="button" hidden>Sign in<span class="wide"> with Google</span></button><button id="installBtn" class="pill" hidden>Install</button></div>
 </header>
 
 <main id="main">
@@ -54,6 +54,7 @@
         <button type="submit" class="btn">Search</button>
       </form>
     </div>
+    <button type="button" id="signInBrowse" class="btn ghost" style="margin:0 0 14px" hidden>Sign in with Google</button>
     <div id="bList" aria-live="polite"></div>
     <button type="button" id="bMore" class="btn ghost" hidden>Show more</button>
     <button type="button" class="btn text" data-open="safe">Got a message that worries you? Check it</button>
@@ -316,6 +317,6 @@
   <button type="button" data-tab="mine"><span aria-hidden="true">📦</span>Mine</button>
 </nav>
 <div id="toast" role="status" aria-live="polite"></div>
-<script type="module" src="app.js?b=047"></script>
+<script type="module" src="app.js?b=048"></script>
 </body>
 </html>
