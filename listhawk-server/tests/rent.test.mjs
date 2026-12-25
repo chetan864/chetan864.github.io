@@ -1,21 +1,7 @@
-// Run: node --test listhawk-server/tests/   (uses Node's own SQLite in place of Cloudflare D1)
-import test from "node:test"; import assert from "node:assert/strict"; import {readFileSync} from "node:fs"; import {DatabaseSync} from "node:sqlite";
-import {createHmac} from "node:crypto";
-import server, {purge, DAY, VIDEO_CHARS} from "../worker.js";
+// Run: node --test listhawk-server/tests/*.test.mjs   (Node 22 or later)
+import test from "node:test"; import assert from "node:assert/strict"; import {createHmac} from "node:crypto";
+import server, {purge, DAY, VIDEO_CHARS} from "../worker.js"; import {world, drill} from "./world.mjs";
 import {cleanRates, priceLabel, encodeShare, decodeShare, buildListing, safetyCheck, reminder, goodDate, quality} from "../../docs/listhawk/core.js";
-
-function world(extra = {}) {
-  const raw = new DatabaseSync(":memory:"); raw.exec(readFileSync(new URL("../schema.sql", import.meta.url), "utf8"));
-  const DB = {prepare: sql => { const mk = args => ({bind: (...a) => mk(a), first: async () => raw.prepare(sql).get(...args) ?? null,
-    all: async () => ({results: raw.prepare(sql).all(...args)}), run: async () => ({meta: {changes: Number(raw.prepare(sql).run(...args).changes)}})}); return mk([]); }};
-  const env = {DB, GOOGLE_CLIENT_ID: "x", SESSION_SECRET: "s", ID_SALT: "t", ADMIN_EMAILS: "boss@example.com", ...extra}, O = "https://chetan864.github.io";
-  const w = {raw, env, now: Date.UTC(2026, 11, 25)};
-  w.call = async (tok, method, path, body) => { const r = await server.fetch(new Request("https://api.test" + path, {method, headers: {Origin: O, "Content-Type": "application/json", ...(tok ? {Authorization: "Bearer " + tok} : {})},
-    body: body ? JSON.stringify(body) : undefined}), env, {}, {now: () => w.now, verify: async c => ({sub: c, email: c === "boss" ? "boss@example.com" : ""})}); return {status: r.status, ...(await r.clone().json().catch(() => ({}))), res: r}; };
-  w.join = async name => { const {token} = await w.call("", "POST", "/auth/google", {credential: name}); await w.call(token, "POST", "/me", {nickname: name, city: "Hyderabad", adult: true, rulesOk: true}); return token; };
-  return w;
-}
-const drill = {title: "Bosch drill with bits", details: "Works well", category: "tools", city: "Hyderabad", kind: "rent", rates: {day: 150, month: 1200}, after: "buy", soon: "week", condition: "Small marks"};
 const jpeg = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(200, 7)]).toString("base64").replace(/=+$/, m => m);
 const mp4 = Buffer.concat([Buffer.from([0, 0, 0, 24]), Buffer.from("ftypisom"), Buffer.alloc(300, 1)]).toString("base64");
 
@@ -67,7 +53,9 @@ test("video: rent only, one each, real video only, hidden with the listing", asy
   const v = (await w.call("", "GET", "/listings/" + id)).listing.video, got = await w.call("", "GET", v); assert.equal(got.type, "video/mp4"); assert.equal(got.data, mp4);
   await w.call(b, "POST", "/reports", {type: "listing", id, reason: "private_info"}); assert.equal((await w.call(b, "GET", v)).status, 404);
   const boss = await w.join("boss"); assert.equal((await w.call(boss, "GET", v)).status, 200);
-  await w.call(a, "DELETE", "/me"); for (const t of ["videos", "photos"]) assert.equal(w.raw.prepare(`SELECT COUNT(*) n FROM ${t}`).get().n, 0);
+  await w.call(a, "DELETE", "/me"); assert.equal((await w.call(boss, "GET", v)).status, 200);           // kept while the report is open
+  assert.equal((await w.call(boss, "POST", "/admin/act", {type: "listing", id, action: "dismiss"})).status, 200);
+  for (const t of ["videos", "photos", "listings"]) assert.equal(w.raw.prepare(`SELECT COUNT(*) n FROM ${t}`).get().n, 0);
 });
 test("no room left: the video is refused, the listing stays", async () => {
   const w = world(), a = await w.join("asha"), id = (await w.call(a, "POST", "/listings", drill)).id;

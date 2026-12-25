@@ -72,7 +72,6 @@ ListHawk stays free for ordinary use: browse, post up to 5 listings at once, mes
 
 | Extra | Price (incl. tax) | Paddle price type |
 |---|---|---|
-| Boost to top | ₹49 | one-time |
 | Featured for 7 days | ₹99 | one-time |
 | Featured for 30 days | ₹249 | one-time |
 | Rent listing for 90 days | ₹99 | one-time |
@@ -83,26 +82,31 @@ ListHawk stays free for ordinary use: browse, post up to 5 listings at once, mes
 Pro: up to 50 listings at once, 4 boosts a month, Pro seller badge, a shop page, view and chat counts.
 Paddle may ask to review ListHawk before you can sell; ListHawk sells only these extras, never the goods people list.
 
-1. In Paddle (the same account as the other Hawks), open **Catalog → Products → New product**. Make **ListHawk Boost to top**,
-   **ListHawk Featured 7 days**, **ListHawk Featured 30 days** and **ListHawk Pro** (tax category: standard digital goods).
-   Add the prices in the table in **INR**, with tax **included in the price**. Pro gets two prices, monthly and yearly.
+1. In Paddle (the same account as the other Hawks), open **Catalog → Products → New product**. Make **ListHawk rent listing**,
+   **ListHawk Featured** and **ListHawk Pro** (tax category: standard digital goods).
+   Add the prices in the table in **INR**, with tax **included in the price**. Each gets two prices. Set the maximum quantity to 1.
+   Paddle's smallest charge is ₹60, so the ₹49 Boost isn't sold on its own; it comes with Pro.
    Copy each price id (starts with `pri_`).
 2. **Developer tools → Authentication**: make a **client-side token** (starts with `live_`) named ListHawk web.
-   Optional: make an **API key** with write access to customer portal sessions and subscriptions, so people can open
-   "Manage or cancel Pro" from the app, and so deleting an account cancels Pro.
+   For ListHawk Pro, also make an **API key** with write access to customer portal sessions and subscriptions. Without it Pro stays
+   off, because deleting or closing an account must cancel the subscription. The other extras work without it.
 3. **Developer tools → Notifications → New destination**: URL `https://listhawk-api.yourname.workers.dev/paddle/webhook`,
-   events `transaction.completed`, `subscription.activated`, `subscription.updated`, `subscription.past_due`,
+   events `transaction.completed`, `adjustment.created`, `adjustment.updated`, `subscription.resumed`, `subscription.activated`, `subscription.updated`, `subscription.past_due`,
    `subscription.paused`, `subscription.canceled`. Copy its **secret key** (starts with `pdl_ntfset_`).
 4. **Checkout → Website approval**: make sure `chetan864.github.io` is approved (it is for the other Hawks).
 5. In the Worker's **Settings → Variables and Secrets**, add:
-   - `PADDLE_CLIENT_TOKEN`, `PADDLE_PRICE_BOOST`, `PADDLE_PRICE_FEATURE7`, `PADDLE_PRICE_FEATURE30`,
+   - `PADDLE_CLIENT_TOKEN`, `PADDLE_PRICE_FEATURE7`, `PADDLE_PRICE_FEATURE30`,
      `PADDLE_PRICE_RENT90`, `PADDLE_PRICE_RENT365`,
      `PADDLE_PRICE_PRO_MONTH`, `PADDLE_PRICE_PRO_YEAR` as text
    - `PADDLE_WEBHOOK_SECRET` and (optional) `PADDLE_API_KEY` as **Secrets**
    - to test with Paddle's sandbox first, use sandbox values and add `PADDLE_ENV` = `sandbox`
-6. Open ListHawk, sign in, and check that Mine shows **Sell faster with ListHawk Pro** and each listing shows **Sell faster**.
-   Buy one boost yourself and check it moves the listing up. A payment that can't be applied (for example the listing
-   was deleted first) shows in the server's moderation log as `paid_not_applied`: refund it in Paddle.
+6. Each option shows as soon as its price is set. Open ListHawk, sign in, and check that a rent listing under Mine shows
+   **Keep it up longer**. Refunds and other payments that need you show under Mine as **Payments to look at**.
+
+### Updating a server that is already running
+
+Run the new `CREATE TABLE IF NOT EXISTS` lines of `schema.sql` in the D1 console first (running the whole file again is safe),
+then paste the new `dist/listhawk-worker.js` and deploy.
 
 ## What the server keeps, and for how long
 
@@ -124,5 +128,5 @@ videos stop at 250 MB and photos at 400 MB, and listings still post without them
 
 ## Tests
 
-`node --test listhawk-server/tests/rent.test.mjs` runs the server on Node's own SQLite (Node 22 or later).
+`node --test listhawk-server/tests/*.test.mjs` runs the server on Node's own SQLite (Node 22 or later).
 Rebuild the one-file copy with `npx esbuild listhawk-server/entry.js --bundle --format=esm --outfile=listhawk-server/dist/listhawk-worker.js`.

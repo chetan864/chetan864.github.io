@@ -73,6 +73,9 @@ export class Market {
   }
   // Photos come from the ListHawk server only; anything else in a listing isn't loaded.
   photoUrl(p) { return /^\/photos\/[a-f0-9]{24}$/.test(p) ? this.base + p : /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(p) ? p : ""; }
+  removeMedia(path) { return this.call("DELETE", path); }
+  blocked() { return this.call("GET", "/blocks"); }
+  unblock(id) { return this.call("DELETE", "/blocks/" + encodeURIComponent(id)); }
   sharePhone(id, phone) { return this.call("POST", "/threads/" + encodeURIComponent(id), {phone}); }
   send(id, body) { return this.call("POST", "/threads/" + encodeURIComponent(id), {body}); }
   report(type, id, reason, note) { return this.call("POST", "/reports", {type, id, reason, note}); }

@@ -111,3 +111,29 @@ export async function shrinkVideo(file, onProgress = () => {}) {
     return {url: URL.createObjectURL(blob), data: b64, poster};
   } finally { clearInterval(timer); if (stream) stream.getTracks().forEach(t => t.stop()); v.removeAttribute("src"); URL.revokeObjectURL(url); }
 }
+
+// One tap, one action: the button rests until the answer is back, so a double tap can't post, send or pay twice.
+export async function once(btn, fn) {
+  if (btn.dataset.busy) return;
+  btn.dataset.busy = "1"; btn.setAttribute("aria-busy", "true");
+  try { return await fn(); } finally { delete btn.dataset.busy; btn.removeAttribute("aria-busy"); }
+}
+
+// A row of choices that works with the keyboard: Tab reaches the row, arrow keys move, and focus stays where it was after a redraw.
+export function choices(box, items, current, onPick, cls = "chip") {
+  const had = box.contains(document.activeElement) ? document.activeElement.dataset.v : null;
+  const any = items.some(x => x.id === current);
+  box.replaceChildren(...items.map((x, i) => h("button", {type: "button", cls, role: "radio", "data-v": x.id, "aria-checked": String(x.id === current),
+    tabindex: x.id === current || (!any && !i) ? "0" : "-1", on: {click: () => onPick(x.id)}}, x.icon ? h("span", {"aria-hidden": "true", text: x.icon}) : null, x.icon && cls === "chip" ? " " : null, x.label)));
+  if (had != null) [...box.children].find(b => b.dataset.v === had)?.focus({preventScroll: true});
+  if (!box.dataset.keys) {
+    box.dataset.keys = "1";
+    box.addEventListener("keydown", e => {
+      const step = {ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1}[e.key];
+      const all = [...box.children], i = all.indexOf(document.activeElement);
+      if (!step || i < 0) return;
+      e.preventDefault(); all[i].tabIndex = -1;
+      const next = all[(i + step + all.length) % all.length]; next.tabIndex = 0; next.focus();
+    });
+  }
+}

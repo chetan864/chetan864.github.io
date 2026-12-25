@@ -143,3 +143,5 @@ a.btn{text-decoration:none;display:grid;place-items:center}
 video{display:block;width:100%;max-height:420px;border-radius:12px;background:#000}
 .listing .video{padding:10px 14px 0}#videoBox{margin-bottom:8px}
 @media (max-width:400px){.brand span{display:none}}
+[aria-busy=true]{opacity:.6;cursor:progress}
+details.blocked{margin-top:12px}details.blocked summary{cursor:pointer;font-weight:650;min-height:32px}details.blocked .between{padding:6px 0}

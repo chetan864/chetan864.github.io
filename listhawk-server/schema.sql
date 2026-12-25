@@ -150,6 +150,31 @@ CREATE TABLE IF NOT EXISTS purchases (
   kind TEXT NOT NULL,             -- boost, feature7, feature30, rent90, rent365, pro_month, pro_year
   listing_id TEXT NOT NULL DEFAULT '',
   created INTEGER NOT NULL,
-  applied INTEGER NOT NULL DEFAULT 0  -- 0 means paid but not applied (listing gone): refund it from Paddle
+  applied INTEGER NOT NULL DEFAULT 0  -- 0: paid but not applied, refund it from Paddle; 1: applied; 2: refunded and taken back
 );
 CREATE INDEX IF NOT EXISTS purchases_user ON purchases (user_id);
+
+-- ListHawk Pro subscriptions, one row each, so late or doubled Paddle events can't bring back a cancelled one.
+CREATE TABLE IF NOT EXISTS subs (
+  id TEXT PRIMARY KEY,            -- Paddle subscription id
+  user_id TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL,           -- new, active, trialing, past_due, paused, canceled
+  ends INTEGER NOT NULL DEFAULT 0,
+  at INTEGER NOT NULL DEFAULT 0   -- when the newest event we applied happened
+);
+CREATE INDEX IF NOT EXISTS subs_user ON subs (user_id);
+
+-- Things the owner has to do: refunds, subscriptions Paddle didn't cancel. Shown under Mine.
+CREATE TABLE IF NOT EXISTS alerts (
+  id TEXT PRIMARY KEY,
+  at INTEGER NOT NULL,
+  kind TEXT NOT NULL,
+  detail TEXT NOT NULL,
+  done INTEGER NOT NULL DEFAULT 0
+);
+
+-- Closed accounts, by scrambled id only, so someone who broke the rules can't delete the account and come straight back.
+CREATE TABLE IF NOT EXISTS bans (
+  user_id TEXT PRIMARY KEY,
+  at INTEGER NOT NULL
+);

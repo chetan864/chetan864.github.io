@@ -71,22 +71,71 @@ export function plain(text) {
   });
 }
 
-function matches(text) {
+// Numbers written to slip past a filter: words (nine eight, nau aath), circled or emoji digits, a slash, star or line break in the
+// middle, or stuck to a word (call98765…). Works on the text as written, so places stay the same.
+const WORDS = {zero: 0, oh: 0, shunya: 0, one: 1, ek: 1, two: 2, do: 2, three: 3, teen: 3, tin: 3, four: 4, char: 4, chaar: 4, five: 5, paanch: 5, panch: 5,
+  six: 6, che: 6, chhe: 6, chhah: 6, cheh: 6, seven: 7, saat: 7, sat: 7, eight: 8, aath: 8, ath: 8, nine: 9, nau: 9, no: 9,
+  "शून्य": 0, "एक": 1, "दो": 2, "तीन": 3, "चार": 4, "पांच": 5, "पाँच": 5, "छह": 6, "छः": 6, "सात": 7, "आठ": 8, "नौ": 9};
+const TIMES = {double: 2, triple: 3};
+const MOBILE = /^(?:91|0091|0)?[6-9]\d{9}$/, LANDLINE = /^0(?:11|22|33|44|40|80|20|79|[1-9]\d{2,3})\d{6,8}$/;
+function looseNumbers(raw, text) {
+  const groups = []; let times = 1, word = "", at = 0, cur = null;
+  const push = (d, a, b, w) => { if (cur && cur.b === a && !w && !cur.w) { cur.d += d; cur.b = b; } else groups.push(cur = {d, a, b, w}); };
+  const endWord = i => {
+    const k = word.toLowerCase(); word = "";
+    if (!k) return;
+    if (TIMES[k]) { times = TIMES[k]; if (cur) cur = {...cur, open: 1}; return; }
+    if (Object.hasOwn(WORDS, k)) { push(String(WORDS[k]).repeat(times), at, i, true); times = 1; return; }
+    times = 1; cur = null; groups.push(null);            // any other word ends the number
+  };
+  for (let i = 0; i < text.length;) {
+    const ch = String.fromCodePoint(text.codePointAt(i)), w = ch.length;
+    const n = /^[0-9]$/.test(ch) ? ch : /[^\x00-\x7f]/.test(ch) && /^[0-9]$/.test(ch.normalize("NFKC")) ? ch.normalize("NFKC") : "";
+    if (/[\uFE0F\u20E3\u200B-\u200D]/.test(ch)) { i += w; continue; }
+    if (n) { endWord(i); push(n, i, i + w, false); }
+    else if (/[\p{L}\p{M}]/u.test(ch)) { if (!word) at = i; word += ch; }
+    else endWord(i);
+    i += w;
+  }
+  endWord(text.length);
+  const out = [];
+  for (let i = 0; i < groups.length; i++) {
+    let d = "";
+    for (let j = i; j < groups.length && j < i + 14 && groups[j]; j++) {
+      const g = groups[j];
+      if (j > i && raw.slice(groups[j - 1].b, g.a).replace(/\b(double|triple)\b/gi, "").replace(/[\uFE0F\u20E3\u200B-\u200D]/g, "").length > 4) break;
+      d += g.d;
+      if (d.length > 14) break;
+      const part = groups.slice(i, j + 1), words = part.some(x => x.w), n = part.length;
+      if (!MOBILE.test(d) && !(LANDLINE.test(d) && d.length === 11 && n === 2 && /^[ -]{1,3}$/.test(raw.slice(part[0].b, g.a)))) continue;
+      if (n > 2 && !words && !part.every(x => x.d.length <= 2)) continue;         // 650/750/1000 is a list of prices
+      if (d.length > 10 && n === 1 && d[0] !== "0" && !d.startsWith("91")) continue;
+      const next = groups[j + 1];
+      if (next && next.a === g.b) continue;
+      out.push([groups[i].a, g.b]); i = j; break;
+    }
+  }
+  return out;
+}
+const UPI_LOOSE = /[A-Za-z0-9][\w.-]{1,62}\s{0,2}@\s{0,2}(?:ok(?:hdfcbank|icici|axis|sbi)|ybl|ibl|axl|paytm|pt(?:hdfc|axis|sbi|yes)|upi|apl|yapl|rapl|wa(?:axis|hdfcbank|icici|sbi)|fbl|jupiteraxis|barodampay|kotak|axisbank|sbi|icici|hdfcbank|freecharge|superyes|slc|naviaxis)(?![\w@-]|\.\w)/gi;
+
+function matches(text, raw = text) {
   const taken = [];
+  const add = (a, b, k) => { if (!taken.some(([x, y]) => a < y && x < b)) taken.push([a, b, k]); };
   for (const k of KINDS) {
     for (const m of text.matchAll(k.rx)) {
       if (k.check && !k.check(m[0])) continue;
-      const a = m.index, b = a + m[0].length;
-      if (taken.some(([x, y]) => a < y && x < b)) continue;
-      taken.push([a, b, k]);
+      add(m.index, m.index + m[0].length, k);
     }
   }
+  for (const m of text.matchAll(UPI_LOOSE)) add(m.index, m.index + m[0].length, {label: "UPI"});
+  for (const [a, b] of looseNumbers(raw, text)) add(a, b, {label: "PHONE"});
   return taken.sort((p, q) => p[0] - q[0]);
 }
 
 export function mask(text) {
   if (!text) return [text || "", 0];
-  const found = matches(plain(text));
+  const found = matches(plain(text), text);
   let out = "", last = 0;
   for (const [a, b, k] of found) { out += text.slice(last, a) + `[${k.label}]`; last = b; }
   return [out + text.slice(last), found.length];

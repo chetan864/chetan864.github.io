@@ -1,6 +1,6 @@
 // ListHawk demo mode (?demo=1): a pretend marketplace that lives in this page only, so you can try
 // Browse, posting and Messages before the real server is set up. Nothing is saved or sent anywhere.
-import {hide} from "./core.js?b=041";
+import {hide} from "./core.js?b=042";
 
 const DAY = 86400000;
 const now = () => Date.now();
@@ -103,6 +103,7 @@ export async function demoFetch(url, opts = {}) {
   mm = p.match(/^\/listings\/(\w+)\/video$/);
   if (mm) { const v = id(); videos[v] = b.data; listings.find(x => x.id === mm[1]).video = "/videos/" + v; return ok({video: v}); }
   mm = p.match(/^\/videos\/(\w+)$/);
+  if (mm && m === "DELETE") { for (const l of listings) if (l.video === p) l.video = ""; return ok({deleted: true}); }
   if (mm) return ok({type: atob(videos[mm[1]].slice(0, 16)).slice(4, 8) === "ftyp" ? "video/mp4" : "video/webm", data: videos[mm[1]]});
   mm = p.match(/^\/listings\/(\w+)$/);
   if (mm) {
@@ -110,6 +111,8 @@ export async function demoFetch(url, opts = {}) {
     if (!l) return err(404, "This listing isn't available any more.");
     if (m === "GET") { if (l.user_id !== "u_you") l.views++; return ok({listing: pub(l)}); }
     if (m === "DELETE") { listings.splice(listings.indexOf(l), 1); return ok({deleted: true}); }
+    if (b.title != null) { const rates = {}; for (const k of ["day", "month", "year"]) if (Number(b.rates?.[k]) > 0) rates[k] = Number(b.rates[k]);
+      Object.assign(l, {title: hide(b.title), details: hide(b.details), price: b.price === "" ? null : Number(b.price), category: b.category, condition: b.condition, city: b.city, area: hide(b.area), payments: b.payments, offers: !!b.offers, ships: !!b.ships, rates, after: b.after, soon: b.soon}); }
     if (b.status) l.status = b.status;
     if (b.renew) { l.status = "active"; l.expires = now() + 30 * DAY; }
     return ok({ok: true});
@@ -130,6 +133,6 @@ export async function demoFetch(url, opts = {}) {
   mm = p.match(/^\/threads\/(\w+)$/);
   if (mm) { const t = threads.find(x => x.id === mm[1]); if (!t) return err(404, "Conversation not found."); if (m === "POST") { if (b.phone != null) { if (!/^\+?\d{8,15}$/.test(String(b.phone).replace(/[ ().-]/g, ""))) return err(400, "Type your phone number, with the country code if it isn't Indian."); messages.push({id: id(), thread_id: t.id, from: "me", body: "My phone number: " + b.phone, created: now()}); t.updated = now(); } else add(t, "me", b.body); } return view(t); }
   if (p === "/reports") return ok({ref: "DEMO1234", hidden: false, message: "Thanks. Your report is in, and the ListHawk owner checks reports within 7 days. (Demo: nothing was sent.)"});
-  if (p === "/blocks") return ok({blocked: true});
+  if (p === "/blocks") return ok({blocked: m === "GET" ? [] : true});
   return err(404, "Not in the demo.");
 }
