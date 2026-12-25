@@ -1,10 +1,10 @@
 // ListHawk page logic. All text is put on the page with textContent, never as HTML,
 // so a pasted, shared or posted listing can't run code here.
 import {KINDS, AFTER, SOON, kindOf, priceLabel, kindTags, VERSION, CATEGORIES, CONDITIONS, PAYMENTS, CURRENCIES, STATUSES, SAFE_TIPS, categoryOf, formatPrice,
-  buildListing, listingText, quality, safetyCheck, parsePasted, safeLink, encodeShare, decodeShare, newId, hide} from "./core.js?b=040";
-import {load, save, sync, deleteAll, exportJson} from "./store.js?b=040";
-import {$, h, toast, copy, download, twoTap, shrinkPhoto, shrinkVideo, canShrinkVideo} from "./ui.js?b=040";
-import {initMarket, marketOn, updateTop, openShop, renderBrowse, renderInbox, renderAccount, openListing, postDraft, stopPolling, signOutLocal} from "./market.js?b=040";
+  buildListing, listingText, quality, safetyCheck, parsePasted, safeLink, encodeShare, decodeShare, newId, hide} from "./core.js?b=041";
+import {load, save, sync, deleteAll, exportJson} from "./store.js?b=041";
+import {$, h, toast, copy, download, twoTap, shrinkPhoto, shrinkVideo, canShrinkVideo} from "./ui.js?b=041";
+import {initMarket, marketOn, updateTop, openShop, renderBrowse, renderInbox, renderAccount, openListing, postDraft, stopPolling, signOutLocal} from "./market.js?b=041";
 
 let state = load();
 const persist = () => { if (!save(state)) toast("Couldn't save. Your browser may be blocking storage."); };

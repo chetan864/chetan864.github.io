@@ -1,11 +1,11 @@
 // Everything ListHawk keeps stays in this browser's local storage. Nothing is sent to a server.
-import {purge, defaultCurrency} from "./core.js?b=040";
+import {purge, defaultCurrency} from "./core.js?b=041";
 
 const KEY = "listhawk.v1";
 
 function fresh() {
   return {v: 1, listings: [], watch: [], draft: null,
-    settings: {currency: defaultCurrency(globalThis.navigator?.language), retention: 30, city: ""}};
+    settings: {currency: defaultCurrency(globalThis.navigator?.language, Intl.DateTimeFormat().resolvedOptions().timeZone), retention: 30, city: ""}};
 }
 
 // What was in storage when this tab last read or wrote it, so a save can tell its own changes from another tab's.

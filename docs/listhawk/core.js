@@ -1,6 +1,6 @@
 // ListHawk core: pure functions with no page access, so they can be tested on their own.
 // Nothing here reads, copies or posts to any classifieds site. It only works on text the user types or pastes.
-import {mask} from "./pii.js?b=040";
+import {mask} from "./pii.js?b=041";
 
 export const VERSION = "0.4.0";
 
@@ -63,8 +63,9 @@ const HIDDEN = /[\u200B\u2060\uFEFF]|(?<=[A-Za-z0-9])[\u200C\u200D]+(?=[A-Za-z0-
 const catById = id => CATEGORIES.find(c => c.id === id) || CATEGORIES[CATEGORIES.length - 1];
 export const categoryOf = catById;
 
-export function defaultCurrency(lang) {
+export function defaultCurrency(lang, zone) {
   const l = String(lang || "").toLowerCase();
+  if (/^Asia\/(Kolkata|Calcutta)$/.test(zone || "")) return "INR"; // many phones in India are set to US English
   if (l.endsWith("-in") || l === "hi" || l === "te" || l === "ta" || l === "kn" || l === "mr") return "INR";
   if (l.endsWith("-ca")) return "CAD";
   if (l.endsWith("-gb")) return "GBP";
