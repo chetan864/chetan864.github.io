@@ -339,18 +339,17 @@ async function route(req, env, ctx, deps) {
       plan: planOf(u, now), payments: await all(db, "SELECT kind, listing_id, created, applied FROM purchases WHERE user_id = ?", u.id)};
   }
 
-  // Browse: public, newest first, by city.
+  // Home: public, newest first, in one city or everywhere.
   if (path === "/listings" && method === "GET") {
     const city = cityKey(url.searchParams.get("city"));
-    if (!city) fail(400, "Pick a city.");
     const q = clip(url.searchParams.get("q"), 60).toLowerCase();
     const cat = url.searchParams.get("cat") || "";
     const kind = url.searchParams.get("kind") || "";
     const first = !url.searchParams.get("before");
     const before = Number(url.searchParams.get("before")) || now + 1;
     let sql = `SELECT l.*, ${SELLER_COLS} FROM listings l JOIN users u ON u.id = l.user_id
-      WHERE l.city_key = ? AND l.status = 'active' AND l.expires > ? AND u.banned = 0`;
-    const args = [city, now];
+      WHERE ${city ? "l.city_key = ? AND " : ""}l.status = 'active' AND l.expires > ? AND u.banned = 0`;
+    const args = city ? [city, now] : [now];
     if (KINDS.includes(kind)) { sql += " AND l.kind = ?"; args.push(kind); }
     if (CATEGORIES.includes(cat)) { sql += " AND l.category = ?"; args.push(cat); }
     if (q) {
@@ -777,7 +776,7 @@ export async function verifyPaddle(raw, header, secret, now = Date.now()) {
   });
 }
 
-// Something the owner has to do, such as a refund. Shown under Mine for the owner until they tick it off.
+// Something the owner has to do, such as a refund. Shown under Me for the owner until they tick it off.
 export async function alert(db, kind, detail, now) {
   await run(db, "INSERT INTO alerts (id, at, kind, detail, done) SELECT ?,?,?,?,0 WHERE NOT EXISTS (SELECT 1 FROM alerts WHERE kind = ? AND detail = ? AND done = 0)",
     newId(), now, kind, clip(detail, 300), kind, clip(detail, 300));

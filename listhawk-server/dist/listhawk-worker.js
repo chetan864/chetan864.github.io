@@ -615,15 +615,14 @@ async function route(req, env, ctx, deps) {
   }
   if (path === "/listings" && method === "GET") {
     const city = cityKey(url.searchParams.get("city"));
-    if (!city) fail(400, "Pick a city.");
     const q = clip(url.searchParams.get("q"), 60).toLowerCase();
     const cat = url.searchParams.get("cat") || "";
     const kind = url.searchParams.get("kind") || "";
     const first = !url.searchParams.get("before");
     const before = Number(url.searchParams.get("before")) || now + 1;
     let sql = `SELECT l.*, ${SELLER_COLS} FROM listings l JOIN users u ON u.id = l.user_id
-      WHERE l.city_key = ? AND l.status = 'active' AND l.expires > ? AND u.banned = 0`;
-    const args = [city, now];
+      WHERE ${city ? "l.city_key = ? AND " : ""}l.status = 'active' AND l.expires > ? AND u.banned = 0`;
+    const args = city ? [city, now] : [now];
     if (KINDS2.includes(kind)) {
       sql += " AND l.kind = ?";
       args.push(kind);

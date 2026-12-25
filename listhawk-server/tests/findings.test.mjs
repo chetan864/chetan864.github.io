@@ -125,3 +125,11 @@ test("the owner sees whether Paddle accepts the key, and nobody else does", asyn
   assert.equal((await ask(boss, 200)).paddle, "ok"); assert.equal((await ask(boss, 403)).paddle, "refused"); assert.equal((await ask(boss, 500)).paddle, "unknown"); assert.equal((await ask(ann, 200)).paddle, undefined);
   delete w.env.PADDLE_API_KEY; assert.equal((await ask(boss, 200)).paddle, "missing");
 });
+test("Home shows the newest items from every city when no city is given, and one city when it is", async () => {
+  const w = world(PAY), a = await w.join("ann"), b = await w.join("bob");
+  await w.call(a, "POST", "/listings", {...drill, title: "Drill in Hyderabad"}); w.now += 1000;
+  await w.call(b, "POST", "/listings", {...drill, title: "Drill in Pune", city: "Pune"});
+  const titles = async q => (await w.call("", "GET", "/listings" + q)).listings.map(l => l.title);
+  assert.deepEqual(await titles(""), ["Drill in Pune", "Drill in Hyderabad"]); assert.deepEqual(await titles("?city=pune"), ["Drill in Pune"]);
+  assert.deepEqual(await titles("?city=&q=hyderabad"), ["Drill in Hyderabad"]); assert.deepEqual(await titles("?city=Delhi"), []);
+});
