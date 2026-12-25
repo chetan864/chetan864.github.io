@@ -1,0 +1,33 @@
+WEBVTT
+
+1
+00:00:00.450 --> 00:00:08.688
+When every new table means a copied job, one bug has to be fixed in fifty places. With RowHawk, a new pipeline is just a new row.
+
+2
+00:00:09.850 --> 00:00:13.852
+Add one row. It says what to read, how to join it, and where to write it.
+
+3
+00:00:15.017 --> 00:00:17.475
+Check it, and read the SQL before anything runs.
+
+4
+00:00:18.617 --> 00:00:23.343
+Then run it. It reads only new and changed rows, so you can run it again safely.
+
+5
+00:00:24.483 --> 00:00:28.174
+If bad data arrives, it stops there. Your table does not change.
+
+6
+00:00:29.317 --> 00:00:36.647
+The control plane decides what runs. The data plane does the work inside your own cloud, so your data and passwords stay there.
+
+7
+00:00:37.783 --> 00:00:42.907
+Set a monthly budget. When the estimated cost reaches it, no new pipeline starts.
+
+8
+00:00:44.050 --> 00:00:46.838
+Try it free. Scan the code, or open the website.
