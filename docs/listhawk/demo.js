@@ -1,6 +1,6 @@
 // ListHawk demo mode (?demo=1): a pretend marketplace that lives in this page only, so you can try
 // Browse, posting and Messages before the real server is set up. Nothing is saved or sent anywhere.
-import {hide} from "./core.js?b=048";
+import {hide} from "./core.js?b=049";
 
 const DAY = 86400000;
 const now = () => Date.now();
