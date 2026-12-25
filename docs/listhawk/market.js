@@ -1,8 +1,9 @@
 // ListHawk marketplace screens: Browse, one listing, Messages, sign-up, your account and the owner's review queue.
 // Everything shown here goes in with textContent, so nothing in a listing or message can run as code.
-import {KINDS, kindOf, priceLabel, kindTags, reminder, goodDate, CATEGORIES, SAFE_TIPS, categoryOf, formatPrice, safetyCheck} from "./core.js?b=051";
-import {Market, googleButton, loadPaddle} from "./api.js?b=051";
-import {$, h, toast, ago, download, twoTap, once, choices} from "./ui.js?b=051";
+import {KINDS, kindOf, priceLabel, kindTags, reminder, goodDate, CATEGORIES, SAFE_TIPS, categoryOf, formatPrice, safetyCheck} from "./core.js?b=070";
+import {Market, googleButton, loadPaddle} from "./api.js?b=070";
+import {$, h, toast, ago, download, twoTap, once, choices} from "./ui.js?b=070";
+import {inPlayApp} from "./inapp.js?b=070";
 
 const REASONS = [["scam", "Looks like a scam"], ["prohibited", "Something that isn't allowed"], ["offensive", "Rude, hateful or threatening"],
   ["sexual", "Sexual content or nudity"], ["private_info", "Shares someone's private details or photos"], ["spam", "Spam or a repeat post"], ["other", "Something else"]];
@@ -16,6 +17,8 @@ const RULES_SHORT = [
 
 let M = null, app = null, me = null, demo = false, plans = null;
 const fee = i => (plans.currency === "INR" ? "₹" + i.inr.toLocaleString("en-IN") : "$" + (i.usd % 1 ? i.usd.toFixed(2) : i.usd)); // Paddle charges the same: rupees in India, dollars elsewhere
+// In the Google Play app nothing is for sale, so it gets no price list. Pro bought on the website still works there.
+const getPlans = async () => { const p = await M.plans(); return inPlayApp ? {...p, items: []} : p; };
 const item = kind => plans && plans.items.find(i => i.kind === kind);
 const DONE = {sell: "Sold", rent: "Rented", want: "Found"};
 const who = (kind, role) => kind === "rent" ? (role === "selling" ? "Renter" : "Owner") : kind === "want" ? (role === "selling" ? "Can help" : "Needs it") : role === "selling" ? "Buyer" : "Seller";
@@ -29,7 +32,7 @@ export async function initMarket(ctx) {
   // The pretend marketplace is only for testing on a developer's own machine. The live site is always the real one.
   demo = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && new URLSearchParams(location.search).has("demo");
   if (demo) {
-    const {demoFetch} = await import("./demo.js?b=051");
+    const {demoFetch} = await import("./demo.js?b=070");
     M = new Market({apiBase: "https://demo.invalid", googleClientId: "demo.apps.googleusercontent.com", grievanceName: "Demo", grievanceEmail: "demo@example.invalid"}, demoFetch);
     M.setToken = t => { M.token = t || ""; }; M.token = "";
     document.querySelector("main").prepend(h("div", {cls: "card note small", role: "note"},
@@ -48,7 +51,7 @@ export async function initMarket(ctx) {
   for (const b of ["signInTop", "signInBrowse"]) $(b).addEventListener("click", () => { app.go("mine"); scrollTo(0, 0); });
   $("signOutTop").addEventListener("click", signOutNow);
   updateTop();
-  if (M.on) { try { plans = await M.plans(); } catch { plans = null; } }
+  if (M.on) { try { plans = await getPlans(); } catch { plans = null; } }
   if (M.on && M.signedIn) { try { await loadMe(); } catch { /* offline: try later */ } }
   if (M.on) checkUnread();
   return M;
@@ -436,7 +439,7 @@ export async function renderAccount() {
   if (googleOnly()) { top.hidden = false; $("mkMine").replaceChildren(); $("adminCard").replaceChildren(); $("proCard").replaceChildren(); googleCheckCard(top); return; }
   if (!M || !M.on) { top.hidden = true; $("mkMine").replaceChildren(); $("adminCard").replaceChildren(); return; }
   top.hidden = false;
-  if (!plans) { try { plans = await M.plans(); } catch { /* offline: try next time */ } }
+  if (!plans) { try { plans = await getPlans(); } catch { /* offline: try next time */ } }
   if (!M.signedIn) { $("proCard").replaceChildren(); app.setPosted(null); top.replaceChildren(h("h2", {text: "Sign in to ListHawk"}), signInBox(() => app.go("mine"), "To post, message people and see your items.")); $("mkMine").replaceChildren(); $("adminCard").replaceChildren(); return; }
   if (!me) { try { await loadMe(); } catch (e) { top.replaceChildren(h("p", {text: e.message})); return; } }
   if (!me || me.needsProfile) { $("mkMine").replaceChildren(); top.replaceChildren(h("h2", {text: "Finish your profile"}), h("button", {type: "button", cls: "btn", on: {click: showProfile}}, "Finish profile")); return; }
@@ -481,7 +484,7 @@ function renderPro() {
       h("div", {cls: "actions"},
         plan.shop ? h("button", {type: "button", cls: "btn ghost", on: {click: () => openShop(plan.shop)}}, "Open my shop page") : null,
         plan.shop ? h("button", {type: "button", cls: "btn ghost", on: {click: () => copyShop(plan.shop)}}, "Copy my shop link") : null,
-        h("button", {type: "button", cls: "btn text", on: {click: manageBilling}}, "Manage or cancel Pro"))));
+        inPlayApp ? null : h("button", {type: "button", cls: "btn text", on: {click: manageBilling}}, "Manage or cancel Pro"))));
     return;
   }
   const m = item("pro_month"), y = item("pro_year");
@@ -542,7 +545,7 @@ function sellFaster(l, box) {
     on && opt("boost", "Moves it to the top of the newest listings in your city, once."),
     on && opt("feature7", "Shown above other listings in your city, marked Featured, for 7 days."),
     on && opt("feature30", "Same, for 30 days."),
-    h("p", {cls: "muted small", text: "Prices include taxes. Your card may be charged in your own currency. If your listing is removed for breaking the rules, the payment isn't refunded."})].filter(Boolean));
+    plans.items.length && h("p", {cls: "muted small", text: "Prices include taxes. Your card may be charged in your own currency. If your listing is removed for breaking the rules, the payment isn't refunded."})].filter(Boolean));
   box.hidden = false;
 }
 
@@ -562,6 +565,8 @@ async function renderMyPosted() {
     box.replaceChildren(...listings.map(l => {
       const price = priceLabel(l), kind = kindOf(l), done = DONE[kind];
       const payToKeep = kind === "rent" && !!(item("rent90") || item("rent365")) && !(me && me.plan && me.plan.pro);
+      const canBoost = plans && plans.on && (plans.items.length || (me && me.plan && me.plan.pro && me.plan.boostsLeft > 0));
+      const freeOver = inPlayApp && kind === "rent" && !!(plans && plans.on) && !(me && me.plan && me.plan.pro); // the free 30 days can't be renewed in the app
       const label = {active: kind === "rent" ? "For rent" : kind === "want" ? "Wanted" : "On ListHawk", sold: done, hidden: "Being checked", expired: "Ended"}[l.status] || l.status;
       const daysLeft = Math.ceil((l.expires - Date.now()) / 86400000);
       const del = h("button", {type: "button", cls: "del"});
@@ -572,16 +577,17 @@ async function renderMyPosted() {
         h("div", {cls: "between"}, h("h3", {}, `${categoryOf(l.category).icon} ${l.title}`), h("span", {cls: "badge", text: label})),
         price ? h("div", {cls: "price", text: price}) : null,
         h("div", {cls: "small muted", text: l.status === "active" || (l.status === "sold" && kind === "rent" && daysLeft > 0) ? `Ends in ${daysLeft} day${daysLeft === 1 ? "" : "s"} · ${l.city}` : l.city}),
+        freeOver && l.expires <= Date.now() ? h("div", {cls: "small", text: "Its free 30 days are over."}) : null,
         l.featured ? h("div", {cls: "small"}, h("span", {cls: "tag paid", text: "Featured"}), ` until ${new Date(l.featuredUntil).toLocaleDateString()}`) : null,
         l.stats ? h("div", {cls: "small muted", text: `👁 ${l.stats.views} view${l.stats.views === 1 ? "" : "s"} · 💬 ${l.stats.chats} chat${l.stats.chats === 1 ? "" : "s"}`}) : null,
         fasterBox,
         h("div", {cls: "tools"},
           l.status !== "hidden" ? h("button", {type: "button", on: {click: ev => once(ev.currentTarget, () => app.editPosted(l.id))}}, "Edit") : null,
-          l.status === "active" && plans && plans.on ? h("button", {type: "button", cls: "faster", on: {click: () => sellFaster(l, fasterBox)}}, kind === "rent" ? "Keep it up longer" : "Get seen faster") : null,
+          l.status === "active" && canBoost ? h("button", {type: "button", cls: "faster", on: {click: () => sellFaster(l, fasterBox)}}, kind === "rent" && !inPlayApp ? "Keep it up longer" : "Get seen faster") : null,
           l.status === "active" ? h("button", {type: "button", on: {click: () => openListing(l.id, l)}}, "View") : null,
           l.status === "active" ? h("button", {type: "button", on: {click: () => act({status: "sold"})}}, `Mark ${done.toLowerCase()}`) : null,
-          l.status === "sold" ? h("button", {type: "button", on: {click: () => (l.expires > Date.now() ? act({status: "active"}) : payToKeep ? sellFaster(l, fasterBox) : act({renew: true}))}}, kind === "rent" ? "It's back: show it again" : "Show it again") : null,
-          (l.status === "expired" || (l.status === "active" && daysLeft <= 5)) ? h("button", {type: "button", on: {click: () => payToKeep ? sellFaster(l, fasterBox) : act({renew: true})}}, payToKeep ? "Keep it up" : "Renew 30 days") : null,
+          l.status === "sold" && !(freeOver && l.expires <= Date.now()) ? h("button", {type: "button", on: {click: () => (l.expires > Date.now() ? act({status: "active"}) : payToKeep ? sellFaster(l, fasterBox) : act({renew: true}))}}, kind === "rent" ? "It's back: show it again" : "Show it again") : null,
+          !freeOver && (l.status === "expired" || (l.status === "active" && daysLeft <= 5)) ? h("button", {type: "button", on: {click: () => payToKeep ? sellFaster(l, fasterBox) : act({renew: true})}}, payToKeep ? "Keep it up" : "Renew 30 days") : null,
           del));
     }));
   } catch (e) { box.replaceChildren(h("div", {cls: "empty", text: e.message})); }

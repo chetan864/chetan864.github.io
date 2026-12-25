@@ -1,8 +1,8 @@
 // ListHawk core: pure functions with no page access, so they can be tested on their own.
 // Nothing here reads, copies or posts to any classifieds site. It only works on text the user types or pastes.
-import {mask} from "./pii.js?b=051";
+import {mask} from "./pii.js?b=070";
 
-export const VERSION = "0.6.1";
+export const VERSION = "0.7.0";
 
 export const CATEGORIES = [
   {id: "furniture", label: "Furniture", icon: "🛋️"},

@@ -157,3 +157,5 @@ details.blocked{margin-top:12px}details.blocked summary{cursor:pointer;font-weig
 .fold summary::-webkit-details-marker{display:none}.fold summary::before{content:"+";font-size:22px;line-height:1}.fold[open] summary::before{content:"–"}.fold[open]{padding-bottom:16px}
 .sec{border-top:1px solid var(--line);margin-top:16px;padding-top:16px}
 #photoList:empty,#videoBox:empty,#kindNote[hidden]{display:none}
+
+.play [data-web]{display:none}

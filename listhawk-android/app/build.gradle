@@ -1,0 +1,28 @@
+// ListHawk for Android: a Trusted Web Activity that opens the live ListHawk site full screen, so the app is always up to date.
+// ?src=play tells the site it is inside the Google Play app, where nothing is for sale.
+// The bundle is built unsigned and signed later with the owner's upload key, which never goes into this repo.
+plugins { id "com.android.application" }
+
+android {
+    namespace "io.github.chetan864.listhawk"
+    compileSdk 36
+    defaultConfig {
+        applicationId "io.github.chetan864.listhawk"
+        minSdk 23
+        targetSdk 36
+        versionCode 1
+        versionName "0.7.0"
+        manifestPlaceholders = [hostName: "chetan864.github.io", launchUrl: "https://chetan864.github.io/listhawk/?src=play"]
+    }
+    buildTypes {
+        release { minifyEnabled false }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation "com.google.androidbrowserhelper:androidbrowserhelper:2.5.0"
+}
