@@ -125,4 +125,4 @@ videos stop at 250 MB and photos at 400 MB, and listings still post without them
 ## Tests
 
 `node --test listhawk-server/tests/rent.test.mjs` runs the server on Node's own SQLite (Node 22 or later).
-Rebuild the one-file copy with `npx esbuild listhawk-server/worker.js --bundle --format=esm --outfile=listhawk-server/dist/listhawk-worker.js`.
+Rebuild the one-file copy with `npx esbuild listhawk-server/entry.js --bundle --format=esm --outfile=listhawk-server/dist/listhawk-worker.js`.

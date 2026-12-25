@@ -1,6 +1,6 @@
 # Only needed if you deploy from a terminal with Wrangler. The dashboard steps in README.md need no terminal.
 name = "listhawk-api"
-main = "worker.js"
+main = "entry.js"
 compatibility_date = "2026-12-01"
 
 [vars]
