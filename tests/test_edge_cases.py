@@ -27,6 +27,7 @@ def test_typo_in_prices_does_not_stop_tracking(text, says):
     with pytest.warns(UserWarning, match="prices.json") as w:
         assert tokenhawk.record_usage("openai", "gpt-4o", 1000, 1000)
         tokenhawk.record_usage("openai", "gpt-4o", 1000, 1000)
+    w = [x for x in w if issubclass(x.category, UserWarning)]        # Python 3.13 also notes database files that it closes itself
     assert len(w) == 1 and says in str(w[0].message) and store.spent(0) > 0
 
 
