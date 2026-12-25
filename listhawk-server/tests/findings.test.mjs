@@ -118,3 +118,10 @@ test("fees show in rupees in India and in dollars elsewhere", async () => {
   const w = world(PAY), p = await w.call("", "GET", "/plans"); assert.equal(p.currency, "USD"); assert.ok(p.items.every(i => i.usd > 0 && i.inr >= 60));
   const {default: server} = await import("../worker.js"); const r = await server.fetch(new Request("https://api.test/plans", {headers: {"CF-IPCountry": "IN"}}), w.env, {}, {}); assert.equal((await r.json()).currency, "INR");
 });
+test("the owner sees whether Paddle accepts the key, and nobody else does", async () => {
+  const {default: server} = await import("../worker.js");
+  const w = world(PAY), boss = await w.join("boss"), ann = await w.join("ann");
+  const ask = async (tok, status) => (await server.fetch(new Request("https://api.test/admin/queue", {headers: {Authorization: "Bearer " + tok}}), w.env, {}, {now: () => w.now, fetch: async () => new Response("{}", {status})})).json();
+  assert.equal((await ask(boss, 200)).paddle, "ok"); assert.equal((await ask(boss, 403)).paddle, "refused"); assert.equal((await ask(boss, 500)).paddle, "unknown"); assert.equal((await ask(ann, 200)).paddle, undefined);
+  delete w.env.PADDLE_API_KEY; assert.equal((await ask(boss, 200)).paddle, "missing");
+});

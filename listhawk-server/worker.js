@@ -675,7 +675,7 @@ async function route(req, env, ctx, deps) {
         notes: r.notes || "", preview: preview.slice(0, 600), status, photos, video: video ? "/videos/" + video : ""});
     }
     const alerts = await all(db, "SELECT id, at, kind, detail FROM alerts WHERE done = 0 ORDER BY at LIMIT 100");
-    return {items, alerts};
+    return {items, alerts, paddle: await paddleKeyState(env, deps)};
   }
 
   if (path === "/admin/act" && method === "POST") {
@@ -748,6 +748,12 @@ export function planOf(u, now) {
 }
 
 function paddleBase(env) { return env.PADDLE_ENV === "sandbox" ? "https://sandbox-api.paddle.com" : "https://api.paddle.com"; }
+// For the owner's page: does Paddle accept the key? It expires after a while, and a wrong paste is easy to miss.
+async function paddleKeyState(env, deps) {
+  if (!env.PADDLE_API_KEY) return "missing";
+  try { await paddleApi(env, deps || {}, "GET", "/subscriptions?per_page=1"); return "ok"; }
+  catch (e) { return /paddle 40[13]/.test(e.message) ? "refused" : "unknown"; }
+}
 async function paddleApi(env, deps, method, path, body) {
   if (!env.PADDLE_API_KEY) throw new Error("no api key");
   const r = await (deps.fetch || fetch)(paddleBase(env) + path, {method, headers: {"Authorization": "Bearer " + env.PADDLE_API_KEY,

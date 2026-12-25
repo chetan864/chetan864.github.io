@@ -1,8 +1,8 @@
 // ListHawk marketplace screens: Browse, one listing, Messages, sign-up, your account and the owner's review queue.
 // Everything shown here goes in with textContent, so nothing in a listing or message can run as code.
-import {KINDS, kindOf, priceLabel, kindTags, reminder, goodDate, CATEGORIES, SAFE_TIPS, categoryOf, formatPrice, safetyCheck} from "./core.js?b=046";
-import {Market, googleButton, loadPaddle} from "./api.js?b=046";
-import {$, h, toast, ago, download, twoTap, once, choices} from "./ui.js?b=046";
+import {KINDS, kindOf, priceLabel, kindTags, reminder, goodDate, CATEGORIES, SAFE_TIPS, categoryOf, formatPrice, safetyCheck} from "./core.js?b=047";
+import {Market, googleButton, loadPaddle} from "./api.js?b=047";
+import {$, h, toast, ago, download, twoTap, once, choices} from "./ui.js?b=047";
 
 const REASONS = [["scam", "Looks like a scam"], ["prohibited", "Something that isn't allowed"], ["offensive", "Rude, hateful or threatening"],
   ["sexual", "Sexual content or nudity"], ["private_info", "Shares someone's private details or photos"], ["spam", "Spam or a repeat post"], ["other", "Something else"]];
@@ -28,7 +28,7 @@ export async function initMarket(ctx) {
   let cfg = {};
   demo = new URLSearchParams(location.search).has("demo");
   if (demo) {
-    const {demoFetch} = await import("./demo.js?b=046");
+    const {demoFetch} = await import("./demo.js?b=047");
     M = new Market({apiBase: "https://demo.invalid", googleClientId: "demo.apps.googleusercontent.com", grievanceName: "Demo", grievanceEmail: "demo@example.invalid"}, demoFetch);
     M.setToken = t => { M.token = t || ""; }; M.token = "";
     document.querySelector("main").prepend(h("div", {cls: "card note small", role: "note"},
@@ -565,7 +565,7 @@ async function renderMyPosted() {
 async function renderQueue() {
   const card = $("adminCard");
   try {
-    const {items, alerts = []} = await M.queue();
+    const {items, alerts = [], paddle = ""} = await M.queue();
     const TODO = {refund_not_applied: "Paid, but the listing or account was gone. Refund it in Paddle.", refund_unmatched: "Paid, but ListHawk can't tell for what. Refund it in Paddle.", refund_wrong_price: "Paid at a price that doesn't match. Check it, and refund it in Paddle.",
       check_quantity: "Paid for more than one at once. Only one was given: refund the rest in Paddle.", cancel_pro: "Paddle didn't cancel this Pro subscription. ListHawk tries again every day; you can also cancel it in Paddle.",
       two_pro: "One person has two Pro subscriptions. Cancel the first in Paddle and refund it.", pro_refunded: "A Pro payment was refunded. Cancel the subscription in Paddle if it should end.", partial_refund: "Partly refunded. Nothing was changed in ListHawk.", chargeback: "The buyer's bank took this payment back."};
@@ -585,7 +585,8 @@ async function renderQueue() {
     });
     card.replaceChildren(...(todo.length ? [h("div", {cls: "card"}, h("h2", {text: "Payments to look at"}), ...todo)] : []), h("div", {cls: "card"}, h("h2", {text: "Reports to review"}),
       h("p", {cls: "muted small", text: "India's IT Rules ask for a decision within 7 days. Sexual content and other people's private details are hidden as soon as they're reported."}),
-      ...(rows.length ? rows : [h("p", {text: "Nothing to review."})])));
+      ...(rows.length ? rows : [h("p", {text: "Nothing to review."})]),
+      {ok: h("p", {cls: "small muted", text: "Payments: Paddle accepts your key."}), refused: h("p", {cls: "small warnline", text: "Payments: Paddle refuses your key, so closing an account can't stop a Pro subscription. Make a new key in Paddle and save it as PADDLE_API_KEY."})}[paddle] || null));
   } catch (e) { card.replaceChildren(h("div", {cls: "card", text: e.message})); }
 }
 

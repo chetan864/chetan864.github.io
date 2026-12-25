@@ -1093,7 +1093,7 @@ ${l.details}` : "(deleted)";
       });
     }
     const alerts = await all(db, "SELECT id, at, kind, detail FROM alerts WHERE done = 0 ORDER BY at LIMIT 100");
-    return { items, alerts };
+    return { items, alerts, paddle: await paddleKeyState(env, deps) };
   }
   if (path === "/admin/act" && method === "POST") {
     needAdmin();
@@ -1170,6 +1170,15 @@ function planOf(u, now) {
 }
 function paddleBase(env) {
   return env.PADDLE_ENV === "sandbox" ? "https://sandbox-api.paddle.com" : "https://api.paddle.com";
+}
+async function paddleKeyState(env, deps) {
+  if (!env.PADDLE_API_KEY) return "missing";
+  try {
+    await paddleApi(env, deps || {}, "GET", "/subscriptions?per_page=1");
+    return "ok";
+  } catch (e) {
+    return /paddle 40[13]/.test(e.message) ? "refused" : "unknown";
+  }
 }
 async function paddleApi(env, deps, method, path, body) {
   if (!env.PADDLE_API_KEY) throw new Error("no api key");

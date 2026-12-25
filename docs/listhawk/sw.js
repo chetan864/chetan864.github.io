@@ -1,6 +1,6 @@
 // ListHawk offline worker. Keeps the app on the phone so it opens with no internet.
 // It only ever talks to the site ListHawk came from and never sends what you type.
-const VERSION = "0.5.2-1";
+const VERSION = "0.5.3-1";
 const SHELL = ["./", "index.html", "app.css", "app.js", "core.js", "pii.js", "store.js", "ui.js", "api.js", "market.js", "demo.js", "privacy.html", "terms.html", "rules.html", "grievance.html", "grievance.js", "pricing.html",
   "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png"];
 const CACHE = "listhawk-" + VERSION;
