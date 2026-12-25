@@ -211,6 +211,11 @@ default_args = {
 <p class="uc-note">Nothing leaves your machine except what goes to your own GitHub, Airflow, Databricks, Slack or Teams, with your own credentials. Full steps are in the <a href="guide.html#agents">guide</a>.</p>
 </section>
 
+<section id="rowhawk" class="uc-sec">
+<h2>Pipelines in RowHawk explain themselves</h2>
+<p class="uc-note"><a href="/rowhawk/">RowHawk</a> is our free tool that runs data pipelines from one table. Run PipeHawk next to it, and each failed pipeline shows its cause and what to do, beside the run and in the Slack alert. The error text stays with your PipeHawk. RowHawk's control plane gets a general answer without any value from the error. No AI is involved. <a href="https://github.com/chetan864/rowhawk#let-pipehawk-explain-it">Set it up in three lines</a>.</p>
+</section>
+
 <section id="rank" class="uc-sec">
 <h2>Your dbt run is slow and the bill keeps growing. Which models do you fix first?</h2>
 <p class="uc-note">Most teams guess, or tune the model someone complained about. PipeHawk reads the files dbt already writes after every run and gives you the order to work in. It runs on your machine, and your SQL never leaves it.</p>
@@ -417,7 +422,7 @@ default_args = {
       </details>
       <details>
         <summary>How accurate are the explanations?</summary>
-        <p>For the 33 built-in causes and your own patterns, PipeHawk shows the exact log lines it matched, so you can check its reasoning. When it doesn't recognise an error, it says so instead of guessing. Always check a suggested fix before applying it.</p>
+        <p>For the 36 built-in causes and your own patterns, PipeHawk shows the exact log lines it matched, so you can check its reasoning. When it doesn't recognise an error, it says so instead of guessing. Always check a suggested fix before applying it.</p>
       </details>
       <details>
         <summary>How do I install Pro after buying?</summary>
