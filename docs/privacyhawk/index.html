@@ -227,6 +227,13 @@ what it means under the law, a suggested fix for each one, and a one-page summar
 <li style="margin:6px 0"><b>Something doesn't match?</b> If the checkout names a different app or price, don't pay. Write to <a href="mailto:chetan.vs9202@gmail.com?subject=PrivacyHawk%20checkout%20question">chetan.vs9202@gmail.com</a> and we'll check it.</li></ul></details></div>
 <div class="wrap" id="about"><h2>Who built this</h2><p class="muted">I'm Chetan, a data engineer. I've spent 12 years building data pipelines in banking and other regulated work, where "where is our personal data?" is a question nobody could answer quickly. <a href="https://www.linkedin.com/in/chetan-k-618a41159/">Find me on LinkedIn</a>.</p></div>
 <!-- api: use it inside your own systems -->
+<!-- big-tech --><section id="big-tech" class="peel peel-custom" aria-labelledby="bigtech-h"><div class="peel-in"><div class="peel-box">
+<h2 id="bigtech-h">New: See which findings to check first</h2>
+<p>A long list of findings is hard to act on. Google&#x27;s Sensitive Data Protection rates each match on a five-step scale and moves it up or down by the words around it. PrivacyHawk now does the same, using each column&#x27;s name.</p>
+<ul><li>Every finding rated from very unlikely to very likely to be personal data.</li><li>A 12-digit number in customer_aadhaar_no goes up a step; the same number in order_ref goes down a step.</li><li>Nothing is dropped and nothing in your data changes. It&#x27;s in the report, the CSV and the JSON.</li></ul>
+<pre style="white-space:pre-wrap;overflow-x:auto"><code>privacyhawk scan ./data</code></pre>
+<p>Update with <code>pip install -U privacyhawk</code> once the new release is out.</p>
+</div></div></section><!-- /big-tech -->
 <section id="api" class="peel peel-custom" aria-labelledby="api-h"><div class="peel-in"><div class="peel-box">
 <h2 id="api-h">Use PrivacyHawk inside your own systems</h2>
 <p>PrivacyHawk has an open API that anyone can use. Your own software can ask it questions and use the answers. It runs on your computers, so your data isn't sent to us.</p>

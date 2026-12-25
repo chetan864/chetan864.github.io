@@ -233,6 +233,14 @@ Result: 2 passed, 3 failed</pre>
     </section>
 
 <!-- api: use it inside your own systems -->
+<!-- big-tech --><section id="big-tech" class="peel peel-custom" aria-labelledby="bigtech-h"><div class="peel-in"><div class="peel-box">
+<h2 id="bigtech-h">New: Find out while the money is going, not after it&#x27;s gone</h2>
+<p>A budget limit tells you when the month&#x27;s money is already spent. TokenHawk now warns you early, the way Google&#x27;s SRE teams watch their error budgets: it measures how many times faster than the even pace you&#x27;re spending, over a long and a short window together.</p>
+<ul><li>Pages you when spend runs 14.4 times the pace for an hour and is still running in the last 5 minutes.</li><li>Names who is spending: the tag, customer, model or provider.</li><li>Only warns. It never blocks a call unless you set the budget to block.</li></ul>
+<pre style="white-space:pre-wrap;overflow-x:auto"><code>tokenhawk budget --monthly 50
+tokenhawk burn</code></pre>
+<p>Update with <code>pip install -U tokenhawk</code> once the new release is out.</p>
+</div></div></section><!-- /big-tech -->
 <section id="api" class="peel peel-custom" aria-labelledby="api-h"><div class="peel-in"><div class="peel-box">
 <h2 id="api-h">Use TokenHawk inside your own systems</h2>
 <p>TokenHawk has an open API that anyone can use. Your own software can ask it questions and use the answers. It runs on your computers, so your data isn't sent to us.</p>

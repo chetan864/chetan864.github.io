@@ -846,6 +846,14 @@ answerhawk audit verify answerhawk-audit.jsonl</pre></div>
 </section>
 
 <!-- api: use it inside your own systems -->
+<!-- big-tech --><section id="big-tech" class="peel peel-custom" aria-labelledby="bigtech-h"><div class="peel-in"><div class="peel-box">
+<h2 id="bigtech-h">New: One number for the model risk meeting</h2>
+<p>Google and Netflix decide whether a new release goes live with Kayenta, their canary analysis tool: every metric is compared, weighted into a score from 0 to 100, and the score says pass, marginal or fail. AnswerHawk now does the same with your questions.</p>
+<ul><li>Switch score 0 to 100 beside the verdict, with pass and marginal lines you set.</li><li>Give important questions more weight; mark a question critical and a change there fails the score on its own.</li><li>Errors and blocked questions are named, not counted, because nothing was proved.</li></ul>
+<pre style="white-space:pre-wrap;overflow-x:auto"><code>questions.csv:  id,question,weight,critical
+                fd-rate,What is the 1-year FD rate?,5,yes</code></pre>
+<p>Update with <code>pip install -U answerhawk</code> once the new release is out.</p>
+</div></div></section><!-- /big-tech -->
 <section id="api" class="peel peel-custom" aria-labelledby="api-h"><div class="peel-in"><div class="peel-box">
 <h2 id="api-h">Use AnswerHawk inside your own systems</h2>
 <p>AnswerHawk has an open API that anyone can use. Your own software can ask it questions and use the answers. It runs on your computers, so your data isn't sent to us.</p>

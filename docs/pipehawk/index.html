@@ -365,6 +365,13 @@ default_args = {
     </section>
 
 <!-- api: use it inside your own systems -->
+<!-- big-tech --><section id="big-tech" class="peel peel-custom" aria-labelledby="bigtech-h"><div class="peel-in"><div class="peel-box">
+<h2 id="bigtech-h">New: The postmortem is half written before you start</h2>
+<p>After a failure that mattered, Amazon teams write a Correction of Errors and Google teams a blameless postmortem. PipeHawk already knows what broke, why and how to fix it, so it now drafts that document for you.</p>
+<ul><li>All seven sections: summary, impact, timeline, metrics, questions, action items, related items.</li><li>Cause, evidence line, log times, skipped models and fixes are filled in; what only your team knows is marked.</li><li>Personal data stays masked, the file stays on your machine, and no AI is called.</li></ul>
+<pre style="white-space:pre-wrap;overflow-x:auto"><code>pipehawk explain --dbt ./my_dbt_project --coe incident.md</code></pre>
+<p>Update with <code>pip install -U pipehawk</code> once the new release is out.</p>
+</div></div></section><!-- /big-tech -->
 <section id="api" class="peel peel-custom" aria-labelledby="api-h"><div class="peel-in"><div class="peel-box">
 <h2 id="api-h">Use PipeHawk inside your own systems</h2>
 <p>PipeHawk has an open API that anyone can use. Your own software can ask it questions and use the answers. It runs on your computers, so your data isn't sent to us.</p>

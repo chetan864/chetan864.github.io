@@ -465,6 +465,13 @@
 </div></section>
 
 <!-- api: use it inside your own systems -->
+<!-- big-tech --><section id="big-tech" class="peel peel-custom" aria-labelledby="bigtech-h"><div class="peel-in"><div class="peel-box">
+<h2 id="bigtech-h">New: Know what to automate and what to decide slowly</h2>
+<p>Two questions big teams ask before they act on a request. Google SRE teams ask whether it&#x27;s toil: manual, repetitive work that grows with use and is worth automating away. Amazon asks whether a decision is a one-way door, hard to undo, or a two-way door you can change later.</p>
+<ul><li>Each request shows its signs of toil, 0 to 6, and suggests automating it at 4 or more.</li><li>Each request says if it&#x27;s hard to undo (deleting data, prices, contracts, audit, security) and why.</li><li>Suggestions only: your ranking doesn&#x27;t change, and no AI is called.</li></ul>
+<pre style="white-space:pre-wrap;overflow-x:auto"><code>triagehawk run requests.csv</code></pre>
+<p>Update with <code>pip install -U triagehawk</code> once the new release is out.</p>
+</div></div></section><!-- /big-tech -->
 <section id="api" class="peel peel-custom" aria-labelledby="api-h"><div class="peel-in"><div class="peel-box">
 <h2 id="api-h">Use TriageHawk inside your own systems</h2>
 <p>TriageHawk has an open API that anyone can use. Your own software can ask it questions and use the answers. It runs on your computers, so your data isn't sent to us.</p>
