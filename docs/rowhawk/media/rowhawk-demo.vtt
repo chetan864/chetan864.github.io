@@ -29,5 +29,13 @@ The control plane decides what runs. The data plane does the work inside your ow
 Set a monthly budget. When the estimated cost reaches it, no new pipeline starts.
 
 8
-00:00:44.050 --> 00:00:46.838
+00:00:44.050 --> 00:00:49.595
+Want a dashboard? RowHawk Pro shows every pipeline on one page, and starts them on a schedule.
+
+9
+00:00:50.750 --> 00:00:55.415
+It also tells you when a source changes, sends fewer rows than usual, or is late.
+
+10
+00:00:56.550 --> 00:00:59.338
 Try it free. Scan the code, or open the website.
