@@ -52,6 +52,22 @@ def cmd_budget(a) -> int:
     return 0
 
 
+def cmd_burn(a) -> int:
+    from . import burn
+    b = burn.basis()
+    if b is None:
+        print("No budget set, so there is no pace to measure. Example: tokenhawk budget --monthly 50")
+        return 0
+    alerts = burn.check(by=a.by)
+    if not alerts:
+        print(f"On pace: no burn-rate alert against your {b[0]} budget of {_money(b[1])}.")
+        return 0
+    for al in alerts:
+        print(al.line())
+    print("Suggestion only: nothing was blocked. To stop calls at the limit: tokenhawk budget --action block")
+    return 2 if any(al.severity == "page" for al in alerts) else 3
+
+
 def cmd_export(a) -> int:
     w = csv.writer(sys.stdout)
     w.writerow(["time", "provider", "model", "tag", "input_tokens", "cached_tokens",
@@ -236,6 +252,11 @@ def main(argv=None) -> int:
     b.add_argument("--monthly", type=float)
     b.add_argument("--action", choices=["warn", "block"])
     b.set_defaults(fn=cmd_budget)
+
+    bn = sub.add_parser("burn", help="early warning: is spend on course to blow the budget? (Google SRE burn-rate alerts)")
+    bn.add_argument("--by", default="tag", choices=["tag", "customer", "model", "provider"],
+                    help="who to name as the biggest spenders (default tag)")
+    bn.set_defaults(fn=cmd_burn)
 
     e = sub.add_parser("export", help="CSV of every call to stdout")
     e.add_argument("period", nargs="?", default="month", choices=periods)

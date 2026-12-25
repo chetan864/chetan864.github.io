@@ -101,6 +101,27 @@ customer, so checking a monthly budget reads a few rows instead of every call. W
 calls recorded, a check takes under a millisecond (it took 5.5 seconds before). Many processes
 can record at once; each waits its turn for the database file.
 
+## Early warning: burn-rate alerts
+
+A budget limit tells you when the money is already gone. `tokenhawk burn` tells you while it's going:
+it measures how many times faster than the even pace you're spending, over a long and a short
+window together, the way Google SRE teams alert on error budgets (SRE Workbook, "Alerting on SLOs").
+
+```
+tokenhawk budget --monthly 50
+tokenhawk burn            # exit 2 = page now, 3 = look today, 0 = on pace
+tokenhawk burn --by customer
+```
+
+| Alert | Pace | Long window | Short window | Budget used |
+|---|---|---|---|---|
+| Page | 14.4x | 1 hour | 5 minutes | 2% |
+| Page | 6x | 6 hours | 30 minutes | 5% |
+| Look today | 1x | 3 days | 6 hours | 10% |
+
+It names the biggest spenders (tag, customer, model or provider) and only reports: it never blocks a call.
+Run it from cron or your scheduler and send the line wherever your team gets alerts.
+
 ## Retention and deletion (new in 0.5.0)
 
 TokenHawk keeps every recorded call until you say otherwise. Nothing is deleted on its own.
