@@ -1,10 +1,10 @@
 // ListHawk page logic. All text is put on the page with textContent, never as HTML,
 // so a pasted, shared or posted listing can't run code here.
 import {paymentsFor, KINDS, AFTER, SOON, kindOf, priceLabel, kindTags, VERSION, CATEGORIES, CONDITIONS, PAYMENTS, CURRENCIES, STATUSES, SAFE_TIPS, categoryOf, formatPrice,
-  buildListing, listingText, quality, safetyCheck, parsePasted, safeLink, encodeShare, decodeShare, newId, hide} from "./core.js?b=044";
-import {load, save, sync, deleteAll, exportJson} from "./store.js?b=044";
-import {$, h, toast, copy, download, twoTap, once, choices, shrinkPhoto, shrinkVideo, canShrinkVideo} from "./ui.js?b=044";
-import {initMarket, marketOn, liveListing, saveEdit, dropMedia, mediaUrl, updateTop, openShop, renderBrowse, renderInbox, renderAccount, openThread, openListing, postDraft, stopPolling, signOutLocal} from "./market.js?b=044";
+  buildListing, listingText, quality, safetyCheck, parsePasted, safeLink, encodeShare, decodeShare, newId, hide} from "./core.js?b=045";
+import {load, save, sync, deleteAll, exportJson} from "./store.js?b=045";
+import {$, h, toast, copy, download, twoTap, once, choices, shrinkPhoto, shrinkVideo, canShrinkVideo} from "./ui.js?b=045";
+import {initMarket, marketOn, liveListing, saveEdit, dropMedia, mediaUrl, updateTop, openShop, renderBrowse, renderInbox, renderAccount, openThread, openListing, postDraft, stopPolling, signOutLocal} from "./market.js?b=045";
 
 let state = load();
 const persist = () => { if (!save(state)) toast("Couldn't save. Your browser may be blocking storage."); };
@@ -382,7 +382,7 @@ $("ver").textContent = VERSION;
 $("safeTips").replaceChildren(...SAFE_TIPS.map(t => h("li", {text: t})));
 $("shareTips").replaceChildren(...SAFE_TIPS.map(t => h("li", {text: t})));
 writeForm(); syncSell();
-initMarket({go, editPosted, renderPhotos: () => { renderPhotos(); renderVideo(); }, back, persist, get state() { return state; }, listingCard, addToShortlist: x => { addToShortlist(x); },
+initMarket({go, startNew: kind => { $("newBtn").click(); draft.kind = kind; syncSell(); go("sell"); }, editPosted, renderPhotos: () => { renderPhotos(); renderVideo(); }, back, persist, get state() { return state; }, listingCard, addToShortlist: x => { addToShortlist(x); },
   onSignedChange: () => { updateTop(); if (current === "mine") renderMine(); }}).finally(async () => {
   if (draft.editing) { if (marketOn()) { try { const l = await liveListing(draft.editing); live = {photos: l.photos || [], video: l.video || ""}; } catch { draft.editing = null; } syncSell(); } }
   if (!openFromLink()) go(marketOn() ? "browse" : "sell");

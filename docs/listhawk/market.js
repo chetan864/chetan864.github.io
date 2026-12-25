@@ -1,8 +1,8 @@
 // ListHawk marketplace screens: Browse, one listing, Messages, sign-up, your account and the owner's review queue.
 // Everything shown here goes in with textContent, so nothing in a listing or message can run as code.
-import {KINDS, kindOf, priceLabel, kindTags, reminder, goodDate, CATEGORIES, SAFE_TIPS, categoryOf, formatPrice, safetyCheck} from "./core.js?b=044";
-import {Market, googleButton, loadPaddle} from "./api.js?b=044";
-import {$, h, toast, ago, download, twoTap, once, choices} from "./ui.js?b=044";
+import {KINDS, kindOf, priceLabel, kindTags, reminder, goodDate, CATEGORIES, SAFE_TIPS, categoryOf, formatPrice, safetyCheck} from "./core.js?b=045";
+import {Market, googleButton, loadPaddle} from "./api.js?b=045";
+import {$, h, toast, ago, download, twoTap, once, choices} from "./ui.js?b=045";
 
 const REASONS = [["scam", "Looks like a scam"], ["prohibited", "Something that isn't allowed"], ["offensive", "Rude, hateful or threatening"],
   ["sexual", "Sexual content or nudity"], ["private_info", "Shares someone's private details or photos"], ["spam", "Spam or a repeat post"], ["other", "Something else"]];
@@ -28,7 +28,7 @@ export async function initMarket(ctx) {
   let cfg = {};
   demo = new URLSearchParams(location.search).has("demo");
   if (demo) {
-    const {demoFetch} = await import("./demo.js?b=044");
+    const {demoFetch} = await import("./demo.js?b=045");
     M = new Market({apiBase: "https://demo.invalid", googleClientId: "demo.apps.googleusercontent.com", grievanceName: "Demo", grievanceEmail: "demo@example.invalid"}, demoFetch);
     M.setToken = t => { M.token = t || ""; }; M.token = "";
     document.querySelector("main").prepend(h("div", {cls: "card note small", role: "note"},
@@ -520,11 +520,20 @@ function sellFaster(l, box) {
   box.hidden = false;
 }
 
+// Before the first post: how to start, and what the paid extras are, so nobody has to go looking for them.
+function nothingPosted() {
+  const list = plans && plans.on ? plans.items.filter(i => !i.pro) : [];
+  return h("div", {cls: "card"}, h("p", {text: "Nothing posted yet. Posting is free."}),
+    h("div", {cls: "actions"}, h("button", {type: "button", cls: "btn", on: {click: () => app.startNew("rent")}}, "Rent something out"),
+      h("button", {type: "button", cls: "btn ghost", on: {click: () => app.startNew("sell")}}, "Sell something")),
+    list.length ? h("p", {cls: "small", text: "Once it's posted, you can buy extras for it here, if you want them:"}) : null,
+    list.length ? h("ul", {cls: "tips"}, list.map(i => h("li", {text: `${i.label}: ${fee(i)}`}))) : null);
+}
 async function renderMyPosted() {
   const box = $("mkMine");
   try {
     const {listings} = await M.myListings();
-    if (!listings.length) { box.replaceChildren(h("div", {cls: "empty card"}, h("span", {"aria-hidden": "true", text: "🏷️"}), "Nothing posted on ListHawk yet. Write a listing on the Sell / Rent tab and tap Post on ListHawk.")); return; }
+    if (!listings.length) { box.replaceChildren(nothingPosted()); return; }
     box.replaceChildren(...listings.map(l => {
       const price = priceLabel(l), kind = kindOf(l), done = DONE[kind];
       const payToKeep = kind === "rent" && !!(item("rent90") || item("rent365")) && !(me && me.plan && me.plan.pro);
