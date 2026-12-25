@@ -3,7 +3,7 @@
 <title>RowHawk: add a data pipeline by adding a row</title>
 <meta name="description" content="Stop copying ETL jobs. Add a row to a control table and RowHawk runs the pipeline on Spark, Snowflake, BigQuery or Redshift. Your data and passwords stay in your own cloud.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg viewBox='0 0 32 32' width='30' height='30' xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='32' height='32' rx='7' fill='%234a3aa7'/%3E%3Cpath d='M6 9h20M6 23h20' stroke='%23b9aefc' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M6 16h14' stroke='%23ff9b6b' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M19 10l7 6-7 6z' fill='%23ff9b6b'/%3E%3C/svg%3E"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="/peel.css"></head><body>
-<header class="top"><div class="w"><a class="brand" href="./"><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#4a3aa7"/><path d="M6 9h20M6 23h20" stroke="#b9aefc" stroke-width="3" stroke-linecap="round"/><path d="M6 16h14" stroke="#ff9b6b" stroke-width="4" stroke-linecap="round"/><path d="M19 10l7 6-7 6z" fill="#ff9b6b"/></svg>RowHawk</a><nav aria-label="Main"><a href="#how-to-use">How to use it</a><a href="#video">Video</a><a href="#planes">Two planes</a><a href="#clouds">Clouds</a><a href="#cost">Cost</a><a href="#dbt">Why not dbt?</a><a href="#api">API</a><a href="runbooks.html">Runbooks</a><a href="https://github.com/chetan864/rowhawk">GitHub</a></nav></div></header>
+<header class="top"><div class="w"><a class="brand" href="./"><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#4a3aa7"/><path d="M6 9h20M6 23h20" stroke="#b9aefc" stroke-width="3" stroke-linecap="round"/><path d="M6 16h14" stroke="#ff9b6b" stroke-width="4" stroke-linecap="round"/><path d="M19 10l7 6-7 6z" fill="#ff9b6b"/></svg>RowHawk</a><nav aria-label="Main"><a href="#how-to-use">How to use it</a><a href="#video">Video</a><a href="#planes">Two planes</a><a href="#clouds">Clouds</a><a href="#cost">Cost</a><a href="#dbt">Why not dbt?</a><a href="#api">Connect</a><a href="runbooks.html">Runbooks</a><a href="https://github.com/chetan864/rowhawk">GitHub</a></nav></div></header>
 <main>
 <div class="hero"><div class="w"><h1>Add a data pipeline by adding a row</h1>
 <p class="lede">When every new table means a copied job, one bug has to be fixed in fifty places. RowHawk has one engine and one table. Each row says what to read, how to join it and where to write it.</p>
@@ -53,12 +53,20 @@ lake        2026-12  4.12  5.0     block   near   16855.0  90211</code></pre>
 
 <section class="s" id="limits"><div class="w"><h2>When not to use it</h2><ul class="plain"><li><b>Complex logic.</b> RowHawk is for the common work: copy, join, filter, total and load. Write a normal job for the rest, or the table becomes harder to read than code.</li><li><b>Live data.</b> It runs in batches, not all the time.</li><li><b>Very large tables on plain Parquet.</b> Each run rewrites the whole table. Use the Iceberg setting instead.</li></ul></div></section>
 
-<section class="s" id="api"><div class="w"><h2>Connect it to your own systems</h2><p>Airflow, Step Functions or any scheduler can start a run and wait for the result. One token is for people and schedulers. A different one is for data planes.</p>
-<pre><code>curl -X POST https://your-control-plane/v1/runs \
+<section class="s" id="api"><div class="w"><h2>Connect your cloud, both ways</h2><p>Your systems can call RowHawk, and RowHawk can call your cloud. Your cloud keys stay with you either way.</p>
+<div class="two"><div class="pl c"><h3>Your systems call RowHawk</h3><p>Start a run, add a row or read the results from AWS, Google Cloud, Azure, Airflow, or anything that can send an HTTPS request.</p><pre><code>curl -X POST https://your-control-plane/v1/runs \
   -H "Authorization: Bearer $ROWHAWK_TOKEN" \
-  -H "Content-Type: application/json" -d '{"pipelines": ["sales"]}'
+  -H "Content-Type: application/json" \
+  -d '{"pipelines": ["sales"]}'
 
-{"run_id": "3a8d31f72ae1"}</code></pre><p><a href="/api.html#rowhawk">All the API calls</a> · <a href="https://github.com/chetan864/rowhawk/tree/main/deploy">Starter files for AWS Glue, Airflow, Step Functions, Dataproc and Databricks</a></p></div></section>
+{"run_id": "3a8d31f72ae1"}</code></pre></div>
+<div class="pl d"><h3>RowHawk calls your cloud</h3><p>The launcher sees that work is waiting and starts your own cloud job, so no machine runs idle. It runs on your side, with your sign-in.</p><pre><code>[connections.lake.launch]
+type = "aws-glue"
+job = "rowhawk"
+region = "ap-south-1"</code></pre></div></div>
+<ul class="plain" style="margin-top:20px"><li><b>Clouds it can start:</b> AWS Glue, Google Dataproc, Databricks on any cloud, Azure Data Factory, or any other system through your own HTTPS address.</li><li><b>It tells you when it's done.</b> RowHawk sends a signed message when a run finishes, with names, counts and results, never rows.</li><li><b>It won't waste money.</b> Nothing starts for work that is waiting on an earlier step or is over budget.</li><li><b>Any language.</b> The control plane describes its whole API in the OpenAPI format, so your team can generate a client.</li></ul>
+<p>These connections are tested with the providers' own libraries or local stand-ins. They have not been run on a live cloud account yet.</p>
+<p><a href="/api.html#rowhawk">All the API calls</a> · <a href="https://github.com/chetan864/rowhawk/tree/main/deploy/connect">Examples for AWS, Google Cloud, Azure and Airflow</a> · <a href="runbooks.html#rb6">Connection runbook</a></p></div></section>
 
 <!-- share --><link rel="stylesheet" href="/apps/share.css"><section class="qr-share" id="share" aria-labelledby="share-h" data-url="https://chetan864.github.io/rowhawk/" data-name="RowHawk" data-text="RowHawk: Add a data pipeline by adding a row"><div class="qr-box"><img src="/apps/qr/rowhawk.svg" width="176" height="176" loading="lazy" alt="QR code that opens RowHawk"><div><h2 id="share-h">Share RowHawk</h2><p>Point a phone camera at the code, or send the link.</p><p class="qr-link"><a href="https://chetan864.github.io/rowhawk/">chetan864.github.io/rowhawk</a></p><div class="qr-do"><a href="/apps/qr/rowhawk-card.png" download="rowhawk-qr.png">Save as a picture</a><a href="/apps/">All Hawk apps</a></div></div></div></section><script src="/apps/share.js" defer></script><!-- /share -->
 <section id="custom-work" class="s"><div class="w"><h2>Price, and work made for your setup</h2>
