@@ -3,21 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client https://cdn.paddle.com; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data:; connect-src 'self' https://*.workers.dev https://accounts.google.com/gsi/ https://*.paddle.com; frame-src https://accounts.google.com/gsi/ https://buy.paddle.com https://sandbox-buy.paddle.com; frame-ancestors 'none'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client https://cdn.paddle.com; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob: https://*.workers.dev; media-src 'self' blob:; connect-src 'self' https://*.workers.dev https://accounts.google.com/gsi/ https://*.paddle.com; frame-src https://accounts.google.com/gsi/ https://buy.paddle.com https://sandbox-buy.paddle.com; frame-ancestors 'none'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#c2410c">
-<meta name="description" content="ListHawk: sell your things faster and buy safely near you. Clear listings buyers understand, private replies with your number hidden, and a scam check on every message. Free.">
-<meta property="og:title" content="ListHawk: buy and sell locally, the easy and safe way">
+<meta name="description" content="ListHawk: rent out what you don't use, sell it, or find what you need near you. Clear listings, private replies with your number hidden, and a scam check on every message. Free.">
+<meta property="og:title" content="ListHawk: rent out, buy and sell near you">
 <meta property="og:description" content="Write a clear listing, keep a shortlist and check messages for scam signs. Free, private, works offline.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<link rel="stylesheet" href="app.css?b=026">
-<title>ListHawk · buy and sell locally, the easy way</title>
+<link rel="stylesheet" href="app.css?b=040">
+<title>ListHawk · rent out, buy and sell locally</title>
 </head>
 <body>
 <header class="top">
-  <div class="brand"><img src="icons/icon-192.png" alt="" width="32" height="32"><div><b>ListHawk</b><span>Buy and sell locally, the easy way</span></div></div>
+  <div class="brand"><img src="icons/icon-192.png" alt="" width="32" height="32"><div><b>ListHawk</b><span>Rent out, buy and sell near you</span></div></div>
   <div class="top-actions"><a class="pill" href="how-to-use.html" style="text-decoration:none">How to use</a><button id="signInTop" class="pill ghost-pill" type="button" hidden>Sign in</button><button id="installBtn" class="pill" hidden>Install</button></div>
 </header>
 
@@ -27,7 +27,7 @@
     <h1 id="share-h" class="sr">Shared listing</h1>
     <div id="shareCard"></div>
     <div class="card note">
-      <h2>Before you buy</h2>
+      <h2>Before you pay</h2>
       <ul id="shareTips" class="tips"></ul>
       <p class="muted small">ListHawk didn't check this listing. Whoever sent you this link wrote it.</p>
     </div>
@@ -46,6 +46,7 @@
           <div><label for="bCity">City</label><input id="bCity" type="text" maxlength="40" placeholder="e.g. Hyderabad"></div>
           <div><label for="bQ">Looking for</label><input id="bQ" type="text" maxlength="60" placeholder="e.g. cycle"></div>
         </div>
+        <div id="bKinds" class="chips" role="radiogroup" aria-label="Buy, rent or wanted" style="padding-top:12px"></div>
         <div id="bCats" class="chips scroll" role="radiogroup" aria-label="Category"></div>
         <button type="submit" class="btn">Search</button>
       </form>
@@ -61,7 +62,7 @@
     <div id="lvCard"></div>
     <div id="lvFlags"></div>
     <div class="card" id="lvActions"></div>
-    <div class="card note"><h2>Before you buy</h2><ul class="tips safe-tips"></ul></div>
+    <div class="card note"><h2>Before you pay</h2><ul class="tips safe-tips"></ul></div>
   </section>
 
   <!-- A Pro seller's shop page -->
@@ -75,7 +76,7 @@
   <section id="tab-inbox" class="view" hidden aria-labelledby="inbox-h">
     <div class="card">
       <div class="between"><h1 id="inbox-h">Messages</h1><button type="button" id="inboxRefresh" class="pill ghost-pill" hidden>Refresh</button></div>
-      <p class="muted small">Buyers and sellers talk here without seeing each other's phone number or email.</p>
+      <p class="muted small">You talk here without seeing each other's phone number or email. Once you've both written, you can choose to share your number.</p>
       <div id="inboxAuth"></div>
     </div>
     <div id="threadList"></div>
@@ -91,6 +92,7 @@
       <div class="tools-row"><button type="button" id="tOpen" class="mini">Open listing</button><button type="button" id="tBlock" class="mini del">Block</button></div>
     </div>
     <div id="msgList" class="msgs" aria-live="polite"></div>
+    <div id="threadTools"></div>
     <div class="card composer">
       <label for="tMsg" class="sr">Message</label>
       <textarea id="tMsg" rows="2" maxlength="1000" placeholder="Write a message. Phone numbers and emails are hidden."></textarea>
@@ -120,13 +122,18 @@
     <div class="hero card" id="welcome">
       <h1 id="sell-h">Write a listing people want to answer</h1>
       <a class="btn ghost" href="how-to-use.html" style="text-decoration:none;margin:4px 0 12px">New here? See how to use ListHawk, step by step</a>
-      <p>Sell faster, without giving out your number. Fill in a few boxes and get a clear listing buyers understand at a glance, ready to paste on any classifieds site or share as a link.</p>
+      <p>Sell what you don't need, rent out what you don't use, or ask for something. Fill in a few boxes and get a clear listing, without giving out your number.</p>
       <p class="muted small">Your phone number, email and ID numbers are hidden for you. Everything stays on this phone.</p>
     </div>
 
     <form id="sellForm" class="card" autocomplete="off" novalidate>
       <fieldset>
-        <legend>What are you listing?</legend>
+        <legend>What do you want to do?</legend>
+        <div id="kindChips" class="grid cats kinds" role="radiogroup" aria-label="Sell, rent out or ask"></div>
+        <p class="hint" id="kindNote"></p>
+      </fieldset>
+      <fieldset>
+        <legend id="catLegend">What is it?</legend>
         <div id="catGrid" class="grid cats" role="radiogroup" aria-label="Category"></div>
       </fieldset>
 
@@ -135,17 +142,50 @@
       <p class="hint">Brand, model or size helps people find it.</p>
 
       <div id="priceRow">
-        <label for="fPrice">Price</label>
+        <label for="fPrice" id="priceLabel">Price</label>
         <div class="row">
           <select id="fCurrency" aria-label="Currency" class="cur"></select>
           <input id="fPrice" type="number" inputmode="decimal" min="0" step="any" placeholder="0">
         </div>
+        <div id="rentRow" class="row three" hidden>
+          <div><label for="fDay">A day</label><input id="fDay" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></div>
+          <div><label for="fMonth">A month</label><input id="fMonth" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></div>
+          <div><label for="fYear">A year</label><input id="fYear" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></div>
+        </div>
+        <p class="hint" id="rentHint" hidden>Fill in the ones you offer.</p>
         <label class="switch"><input id="fOffers" type="checkbox"><i></i>Open to offers</label>
       </div>
+
+      <fieldset id="afterRow" hidden>
+        <legend>When the rent ends</legend>
+        <div id="afterChips" class="chips" role="radiogroup" aria-label="When the rent ends"></div>
+        <p class="hint">This only tells people what you have in mind. You two agree on the deposit, dates and terms yourselves.</p>
+      </fieldset>
 
       <fieldset id="condRow">
         <legend>Condition</legend>
         <div id="condChips" class="chips" role="radiogroup" aria-label="Condition"></div>
+      </fieldset>
+
+      <fieldset>
+        <legend>How soon?</legend>
+        <div id="soonChips" class="chips" role="radiogroup" aria-label="How soon"></div>
+      </fieldset>
+
+      <fieldset id="photoRow" hidden>
+        <legend>Photos</legend>
+        <div id="photoList" class="photos"></div>
+        <label class="btn ghost filebtn" id="photoAdd" for="fPhoto">Add a photo</label>
+        <input id="fPhoto" class="sr" type="file" accept="image/*" multiple>
+        <p class="hint">Up to 3. ListHawk makes them small and removes hidden details, such as where a photo was taken. Don't show faces, papers or number plates.</p>
+      </fieldset>
+
+      <fieldset id="videoRow" hidden>
+        <legend>Short video</legend>
+        <div id="videoBox"></div>
+        <label class="btn ghost filebtn" id="videoAdd" for="fVideo">Add a video</label>
+        <input id="fVideo" class="sr" type="file" accept="video/*">
+        <p class="hint">Show it working. ListHawk keeps the first 10 seconds, without sound.</p>
       </fieldset>
 
       <label for="fCity">City</label>
@@ -158,11 +198,11 @@
       <label for="fDetails">Details <span id="detCount" class="muted small"></span></label>
       <textarea id="fDetails" rows="5" maxlength="1500" placeholder="How old is it? Any marks or faults? Why are you selling?"></textarea>
 
-      <fieldset>
+      <fieldset id="payRow">
         <legend>How you take payment</legend>
         <div id="payChips" class="chips"></div>
       </fieldset>
-      <label class="switch"><input id="fShips" type="checkbox"><i></i>I can ship it</label>
+      <label class="switch" id="shipRow"><input id="fShips" type="checkbox"><i></i>I can ship it</label>
       <label class="switch"><input id="fShow" type="checkbox"><i></i>Show my phone or email in the text</label>
       <p class="hint" id="showWarn" hidden>Your contact details will be visible to anyone who reads the listing.</p>
     </form>
@@ -267,12 +307,12 @@
 
 <nav class="tabs" aria-label="ListHawk">
   <button type="button" data-tab="browse"><span aria-hidden="true">🔎</span>Browse</button>
-  <button type="button" data-tab="sell" aria-current="page"><span aria-hidden="true">✍️</span>Sell</button>
+  <button type="button" data-tab="sell" aria-current="page"><span aria-hidden="true">✍️</span>Sell / Rent</button>
   <button type="button" data-tab="inbox"><span aria-hidden="true">💬</span>Messages<b id="inboxDot" class="ndot" hidden></b></button>
   <button type="button" data-tab="watch"><span aria-hidden="true">⭐</span>Shortlist</button>
   <button type="button" data-tab="mine"><span aria-hidden="true">📦</span>Mine</button>
 </nav>
 <div id="toast" role="status" aria-live="polite"></div>
-<script type="module" src="app.js?b=031"></script>
+<script type="module" src="app.js?b=040"></script>
 </body>
 </html>

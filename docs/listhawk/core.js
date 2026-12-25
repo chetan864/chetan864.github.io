@@ -1,8 +1,8 @@
 // ListHawk core: pure functions with no page access, so they can be tested on their own.
 // Nothing here reads, copies or posts to any classifieds site. It only works on text the user types or pastes.
-import {mask} from "./pii.js?b=031";
+import {mask} from "./pii.js?b=040";
 
-export const VERSION = "0.3.1";
+export const VERSION = "0.4.0";
 
 export const CATEGORIES = [
   {id: "furniture", label: "Furniture", icon: "🛋️"},
@@ -12,13 +12,44 @@ export const CATEGORIES = [
   {id: "clothes", label: "Clothes", icon: "👕"},
   {id: "kids", label: "Kids & baby", icon: "🧸"},
   {id: "books", label: "Books & hobbies", icon: "📚"},
+  {id: "tools", label: "Tools & machines", icon: "🛠️"},
   {id: "housing", label: "Rooms & rentals", icon: "🔑"},
   {id: "services", label: "Services", icon: "🧰"},
   {id: "jobs", label: "Jobs & gigs", icon: "💼"},
   {id: "free", label: "Free stuff", icon: "🎁"},
   {id: "other", label: "Other", icon: "📦"},
 ];
-export const CONDITIONS = ["New", "Like new", "Good", "Fair", "For parts"];
+export const CONDITIONS = ["New", "Unused", "Like new", "Small marks", "Good", "Heavily used", "Fair", "For parts"];
+// Selling, renting out, or asking for something. ListHawk only connects people: rent, deposit and terms are agreed between them.
+export const KINDS = [{id: "sell", label: "Sell", icon: "🏷️"}, {id: "rent", label: "Rent out", icon: "🔁"}, {id: "want", label: "I need this", icon: "🙋"}];
+export const RATES = [["day", "a day"], ["month", "a month"], ["year", "a year"]];
+export const AFTER = [["back", "I want it back at the end"], ["buy", "You can buy it at the end"], ["keep", "You can keep it for free at the end"]];
+export const SOON = [["", "No hurry"], ["week", "This week"], ["now", "As soon as possible"]];
+const pick = (list, v) => (list.find(x => x[0] === v) || [""])[0];
+const say = (list, v) => (list.find(x => x[0] === v) || ["", ""])[1];
+export const kindOf = l => (KINDS.some(k => k.id === (l && l.kind)) ? l.kind : "sell");
+
+// Only real, positive amounts count as a rate.
+export function cleanRates(r) {
+  const out = {};
+  for (const [k] of RATES) { const n = Number(r && r[k]); if (r && r[k] !== "" && r[k] != null && Number.isFinite(n) && n > 0 && n <= 1e9) out[k] = n; }
+  return out;
+}
+export function priceLabel(l) {
+  if (kindOf(l) === "rent") {
+    const r = cleanRates(l.rates);
+    return RATES.filter(([k]) => r[k]).map(([k, t]) => `${formatPrice(r[k], l.currency)} ${t}`).join(" · ");
+  }
+  const p = formatPrice(l.price, l.currency, l.category);
+  return kindOf(l) === "want" && p ? (p === "Free" ? "Hoping for free" : `Budget ${p}`) : p;
+}
+export function kindTags(l) {
+  const k = kindOf(l), out = [];
+  if (k === "rent") out.push("For rent"); if (k === "want") out.push("Wanted");
+  if (k === "rent" && l.after) out.push({back: "Return at the end", buy: "Can buy at the end", keep: "Keep it at the end"}[l.after] || "");
+  if (l.soon) out.push(l.soon === "now" ? "Urgent" : "This week");
+  return out.filter(Boolean);
+}
 export const PAYMENTS = ["Cash", "UPI", "Card in person", "Bank app in person"];
 export const CURRENCIES = ["INR", "USD", "CAD", "GBP", "EUR", "AED", "AUD", "SGD"];
 export const STATUSES = ["Interested", "Messaged", "Seeing it", "Bought", "Passed"];
@@ -66,21 +97,25 @@ function clean(text, showContact) {
 
 export function buildListing(l, opts = {}) {
   const show = !!opts.showContact;
-  const price = formatPrice(l.price, l.currency, l.category);
+  const kind = kindOf(l), price = priceLabel(l);
   const title = clean(l.title, show) || "Untitled listing";
   const lines = [];
   const details = clean(l.details, show);
   if (details) lines.push(details, "");
-  if (price) lines.push(`Price: ${price}${price !== "Free" && l.offers ? " (open to offers)" : price !== "Free" ? " (firm)" : ""}`);
-  if (l.condition && !NO_CONDITION.has(l.category)) lines.push(`Condition: ${l.condition}`);
+  if (price && kind === "want") lines.push(price);
+  else if (price) lines.push(`${kind === "rent" ? "Rent" : "Price"}: ${price}${price !== "Free" && l.offers ? " (open to offers)" : price !== "Free" ? " (firm)" : ""}`);
+  if (kind === "rent" && l.after) lines.push(`After the rent: ${say(AFTER, l.after)}`);
+  if (l.soon) lines.push(`${kind === "want" ? "Needed" : "Wants it gone"}: ${say(SOON, l.soon).toLowerCase()}`);
+  if (kind !== "want" && l.condition && !NO_CONDITION.has(l.category)) lines.push(`Condition: ${l.condition}`);
   const place = [clean(l.area, show), clean(l.city, show)].filter(Boolean);
   const area = place.join(", ");
-  if (area) lines.push(`${l.category === "housing" || l.category === "jobs" || l.category === "services" ? "Area" : "Pickup"}: ${area}`);
-  const pays = (l.payments || []).filter(p => PAYMENTS.includes(p));
+  if (area) lines.push(`${l.category === "housing" || l.category === "jobs" || l.category === "services" || kind === "want" ? "Area" : "Pickup"}: ${area}`);
+  const pays = (kind === "want" ? [] : l.payments || []).filter(p => PAYMENTS.includes(p));
   if (pays.length) lines.push(`Payment: ${pays.join(", ")}, when we meet`);
-  lines.push(l.ships ? "Shipping: possible, ask me" : "Local pickup only, no shipping");
+  if (kind !== "want") lines.push(l.ships ? "Shipping: possible, ask me" : "Local pickup only, no shipping");
+  if (kind === "rent") lines.push("Deposit, dates and terms: we agree on them together, directly.");
   lines.push("", "Reply through this site's messages. I'm happy to meet in a busy public place.");
-  return {title: price ? `${title} · ${price}` : title, body: lines.join("\n").trim()};
+  return {title: (kind === "want" ? "Wanted: " : kind === "rent" ? "For rent: " : "") + (price ? `${title} · ${price}` : title), body: lines.join("\n").trim()};
 }
 
 export function listingText(l, opts) {
@@ -96,12 +131,14 @@ export function quality(l) {
   const details = String(l.details || "").trim();
   if (title.length >= 12 && title.length <= 80) score += 20; else tips.push(title.length < 12 ? "Add the brand, model or size to the title." : "Shorten the title to under 80 characters.");
   if (title && title === title.toUpperCase() && /[A-Z]/.test(title)) { score -= 10; tips.push("Avoid ALL CAPS. It reads as shouting."); }
-  if (l.category === "free" || (l.price !== "" && l.price != null)) score += 20; else tips.push("Add a price. Listings with a price get more replies.");
-  if (NO_CONDITION.has(l.category) || l.condition) score += 10; else tips.push("Pick the condition.");
+  const kind = kindOf(l);
+  if (kind === "rent" ? Object.keys(cleanRates(l.rates)).length : l.category === "free" || (l.price !== "" && l.price != null)) score += 20;
+  else tips.push(kind === "rent" ? "Add the rent for a day, a month or a year." : kind === "want" ? "Say what you can pay. You get better answers." : "Add a price. Listings with a price get more replies.");
+  if (kind === "want" || NO_CONDITION.has(l.category) || l.condition) score += 10; else tips.push("Pick the condition.");
   if (details.length >= 80) score += 25; else tips.push("Write a few more lines: age, size, any marks or faults.");
   if (l.category === "furniture" && !/\d+\s*((cm|in|inch|inches|ft|feet|x)\b|")/i.test(`${title} ${details}`)) tips.push("Add measurements, people ask for them first.");
   if (String(l.area || "").trim() || String(l.city || "").trim()) score += 15; else tips.push("Add your city and neighbourhood, never your full address.");
-  if ((l.payments || []).length) score += 10; else tips.push("Say how you take payment.");
+  if (kind === "want" || (l.payments || []).length) score += 10; else tips.push("Say how you take payment.");
   const [, found] = mask(`${title}\n${details}\n${l.area || ""}`);
   if (found && !l.showContact) tips.push("Your phone, email or ID numbers will be hidden in the text.");
   return {score: Math.max(0, Math.min(100, score)), tips};
@@ -157,7 +194,9 @@ export const SAFE_TIPS = [
 export function safetyCheck(text, opts = {}) {
   const raw = String(text || "");
   const flags = [];
-  for (const [id, level, rx, label, why] of RULES) if (rx.test(raw)) flags.push({id, level, label, why});
+  // A deposit is normal for something you rent, so it isn't a warning sign there. Paying before you see it still is.
+  const read = opts.rent ? raw.replace(/\b(refundable |security )?deposit\b/gi, "").replace(/[ \t]+/g, " ") : raw;
+  for (const [id, level, rx, label, why] of RULES) if (rx.test(id === "payfirst" ? read : raw)) flags.push({id, level, label, why});
   if (raw.search(HIDDEN) >= 0 && !flags.some(f => f.id === "ai"))
     flags.push({id: "hidden", level: "medium", label: "Hidden characters", why: "The text has invisible characters, often used to slip past filters."});
   const [, contacts] = mask(raw);
@@ -238,6 +277,9 @@ export function encodeShare(l, opts = {}) {
     o: l.offers ? 1 : 0,
     s: l.ships ? 1 : 0,
     m: (l.payments || []).filter(p => PAYMENTS.includes(p)),
+    ...(kindOf(l) !== "sell" ? {w: kindOf(l)} : {}),
+    ...(kindOf(l) === "rent" ? {r: cleanRates(l.rates), f: pick(AFTER, l.after)} : {}),
+    ...(l.soon ? {u: pick(SOON, l.soon)} : {}),
   };
   return b64urlEncode(JSON.stringify(o));
 }
@@ -256,6 +298,25 @@ export function decodeShare(code) {
     condition: CONDITIONS.includes(o.n) ? o.n : "",
     offers: o.o === 1, ships: o.s === 1,
     payments: Array.isArray(o.m) ? o.m.filter(p => PAYMENTS.includes(p)) : [],
+    kind: kindOf({kind: o.w}), rates: cleanRates(o.r), after: pick(AFTER, o.f), soon: pick(SOON, o.u),
+  };
+}
+
+// Free reminders: a calendar entry the person saves in their own calendar, or a WhatsApp message they send themselves.
+const ymd = d => String(d).replace(/-/g, "");
+const nextDay = d => new Date(Date.parse(d + "T00:00:00Z") + 86400000).toISOString().slice(0, 10);
+export const goodDate = d => /^\d{4}-\d{2}-\d{2}$/.test(d) && !Number.isNaN(Date.parse(d + "T00:00:00Z")) && new Date(d + "T00:00:00Z").toISOString().slice(0, 10) === d;
+export function reminder(title, date, mine) {
+  const what = String(title || "the item").replace(/[\r\n]+/g, " ").slice(0, 90);
+  const text = mine ? `Rent ends: get back ${what}` : `Rent ends: return ${what}`;
+  const esc = s => s.replace(/([\\;,])/g, "\\$1");
+  const day = new Date(date + "T00:00:00Z").toLocaleDateString("en-GB", {day: "numeric", month: "long", year: "numeric", timeZone: "UTC"});
+  return {
+    google: "https://calendar.google.com/calendar/render?" + new URLSearchParams({action: "TEMPLATE", text, dates: `${ymd(date)}/${ymd(nextDay(date))}`, details: "Set from ListHawk. The terms are the ones you two agreed on."}),
+    whatsapp: "https://wa.me/?text=" + encodeURIComponent(`Hi, a reminder about ${what}. The rent ends on ${day}. ${mine ? "When can I pick it up?" : "When shall I bring it back?"}`),
+    ics: ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//ListHawk//EN", "BEGIN:VEVENT", `UID:${newId()}@listhawk`, `DTSTAMP:${new Date().toISOString().replace(/[-:]|\.\d+/g, "")}`,
+      `DTSTART;VALUE=DATE:${ymd(date)}`, `DTEND;VALUE=DATE:${ymd(nextDay(date))}`, `SUMMARY:${esc(text)}`,
+      ...["-P1D", "PT9H", "P1DT9H"].flatMap(t => ["BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:${esc(text)}`, `TRIGGER:${t}`, "END:VALARM"]), "END:VEVENT", "END:VCALENDAR", ""].join("\r\n"),
   };
 }
 

@@ -1,7 +1,7 @@
 {
   "name": "ListHawk",
   "short_name": "ListHawk",
-  "description": "Write a clear listing, keep a shortlist and check messages for scam signs. Works offline and keeps everything on your phone.",
+  "description": "Rent out what you don't use, sell it, or find what you need near you. Writing listings works offline.",
   "id": "./",
   "start_url": "./",
   "scope": "./",

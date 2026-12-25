@@ -3,8 +3,9 @@
 // seller, report and block, and a review queue for the owner. What it keeps, on purpose, is very little:
 //   * a person is a scrambled id (HMAC of their Google account id) plus the nickname and city they choose;
 //     never their email, Google name, photo or phone;
-//   * phone numbers, emails, UPI ids, card and ID numbers are hidden in every listing and message, so
-//     buyer and seller never see each other's contact details through ListHawk;
+//   * phone numbers, emails, UPI ids, card and ID numbers are hidden in every listing and message. A person can
+//     choose to give their own number to one other person, once both have written (see sharePhone());
+//   * ListHawk only connects people. Rent, deposit, dates and payment are agreed between them, outside ListHawk;
 //   * listings end after 30 days, conversations go 90 days after the last message, and a daily job
 //     deletes what has run out (see purge());
 //   * "Delete my account" removes the person's listings, messages and blocks at once. A minimal record
@@ -21,7 +22,7 @@ export const TOMBSTONE_DAYS = 180;       // IT Rules: keep registration and remo
 export const LOG_DAYS = 365;             // keep the moderation log one year
 export const INACTIVE_DAYS = 365;
 export const SESSION_DAYS = 14;
-export const RATE = {listing: 10, thread: 30, message: 150, report: 30};
+export const RATE = {listing: 10, thread: 30, message: 150, report: 30, photo: 40, video: 5, contact: 10};
 export const PURCHASE_DAYS = 3 * 365;     // payment records kept 3 years for refunds and accounts
 
 // ---------- paid plans (Paddle) ----------
@@ -34,14 +35,24 @@ export const PAID = {
   boost: {label: "Boost to top", inr: 49, env: "PADDLE_PRICE_BOOST", listing: true},
   feature7: {label: "Featured for 7 days", inr: 99, env: "PADDLE_PRICE_FEATURE7", listing: true, days: 7},
   feature30: {label: "Featured for 30 days", inr: 249, env: "PADDLE_PRICE_FEATURE30", listing: true, days: 30},
+  rent90: {label: "Rent listing for 90 days", inr: 99, env: "PADDLE_PRICE_RENT90", listing: true, keep: 90},
+  rent365: {label: "Rent listing for a year", inr: 299, env: "PADDLE_PRICE_RENT365", listing: true, keep: 365},
   pro_month: {label: "ListHawk Pro, monthly", inr: 299, env: "PADDLE_PRICE_PRO_MONTH", pro: true},
   pro_year: {label: "ListHawk Pro, yearly", inr: 2999, env: "PADDLE_PRICE_PRO_YEAR", pro: true},
 };
 export const paidOn = env => !!(env.PADDLE_WEBHOOK_SECRET && env.PADDLE_CLIENT_TOKEN && Object.values(PAID).every(p => env[p.env]));
 const isPro = (u, now) => !!u && u.pro_until > now;
 const purchaseKey = sec => sec.session + ":purchase"; // purchase tokens can never be used as sign-in sessions
-export const CATEGORIES = ["furniture", "electronics", "vehicles", "home", "clothes", "kids", "books", "housing", "services", "jobs", "free", "other"];
-export const CONDITIONS = ["", "New", "Like new", "Good", "Fair", "For parts"];
+export const CATEGORIES = ["furniture", "electronics", "vehicles", "home", "clothes", "kids", "books", "tools", "housing", "services", "jobs", "free", "other"];
+export const CONDITIONS = ["", "New", "Unused", "Like new", "Small marks", "Good", "Heavily used", "Fair", "For parts"];
+export const KINDS = ["sell", "rent", "want"];
+export const AFTER = ["", "back", "buy", "keep"];   // what the owner has in mind when the rent ends; the two of them decide
+export const SOON = ["", "week", "now"];
+export const MAX_PHOTOS = 3;
+export const VIDEO_CHARS = 1_700_000;                // one 10-second clip without sound, as base64 text (a D1 row holds 2 MB)
+export const MEDIA_ROOM = 400_000_000;               // the free database holds 500 MB in all; videos stop at 250 MB so photos still fit
+export const VIDEO_ROOM = 250_000_000;
+export const PHOTO_BYTES = 220_000;                  // the app makes photos small before it sends them
 export const PAYMENTS = ["Cash", "UPI", "Card in person", "Bank app in person"];
 export const CURRENCIES = ["INR", "USD", "CAD", "GBP", "EUR", "AED", "AUD", "SGD"];
 export const REASONS = ["scam", "prohibited", "offensive", "sexual", "private_info", "spam", "other"];
@@ -50,7 +61,7 @@ const HIDE_AFTER = 3;                                  // other reasons: hidden 
 
 // Things that can't be listed. A clear message beats a silent failure.
 const PROHIBITED = [
-  [/\b(guns?|pistols?|rifles?|revolvers?|ammo|ammunition|bullets?|cartridges?|air ?soft gun|explosives?|grenades?)\b/i, "weapons and ammunition"],
+  [/(?<!\b(?:glue|heat|hot air|nail|spray|staple|paint|massage|grease|caulk|caulking|sealant|soldering|solder|price|label|foam|water) )\bguns?\b|\b(pistols?|rifles?|revolvers?|ammo|ammunition|bullets?|cartridges?|air ?soft gun|explosives?|grenades?)\b/i, "weapons and ammunition"],
   [/\b(ganja|charas|weed|marijuana|cannabis|cocaine|heroin|mdma|ecstasy|lsd|meth|opium|brown sugar|psychotropic)\b/i, "drugs"],
   [/\b(ivory|tiger (skin|claw|nail)|leopard skin|rhino horn|pangolin|star tortoise|turtle shell|elephant tusk|deer antler|parrots? for sale)\b/i, "protected wildlife"],
   [/\b(kidneys?|liver|organs?) (for sale|donor wanted|available)\b|\b(sell|buy) (my |a )?(kidney|organ)\b/i, "human organs"],
@@ -167,13 +178,14 @@ function publicListing(r, viewer, now = Date.now()) {
   const mine = !!viewer && viewer === r.user_id;
   const out = {id: r.id, title: r.title, details: r.details, price: r.price, currency: r.currency, category: r.category,
     condition: r.condition, city: r.city, area: r.area, payments: JSON.parse(r.payments || "[]"), offers: !!r.offers,
-    ships: !!r.ships, status: r.status, created: r.created, expires: r.expires, featured: (r.featured_until || 0) > now,
+    ships: !!r.ships, kind: r.kind || "sell", rates: JSON.parse(r.rates || "{}"), after: r.after_rent || "", soon: r.soon || "",
+    photos: r.photo_ids ? String(r.photo_ids).split(",").map(p => "/photos/" + p) : [], video: r.video_id ? "/videos/" + r.video_id : "", status: r.status, created: r.created, expires: r.expires, featured: (r.featured_until || 0) > now,
     featuredUntil: (r.featured_until || 0) > now ? r.featured_until : null, movedUp: r.sort_at && r.sort_at > r.created ? r.sort_at : null,
     seller: {nickname: r.nickname || "Seller", since: r.user_created || null, pro, shop: pro && r.user_shop ? r.user_shop : null}, mine};
   if (mine && pro) out.stats = {views: r.views || 0, chats: r.chats || 0};
   return out;
 }
-const SELLER_COLS = "u.nickname, u.created AS user_created, u.pro_until AS user_pro_until, u.shop_id AS user_shop";
+const SELLER_COLS = "(SELECT GROUP_CONCAT(id) FROM (SELECT id FROM photos WHERE listing_id = l.id ORDER BY pos)) AS photo_ids, (SELECT id FROM videos WHERE listing_id = l.id) AS video_id, u.nickname, u.created AS user_created, u.pro_until AS user_pro_until, u.shop_id AS user_shop";
 
 function cleanListing(b) {
   const title = clip(b.title, LIMITS.title);
@@ -187,6 +199,19 @@ function cleanListing(b) {
     price = Number(b.price);
     if (!Number.isFinite(price) || price < 0 || price > 1e9) fail(400, "That price doesn't look right.");
   }
+  const kind = KINDS.includes(b.kind) ? b.kind : "sell";
+  const rates = {};
+  if (kind === "rent") {
+    for (const k of ["day", "month", "year"]) {
+      const v = b.rates && b.rates[k];
+      if (v === "" || v == null) continue;
+      if (!Number.isFinite(Number(v)) || Number(v) <= 0 || Number(v) > 1e9) fail(400, "That rent doesn't look right.");
+      rates[k] = Number(v);
+    }
+    if (!Object.keys(rates).length) fail(400, "Add the rent for a day, a month or a year.");
+    if (category === "free") fail(400, "Pick another category for something you rent out.");
+    price = rates.day ?? rates.month ?? rates.year;
+  }
   const what = prohibited(`${title}\n${details}`);
   if (what) fail(422, `ListHawk doesn't allow listings for ${what}. See the rules.`);
   return {
@@ -196,6 +221,7 @@ function cleanListing(b) {
     condition: CONDITIONS.includes(b.condition) ? b.condition : "",
     payments: JSON.stringify((Array.isArray(b.payments) ? b.payments : []).filter(p => PAYMENTS.includes(p))),
     offers: b.offers ? 1 : 0, ships: b.ships ? 1 : 0,
+    kind, rates: JSON.stringify(rates), after_rent: kind === "rent" && AFTER.includes(b.after) ? b.after : "", soon: SOON.includes(b.soon) ? b.soon : "",
   };
 }
 
@@ -302,11 +328,13 @@ async function route(req, env, ctx, deps) {
     if (!city) fail(400, "Pick a city.");
     const q = clip(url.searchParams.get("q"), 60).toLowerCase();
     const cat = url.searchParams.get("cat") || "";
+    const kind = url.searchParams.get("kind") || "";
     const first = !url.searchParams.get("before");
     const before = Number(url.searchParams.get("before")) || now + 1;
     let sql = `SELECT l.*, ${SELLER_COLS} FROM listings l JOIN users u ON u.id = l.user_id
       WHERE l.city_key = ? AND l.status = 'active' AND l.expires > ? AND u.banned = 0`;
     const args = [city, now];
+    if (KINDS.includes(kind)) { sql += " AND l.kind = ?"; args.push(kind); }
     if (CATEGORIES.includes(cat)) { sql += " AND l.category = ?"; args.push(cat); }
     if (q) {
       for (const w of q.split(/\s+/).filter(Boolean).slice(0, 5)) {
@@ -338,14 +366,58 @@ async function route(req, env, ctx, deps) {
     const L = cleanListing(body);
     const id = newId();
     await run(db, `INSERT INTO listings (id, user_id, title, details, price, currency, category, condition, city, city_key, area,
-      payments, offers, ships, status, created, updated, expires, sort_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,'active',?,?,?,?)`,
+      payments, offers, ships, kind, rates, after_rent, soon, status, created, updated, expires, sort_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,'active',?,?,?,?)`,
       id, u.id, L.title, L.details, L.price, L.currency, L.category, L.condition, L.city, L.city_key, L.area,
-      L.payments, L.offers, L.ships, now, now, now + LISTING_DAYS * DAY, now);
+      L.payments, L.offers, L.ships, L.kind, L.rates, L.after_rent, L.soon, now, now, now + LISTING_DAYS * DAY, now);
     return {id, listing: publicListing({...L, id, user_id: u.id, status: "active", created: now, expires: now + LISTING_DAYS * DAY,
       sort_at: now, nickname: u.nickname, user_created: u.created, user_pro_until: u.pro_until, user_shop: u.shop_id}, u.id, now)};
   }
 
-  let m = path.match(/^\/listings\/([a-f0-9]{24})$/);
+  // Photos: made small by the app, at most three for each listing. They show only while the listing does.
+  let m = path.match(/^\/listings\/([a-f0-9]{24})\/photos$/);
+  if (m && method === "POST") {
+    const u = needUser(); needRules(u);
+    const r = await one(db, "SELECT * FROM listings WHERE id = ? AND user_id = ? AND status = 'active'", m[1], u.id);
+    if (!r) fail(404, "Listing not found.");
+    if ((await one(db, "SELECT COUNT(*) AS n FROM photos WHERE listing_id = ?", r.id)).n >= MAX_PHOTOS) fail(409, `A listing has up to ${MAX_PHOTOS} photos.`);
+    if (await countSince(db, "SELECT COUNT(*) AS n FROM photos WHERE user_id = ? AND created > ?", u.id, now - DAY) >= RATE.photo) fail(429, "That's a lot of photos today. Try again tomorrow.");
+    const data = typeof body.jpeg === "string" && /^[A-Za-z0-9+/]+={0,2}$/.test(body.jpeg) && body.jpeg.length % 4 === 0 ? body.jpeg : fail(400, "That photo can't be read.");
+    if (data.length > PHOTO_BYTES * 4 / 3 + 4) fail(413, "That photo is too big.");
+    if (!data.startsWith("/9j/")) fail(400, "That photo can't be read.");       // JPEG and nothing else
+    if (await mediaSize(db) > MEDIA_ROOM) fail(507, "ListHawk has no room for more photos right now. Your listing is up without it.");
+    const pid = newId();
+    await run(db, "INSERT INTO photos (id, listing_id, user_id, pos, size, data, created) VALUES (?,?,?,?,?,?,?)", pid, r.id, u.id, now, data.length, data, now);
+    return {photo: "/photos/" + pid};
+  }
+
+  // One short video for something you rent out, so people can see it working.
+  m = path.match(/^\/listings\/([a-f0-9]{24})\/video$/);
+  if (m && method === "POST") {
+    const u = needUser(); needRules(u);
+    const r = await one(db, "SELECT * FROM listings WHERE id = ? AND user_id = ? AND status = 'active'", m[1], u.id);
+    if (!r) fail(404, "Listing not found.");
+    if (r.kind !== "rent") fail(400, "Videos are for things you rent out.");
+    if (await one(db, "SELECT 1 AS x FROM videos WHERE listing_id = ?", r.id)) fail(409, "A listing has one video.");
+    if (await countSince(db, "SELECT COUNT(*) AS n FROM videos WHERE user_id = ? AND created > ?", u.id, now - DAY) >= RATE.video) fail(429, "That's a lot of videos today. Try again tomorrow.");
+    const data = typeof body.data === "string" ? body.data : "";
+    if (data.length > VIDEO_CHARS) fail(413, "That video is too big.");
+    if (data.length < 64 || data.length % 4 || !/^[A-Za-z0-9+/]+={0,2}$/.test(data)) fail(400, "That video can't be read.");
+    const type = atob(data.slice(0, 16)).slice(4, 8) === "ftyp" ? "video/mp4" : data.startsWith("GkXfo") ? "video/webm" : fail(400, "That video can't be read.");
+    if (await mediaSize(db) > VIDEO_ROOM) fail(507, "ListHawk has no room for more videos right now. Your listing is up without it.");
+    const vid = newId();
+    await run(db, "INSERT INTO videos (id, listing_id, user_id, type, size, data, created) VALUES (?,?,?,?,?,?,?)", vid, r.id, u.id, type, data.length, data, now);
+    return {video: "/videos/" + vid};
+  }
+  // Fetched only when someone taps Play. The owner can also play one that is hidden, to check a report.
+  m = path.match(/^\/videos\/([a-f0-9]{24})$/);
+  if (m && method === "GET") {
+    const r = await one(db, `SELECT v.type, v.data, l.status, l.user_id, u.banned FROM videos v JOIN listings l ON l.id = v.listing_id JOIN users u ON u.id = l.user_id WHERE v.id = ?`, m[1]);
+    const showing = r && !r.banned && ["active", "sold"].includes(r.status);
+    if (!r || !(showing || (session && session.a) || (me && me.id === r.user_id))) fail(404, "This video isn't available any more.");
+    return {type: r.type, data: r.data};
+  }
+
+  m = path.match(/^\/listings\/([a-f0-9]{24})$/);
   if (m && method === "GET") {
     const r = await one(db, `SELECT l.*, ${SELLER_COLS}, u.banned, (SELECT COUNT(*) FROM threads t WHERE t.listing_id = l.id) AS chats
       FROM listings l JOIN users u ON u.id = l.user_id WHERE l.id = ?`, m[1]);
@@ -360,18 +432,21 @@ async function route(req, env, ctx, deps) {
     if (!r || r.user_id !== u.id || r.status === "removed") fail(404, "Listing not found.");
     if (method === "DELETE") {
       await run(db, "DELETE FROM listings WHERE id = ?", r.id);
+      await run(db, "DELETE FROM photos WHERE listing_id = ?", r.id);
+      await run(db, "DELETE FROM videos WHERE listing_id = ?", r.id);
       return {deleted: true};
     }
     if (r.status === "hidden") fail(409, "This listing is being checked after a report. You'll be able to change it once that's done.");
     let status = r.status, expires = r.expires;
     if (body.status === "sold" || body.status === "active") status = body.status;
-    if (body.renew) { needRules(u); status = "active"; expires = now + LISTING_DAYS * DAY; }
+    if (body.renew) { needRules(u);
+      if (r.kind === "rent" && paidOn(env) && !isPro(u, now)) fail(402, "The first 30 days are free. Pick how long to keep it up for rent."); status = "active"; expires = now + LISTING_DAYS * DAY; }
     if (status === "active" && expires < now) fail(409, "This listing ended. Renew it to show it again.");
     if (status === "active" && !(r.status === "active" && r.expires > now)) await needRoom(u);
-    const L = body.title != null ? cleanListing({...r, payments: JSON.parse(r.payments), ...body}) : null;
+    const L = body.title != null ? cleanListing({...r, payments: JSON.parse(r.payments), rates: JSON.parse(r.rates || "{}"), after: r.after_rent, ...body}) : null;
     if (L) await run(db, `UPDATE listings SET title=?, details=?, price=?, currency=?, category=?, condition=?, city=?, city_key=?, area=?,
-      payments=?, offers=?, ships=?, status=?, expires=?, updated=? WHERE id = ?`, L.title, L.details, L.price, L.currency, L.category,
-      L.condition, L.city, L.city_key, L.area, L.payments, L.offers, L.ships, status, expires, now, r.id);
+      payments=?, offers=?, ships=?, kind=?, rates=?, after_rent=?, soon=?, status=?, expires=?, updated=? WHERE id = ?`, L.title, L.details, L.price, L.currency, L.category,
+      L.condition, L.city, L.city_key, L.area, L.payments, L.offers, L.ships, L.kind, L.rates, L.after_rent, L.soon, status, expires, now, r.id);
     else await run(db, "UPDATE listings SET status = ?, expires = ?, updated = ? WHERE id = ?", status, expires, now, r.id);
     return {ok: true, status, expires};
   }
@@ -389,8 +464,8 @@ async function route(req, env, ctx, deps) {
       const n = await countSince(db, "SELECT COUNT(*) AS n FROM threads WHERE buyer_id = ? AND created > ?", u.id, now - DAY);
       if (n >= RATE.thread) fail(429, "You've started a lot of conversations today. Try again tomorrow.");
       t = {id: newId()};
-      await run(db, "INSERT INTO threads (id, listing_id, listing_title, buyer_id, seller_id, created, updated) VALUES (?,?,?,?,?,?,?)",
-        t.id, L.id, L.title, u.id, L.user_id, now, now);
+      await run(db, "INSERT INTO threads (id, listing_id, listing_title, listing_kind, buyer_id, seller_id, created, updated) VALUES (?,?,?,?,?,?,?,?)",
+        t.id, L.id, L.title, L.kind, u.id, L.user_id, now, now);
     }
     await addMessage(db, t.id, u, body.body, now);
     return {threadId: t.id};
@@ -405,7 +480,7 @@ async function route(req, env, ctx, deps) {
       WHERE (t.buyer_id = ? OR t.seller_id = ?)
         AND NOT EXISTS (SELECT 1 FROM blocks WHERE blocker_id = ? AND blocked_id = CASE WHEN t.buyer_id = ? THEN t.seller_id ELSE t.buyer_id END)
       ORDER BY t.updated DESC LIMIT 100`, u.id, u.id, u.id, u.id, u.id);
-    return {threads: rows.map(t => ({id: t.id, listingId: t.listing_id, title: t.listing_title, role: t.buyer_id === u.id ? "buying" : "selling",
+    return {threads: rows.map(t => ({id: t.id, listingId: t.listing_id, title: t.listing_title, kind: t.listing_kind, role: t.buyer_id === u.id ? "buying" : "selling",
       with: t.other || "Deleted account", last: t.last || "", lastFromMe: t.last_sender === u.id, updated: t.updated}))};
   }
 
@@ -419,11 +494,13 @@ async function route(req, env, ctx, deps) {
       needRules(u);
       if (await one(db, "SELECT 1 AS x FROM blocks WHERE (blocker_id = ? AND blocked_id = ?) OR (blocker_id = ? AND blocked_id = ?)", otherId, u.id, u.id, otherId))
         fail(403, "You can't send messages in this conversation.");
-      await addMessage(db, t.id, u, body.body, now);
+      if (body.phone != null) await sharePhone(db, t, u, body.phone, now);
+      else await addMessage(db, t.id, u, body.body, now);
     }
     const other = await one(db, "SELECT nickname FROM users WHERE id = ?", otherId);
     const msgs = await all(db, "SELECT id, sender_id, body, created, hidden FROM messages WHERE thread_id = ? ORDER BY created LIMIT 500", t.id);
-    return {thread: {id: t.id, listingId: t.listing_id, title: t.listing_title, role: t.buyer_id === u.id ? "buying" : "selling",
+    return {thread: {id: t.id, listingId: t.listing_id, title: t.listing_title, kind: t.listing_kind, role: t.buyer_id === u.id ? "buying" : "selling",
+      canShare: new Set(msgs.map(x => x.sender_id)).size > 1,
       with: other ? other.nickname : "Deleted account", otherId},
       messages: msgs.map(x => ({id: x.id, mine: x.sender_id === u.id, body: x.hidden ? "This message is hidden while a report is checked." : x.body,
         hidden: !!x.hidden, created: x.created}))};
@@ -481,7 +558,7 @@ async function route(req, env, ctx, deps) {
     const on = paidOn(env);
     return {on, env: env.PADDLE_ENV === "sandbox" ? "sandbox" : "production", token: on ? env.PADDLE_CLIENT_TOKEN : "",
       freeActive: FREE_ACTIVE, proActive: PRO_ACTIVE, proBoosts: PRO_BOOSTS,
-      items: Object.entries(PAID).map(([kind, p]) => ({kind, label: p.label, inr: p.inr, listing: !!p.listing, pro: !!p.pro}))};
+      items: Object.entries(PAID).map(([kind, p]) => ({kind, label: p.label, inr: p.inr, listing: !!p.listing, pro: !!p.pro, keep: p.keep || 0}))};
   }
 
   if (path === "/checkout" && method === "POST") {
@@ -491,7 +568,9 @@ async function route(req, env, ctx, deps) {
     let listingId = "";
     if (PAID[kind].listing) {
       const l = await one(db, "SELECT * FROM listings WHERE id = ? AND user_id = ?", String(body.listingId || ""), u.id);
-      if (!l || l.status !== "active" || l.expires < now) fail(409, "Only a listing that's showing now can be boosted or featured.");
+      if (PAID[kind].keep) {
+        if (!l || l.kind !== "rent" || !["active", "expired"].includes(l.status)) fail(409, "Only something you rent out can be kept up this way.");
+      } else if (!l || l.status !== "active" || l.expires < now) fail(409, "Only a listing that's showing now can be boosted or featured.");
       if (kind === "boost" && l.sort_at > now - 3600_000) fail(409, "This listing moved to the top less than an hour ago.");
       listingId = l.id;
     } else if (isPro(u, now) && u.pro_sub) fail(409, "You already have ListHawk Pro.");
@@ -539,12 +618,14 @@ async function route(req, env, ctx, deps) {
       GROUP_CONCAT(r.note, ' | ') AS notes FROM reports r WHERE r.status = 'open' GROUP BY r.target_type, r.target_id ORDER BY first LIMIT 100`);
     const items = [];
     for (const r of rows) {
-      let preview = "", status = "";
-      if (r.target_type === "listing") { const l = await one(db, "SELECT title, details, status, city FROM listings WHERE id = ?", r.target_id); preview = l ? `${l.title} (${l.city})\n${l.details}` : "(deleted)"; status = l ? l.status : "deleted"; }
+      let preview = "", status = "", photos = [], video = "";
+      if (r.target_type === "listing") { const l = await one(db, "SELECT title, details, status, city FROM listings WHERE id = ?", r.target_id); preview = l ? `${l.title} (${l.city})\n${l.details}` : "(deleted)"; status = l ? l.status : "deleted";
+        photos = (await all(db, "SELECT data FROM photos WHERE listing_id = ? ORDER BY pos", r.target_id)).map(x => "data:image/jpeg;base64," + x.data);
+        video = (await one(db, "SELECT id FROM videos WHERE listing_id = ?", r.target_id))?.id || ""; }
       if (r.target_type === "message") { const x = await one(db, "SELECT body, hidden FROM messages WHERE id = ?", r.target_id); preview = x ? x.body : "(deleted)"; status = x ? (x.hidden ? "hidden" : "visible") : "deleted"; }
       if (r.target_type === "user") { const x = await one(db, "SELECT nickname, banned FROM users WHERE id = ?", r.target_id); preview = x ? x.nickname : "(deleted)"; status = x ? (x.banned ? "banned" : "active") : "deleted"; }
       items.push({type: r.target_type, id: r.target_id, reason: r.reason, reports: r.n, first: r.first, due: r.first + 7 * DAY,
-        notes: r.notes || "", preview: preview.slice(0, 600), status});
+        notes: r.notes || "", preview: preview.slice(0, 600), status, photos, video: video ? "/videos/" + video : ""});
     }
     return {items};
   }
@@ -579,6 +660,20 @@ async function route(req, env, ctx, deps) {
   }
 
   fail(404, "Not found.");
+}
+
+const mediaSize = async db => (await one(db, "SELECT (SELECT COALESCE(SUM(size), 0) FROM photos) + (SELECT COALESCE(SUM(size), 0) FROM videos) AS n")).n;
+
+// ListHawk connects people and they settle the rest themselves, so a person can choose to give their own number to one other person.
+// Only after both have written, so nobody can hand out or collect numbers by messaging everybody.
+async function sharePhone(db, t, u, phone, now) {
+  const n = String(phone).replace(/[ ().-]/g, "");
+  if (!/^\+?\d{8,15}$/.test(n)) fail(400, "Type your phone number, with the country code if it isn't Indian.");
+  const wrote = await one(db, "SELECT COUNT(DISTINCT sender_id) AS n FROM messages WHERE thread_id = ?", t.id);
+  if (wrote.n < 2) fail(409, "You can share your number once you've both written.");
+  if (await countSince(db, "SELECT COUNT(*) AS n FROM messages WHERE sender_id = ? AND created > ? AND phone = 1", u.id, now - DAY) >= RATE.contact) fail(429, "You've shared your number a lot today. Try again tomorrow.");
+  await run(db, "INSERT INTO messages (id, thread_id, sender_id, body, created, phone) VALUES (?,?,?,?,?,1)", newId(), t.id, u.id, `My phone number: ${n}`, now);
+  await run(db, "UPDATE threads SET updated = ? WHERE id = ?", now, t.id);
 }
 
 async function addMessage(db, threadId, u, text, now) {
@@ -641,7 +736,10 @@ export async function handlePaddle(db, env, sec, ev, now) {
     let applied = 0;
     if (u && P.listing) {
       const l = await one(db, "SELECT * FROM listings WHERE id = ? AND user_id = ?", t.l, uid);
-      if (l && l.status === "active" && l.expires > now) {
+      if (l && P.keep && l.kind === "rent" && ["active", "expired"].includes(l.status)) {
+        await run(db, "UPDATE listings SET status = 'active', expires = ?, updated = ? WHERE id = ?", Math.max(l.expires, now) + P.keep * DAY, now, l.id);
+        applied = 1;
+      } else if (l && !P.keep && l.status === "active" && l.expires > now) {
         if (P.days) await run(db, "UPDATE listings SET featured_until = ?, sort_at = ? WHERE id = ?", Math.max(l.featured_until, now) + P.days * DAY, now, l.id);
         else await run(db, "UPDATE listings SET sort_at = ? WHERE id = ?", now, l.id);
         applied = 1;
@@ -677,6 +775,8 @@ export async function deleteAccount(db, u, now) {
   await run(db, "INSERT OR REPLACE INTO tombstones (user_id, nickname, created, deleted) VALUES (?,?,?,?)", u.id, u.nickname, u.created, now);
   // Listings the owner removed after a report stay until their 180 days are up; everything else goes now.
   await run(db, "DELETE FROM listings WHERE user_id = ? AND status != 'removed'", u.id);
+  await run(db, "DELETE FROM videos WHERE user_id = ? AND listing_id NOT IN (SELECT id FROM listings)", u.id);
+  await run(db, "DELETE FROM photos WHERE user_id = ? AND listing_id NOT IN (SELECT id FROM listings)", u.id);
   await run(db, "DELETE FROM messages WHERE thread_id IN (SELECT id FROM threads WHERE buyer_id = ? OR seller_id = ?)", u.id, u.id);
   await run(db, "DELETE FROM threads WHERE buyer_id = ? OR seller_id = ?", u.id, u.id);
   await run(db, "DELETE FROM blocks WHERE blocker_id = ? OR blocked_id = ?", u.id, u.id);
@@ -690,6 +790,8 @@ export async function purge(db, now = Date.now()) {
   await run(db, "UPDATE listings SET status = 'expired', updated = ? WHERE status IN ('active','sold') AND expires < ?", now, now);
   await run(db, "DELETE FROM listings WHERE status = 'expired' AND updated < ?", now - 7 * DAY);
   await run(db, "DELETE FROM listings WHERE status = 'removed' AND updated < ?", now - TOMBSTONE_DAYS * DAY);
+  await run(db, "DELETE FROM photos WHERE listing_id NOT IN (SELECT id FROM listings)");
+  await run(db, "DELETE FROM videos WHERE listing_id NOT IN (SELECT id FROM listings)");
   await run(db, "DELETE FROM messages WHERE thread_id IN (SELECT id FROM threads WHERE updated < ?)", now - THREAD_DAYS * DAY);
   await run(db, "DELETE FROM threads WHERE updated < ?", now - THREAD_DAYS * DAY);
   await run(db, "DELETE FROM reports WHERE status != 'open' AND resolved < ?", now - TOMBSTONE_DAYS * DAY);
@@ -705,6 +807,17 @@ export async function purge(db, now = Date.now()) {
 function respond(data, status, cors) {
   return new Response(JSON.stringify(data), {status, headers: {"Content-Type": "application/json", "Cache-Control": "no-store",
     "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", ...(cors ? {"Access-Control-Allow-Origin": cors, "Vary": "Origin"} : {})}});
+}
+
+// A photo shows only while its listing does: a hidden or removed listing takes its photos with it.
+async function photo(id, env) {
+  const r = env.DB && await one(env.DB, `SELECT p.data FROM photos p JOIN listings l ON l.id = p.listing_id JOIN users u ON u.id = l.user_id
+    WHERE p.id = ? AND u.banned = 0 AND l.status IN ('active', 'sold')`, id);
+  if (!r) return respond({error: "Not found."}, 404, "");
+  const bin = atob(r.data), bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new Response(bytes, {headers: {"Content-Type": "image/jpeg", "X-Content-Type-Options": "nosniff",
+    "Cache-Control": "public, max-age=300", "Content-Security-Policy": "default-src 'none'; sandbox", "Cross-Origin-Resource-Policy": "cross-origin", "Referrer-Policy": "no-referrer"}});
 }
 
 async function paddleWebhook(req, env, deps) {
@@ -728,9 +841,12 @@ export default {
       "Access-Control-Allow-Origin": cors, "Access-Control-Allow-Methods": "GET, POST, PATCH, DELETE",
       "Access-Control-Allow-Headers": "Content-Type, Authorization", "Access-Control-Max-Age": "600", "Vary": "Origin"} : {}});
     if (new URL(req.url).pathname === "/paddle/webhook" && req.method === "POST") return paddleWebhook(req, env, deps);
+    const ph = req.method === "GET" && new URL(req.url).pathname.match(/^\/photos\/([a-f0-9]{24})$/);
+    if (ph) return photo(ph[1], env);
     if (!cors && origin) return respond({error: "ListHawk only."}, 403, "");
     if (!env.GOOGLE_CLIENT_ID || !env.DB) return respond({error: "The server isn't set up yet."}, 503, cors);
-    if (Number(req.headers.get("Content-Length") || 0) > 16384) return respond({error: "Too big."}, 413, cors);
+    const most = req.method === "POST" && /\/video$/.test(new URL(req.url).pathname) ? VIDEO_CHARS + 1000 : req.method === "POST" && /\/photos$/.test(new URL(req.url).pathname) ? PHOTO_BYTES * 4 / 3 + 1000 : 16384;
+    if (Number(req.headers.get("Content-Length") || 0) > most) return respond({error: "Too big."}, 413, cors);
     try {
       return respond(await route(req, env, ctx, deps), 200, cors);
     } catch (e) {

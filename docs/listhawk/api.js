@@ -46,10 +46,11 @@ export class Market {
   saveProfile(p) { return this.call("POST", "/me", p); }
   deleteAccount() { return this.call("DELETE", "/me"); }
   exportData() { return this.call("GET", "/me/export"); }
-  browse({city, q, cat, before}) {
+  browse({city, q, cat, kind, before}) {
     const p = new URLSearchParams({city});
     if (q) p.set("q", q);
     if (cat) p.set("cat", cat);
+    if (kind) p.set("kind", kind);
     if (before) p.set("before", before);
     return this.call("GET", "/listings?" + p);
   }
@@ -61,6 +62,18 @@ export class Market {
   startThread(listingId, body) { return this.call("POST", "/threads", {listingId, body}); }
   threads() { return this.call("GET", "/threads"); }
   thread(id) { return this.call("GET", "/threads/" + encodeURIComponent(id)); }
+  addPhoto(id, jpeg) { return this.call("POST", "/listings/" + encodeURIComponent(id) + "/photos", {jpeg}); }
+  addVideo(id, data) { return this.call("POST", "/listings/" + encodeURIComponent(id) + "/video", {data}); }
+  // Returns a video as something the page can play. Only the two kinds ListHawk makes are accepted.
+  async video(path) {
+    if (!/^\/videos\/[a-f0-9]{24}$/.test(path)) throw new Error("This video isn't available any more.");
+    const d = await this.call("GET", path);
+    if (!["video/mp4", "video/webm"].includes(d.type)) throw new Error("This video can't be played.");
+    return new Blob([Uint8Array.from(atob(d.data), c => c.charCodeAt(0))], {type: d.type});
+  }
+  // Photos come from the ListHawk server only; anything else in a listing isn't loaded.
+  photoUrl(p) { return /^\/photos\/[a-f0-9]{24}$/.test(p) ? this.base + p : /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(p) ? p : ""; }
+  sharePhone(id, phone) { return this.call("POST", "/threads/" + encodeURIComponent(id), {phone}); }
   send(id, body) { return this.call("POST", "/threads/" + encodeURIComponent(id), {body}); }
   report(type, id, reason, note) { return this.call("POST", "/reports", {type, id, reason, note}); }
   block(userId) { return this.call("POST", "/blocks", {userId}); }

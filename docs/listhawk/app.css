@@ -125,3 +125,21 @@ details.add[open] summary{background:transparent;color:var(--brand);margin-botto
 .faster-box .opt:hover{border-color:var(--brand)}
 .tools .faster{font-weight:700;color:var(--brand)}
 .pro-card{border:2px solid var(--brand)}
+.grid.cats.kinds{grid-template-columns:repeat(3,1fr)}
+.row.three>div{flex:1;min-width:0}.row.three label{margin-top:8px}.row.three input{padding:12px 10px}
+.photos{display:flex;gap:8px;overflow-x:auto;padding:10px 0}.listing .photos{padding:10px 14px 0}
+.photos img{height:150px;max-width:230px;object-fit:cover;border-radius:12px;border:1px solid var(--line);flex:0 0 auto;display:block}
+.photos .ph{position:relative;flex:0 0 auto}.photos .ph img{height:96px;width:96px}
+.photos .ph button{position:absolute;top:4px;right:4px;width:32px;height:32px;border-radius:50%;border:0;background:rgb(0 0 0 / .65);color:#fff;font-size:15px;cursor:pointer}
+.filebtn{margin:0;font-weight:700;display:grid;place-items:center}
+input.sr:focus-visible~.hint,.filebtn:focus-within{outline:3px solid var(--brand)}
+input[type=date]{width:100%;font:inherit;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);min-height:48px}
+.result .thumb{width:64px;height:64px;object-fit:cover;border-radius:12px;flex:0 0 64px}
+.tag.kind{background:var(--brand2);color:var(--brand)}
+.result .chips-row{flex-wrap:wrap}
+details.card summary{font-weight:700;cursor:pointer;min-height:28px}details.card[open] summary{margin-bottom:8px}
+a.btn{text-decoration:none;display:grid;place-items:center}
+.pill{white-space:nowrap}
+video{display:block;width:100%;max-height:420px;border-radius:12px;background:#000}
+.listing .video{padding:10px 14px 0}#videoBox{margin-bottom:8px}
+@media (max-width:400px){.brand span{display:none}}

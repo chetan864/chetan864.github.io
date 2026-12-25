@@ -75,6 +75,8 @@ ListHawk stays free for ordinary use: browse, post up to 5 listings at once, mes
 | Boost to top | ₹49 | one-time |
 | Featured for 7 days | ₹99 | one-time |
 | Featured for 30 days | ₹249 | one-time |
+| Rent listing for 90 days | ₹99 | one-time |
+| Rent listing for a year | ₹299 | one-time |
 | ListHawk Pro, monthly | ₹299 a month | recurring, monthly, no trial |
 | ListHawk Pro, yearly | ₹2,999 a year | recurring, yearly, no trial |
 
@@ -94,6 +96,7 @@ Paddle may ask to review ListHawk before you can sell; ListHawk sells only these
 4. **Checkout → Website approval**: make sure `chetan864.github.io` is approved (it is for the other Hawks).
 5. In the Worker's **Settings → Variables and Secrets**, add:
    - `PADDLE_CLIENT_TOKEN`, `PADDLE_PRICE_BOOST`, `PADDLE_PRICE_FEATURE7`, `PADDLE_PRICE_FEATURE30`,
+     `PADDLE_PRICE_RENT90`, `PADDLE_PRICE_RENT365`,
      `PADDLE_PRICE_PRO_MONTH`, `PADDLE_PRICE_PRO_YEAR` as text
    - `PADDLE_WEBHOOK_SECRET` and (optional) `PADDLE_API_KEY` as **Secrets**
    - to test with Paddle's sandbox first, use sandbox values and add `PADDLE_ENV` = `sandbox`
@@ -106,15 +109,20 @@ Paddle may ask to review ListHawk before you can sell; ListHawk sells only these
 | Data | Kept |
 |---|---|
 | Account: scrambled id, nickname, city, dates | until deleted, or 12 months without use |
-| Listings | 30 days (renewable), then 7 more days |
+| Listings, with their photos and video | 30 days (renewable), then 7 more days |
 | Conversations | 90 days after the last message |
 | Closed reports | 180 days |
 | Moderation record | 1 year |
 | Record of a deleted account, posts removed for breaking rules | 180 days (IT Rules) |
 | Payment records (which extra, when, Paddle ids) | 3 years |
 
-Phone numbers, emails, UPI ids, card and ID numbers are hidden in every listing and message. No text goes to an AI model.
+Phone numbers, emails, UPI ids, card and ID numbers are hidden in every listing and message. No text goes to an AI model. A person can choose to send their own number
+to one other person, once both have written.
+
+Photos and videos are kept in the same database, as small as the app can make them. The free database holds 500 MB:
+videos stop at 250 MB and photos at 400 MB, and listings still post without them.
 
 ## Tests
 
-`node --test` on the files in `/mnt/project-files/listhawk/tests/` (server, app logic, and a full app walk-through in jsdom).
+`node --test listhawk-server/tests/rent.test.mjs` runs the server on Node's own SQLite (Node 22 or later).
+Rebuild the one-file copy with `npx esbuild listhawk-server/worker.js --bundle --format=esm --outfile=listhawk-server/dist/listhawk-worker.js`.

@@ -1,8 +1,8 @@
 // ListHawk marketplace screens: Browse, one listing, Messages, sign-up, your account and the owner's review queue.
 // Everything shown here goes in with textContent, so nothing in a listing or message can run as code.
-import {CATEGORIES, SAFE_TIPS, categoryOf, formatPrice, safetyCheck} from "./core.js?b=031";
-import {Market, googleButton, loadPaddle} from "./api.js?b=025";
-import {$, h, toast, ago, download, twoTap} from "./ui.js?b=020";
+import {KINDS, kindOf, priceLabel, kindTags, reminder, goodDate, CATEGORIES, SAFE_TIPS, categoryOf, formatPrice, safetyCheck} from "./core.js?b=040";
+import {Market, googleButton, loadPaddle} from "./api.js?b=040";
+import {$, h, toast, ago, download, twoTap} from "./ui.js?b=040";
 
 const REASONS = [["scam", "Looks like a scam"], ["prohibited", "Something that isn't allowed"], ["offensive", "Rude, hateful or threatening"],
   ["sexual", "Sexual content or nudity"], ["private_info", "Shares someone's private details or photos"], ["spam", "Spam or a repeat post"], ["other", "Something else"]];
@@ -17,7 +17,10 @@ const RULES_SHORT = [
 let M = null, app = null, me = null, demo = false, plans = null;
 const rupees = n => "₹" + Number(n).toLocaleString("en-IN");
 const item = kind => plans && plans.items.find(i => i.kind === kind);
-let browseState = {city: "", q: "", cat: "", next: null};
+const DONE = {sell: "Sold", rent: "Rented", want: "Found"};
+const who = (kind, role) => kind === "rent" ? (role === "selling" ? "Renter" : "Owner") : kind === "want" ? (role === "selling" ? "Can help" : "Needs it") : role === "selling" ? "Buyer" : "Seller";
+const localDay = (t = Date.now()) => new Date(t - new Date(t).getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+let browseState = {kind: "", city: "", q: "", cat: "", next: null};
 let currentThread = null, pollTimer = null, afterProfile = null;
 
 export async function initMarket(ctx) {
@@ -25,7 +28,7 @@ export async function initMarket(ctx) {
   let cfg = {};
   demo = new URLSearchParams(location.search).has("demo");
   if (demo) {
-    const {demoFetch} = await import("./demo.js?b=031");
+    const {demoFetch} = await import("./demo.js?b=040");
     M = new Market({apiBase: "https://demo.invalid", googleClientId: "demo.apps.googleusercontent.com", grievanceName: "Demo", grievanceEmail: "demo@example.invalid"}, demoFetch);
     M.setToken = t => { M.token = t || ""; }; M.token = "";
     document.querySelector("main").prepend(h("div", {cls: "card note small", role: "note"},
@@ -36,7 +39,7 @@ export async function initMarket(ctx) {
     M = new Market(cfg);
   }
   $("mkOff").hidden = M.on; $("bForm").hidden = !M.on;
-  $("postBtn").hidden = !M.on;
+  $("postBtn").hidden = !M.on; app.renderPhotos();
   if (M.on) $("sellNote").textContent = "Post it on ListHawk, or copy the text for any other site. ListHawk never posts to other sites for you.";
   for (const ul of document.querySelectorAll(".safe-tips")) ul.replaceChildren(...SAFE_TIPS.map(t => h("li", {text: t})));
   $("pRules").replaceChildren(h("b", {text: "The ListHawk rules, in short"}), h("ul", {cls: "tips"}, RULES_SHORT.map(t => h("li", {text: t}))));
@@ -149,6 +152,10 @@ function setupBrowse() {
   const draw = () => $("bCats").replaceChildren(...cats.map(c => h("button", {type: "button", cls: "chip", role: "radio",
     "aria-checked": String(browseState.cat === c.id), on: {click: () => { browseState.cat = c.id; draw(); search(); }}}, `${c.icon} ${c.label}`)));
   draw();
+  const kinds = [{id: "", label: "Everything", icon: ""}, {id: "sell", label: "Buy", icon: ""}, {id: "rent", label: "Rent", icon: ""}, {id: "want", label: "Wanted", icon: ""}];
+  const drawKinds = () => $("bKinds").replaceChildren(...kinds.map(c => h("button", {type: "button", cls: "chip", role: "radio",
+    "aria-checked": String(browseState.kind === c.id), on: {click: () => { browseState.kind = c.id; drawKinds(); search(); }}}, c.label)));
+  drawKinds();
   $("bForm").addEventListener("submit", e => { e.preventDefault(); search(); });
   $("bMore").addEventListener("click", () => search(true));
 }
@@ -157,7 +164,7 @@ export function renderBrowse() {
   if (!M || !M.on) return;
   if (!$("bCity").value) $("bCity").value = browseState.city || app.state.settings.city || "";
   if ($("bCity").value && !$("bList").childElementCount) search();
-  else if (!$("bCity").value) $("bList").replaceChildren(h("div", {cls: "empty"}, h("span", {"aria-hidden": "true", text: "📍"}), "Type your city to see what's for sale near you."));
+  else if (!$("bCity").value) $("bList").replaceChildren(h("div", {cls: "empty"}, h("span", {"aria-hidden": "true", text: "📍"}), "Type your city to see what's near you."));
 }
 
 async function search(more = false) {
@@ -167,25 +174,25 @@ async function search(more = false) {
   browseState = {...browseState, city, q: $("bQ").value.trim()};
   if (!more) { browseState.next = null; $("bList").replaceChildren(h("p", {cls: "muted pad", text: "Looking…"})); }
   try {
-    const r = await M.browse({city, q: browseState.q, cat: browseState.cat, before: more ? browseState.next : null});
+    const r = await M.browse({city, q: browseState.q, cat: browseState.cat, kind: browseState.kind, before: more ? browseState.next : null});
     const cards = r.listings.map(resultCard);
     const feat = !more && r.featured && r.featured.length ? [h("div", {cls: "featured-strip"},
       h("p", {cls: "small muted", text: "Featured · sellers paid to show these first"}), ...r.featured.map(resultCard))] : [];
     if (more) $("bList").append(...cards);
     else $("bList").replaceChildren(...feat, ...(cards.length ? cards : [h("div", {cls: "empty"}, h("span", {"aria-hidden": "true", text: "🔎"}),
-      `Nothing ${browseState.q ? "matching that " : ""}in ${city} yet. Try another word, or be the first to post on the Sell tab.`)]));
+      `Nothing ${browseState.q ? "matching that " : ""}in ${city} yet. Try another word, or be the first to post on the Sell / Rent tab.`)]));
     browseState.next = r.next; $("bMore").hidden = !r.next;
   } catch (e) { $("bList").replaceChildren(h("div", {cls: "empty", text: e.message})); }
 }
 
 function resultCard(l) {
   const cat = categoryOf(l.category);
-  const price = formatPrice(l.price, l.currency, l.category);
+  const price = priceLabel(l), tags = kindTags(l), first = M.photoUrl((l.photos || [])[0] || "");
   return h("button", {type: "button", cls: "result", on: {click: () => openListing(l.id, l)}},
-    h("span", {cls: "ico", "aria-hidden": "true", text: cat.icon}),
+    first ? h("img", {cls: "thumb", src: first, alt: "", loading: "lazy"}) : h("span", {cls: "ico", "aria-hidden": "true", text: cat.icon}),
     h("span", {}, h("b", {text: l.title}), price ? h("span", {cls: "price", text: price}) : null,
       h("span", {cls: "sub", text: [l.area, ago(l.created)].filter(Boolean).join(" · ")}),
-      l.featured || (l.seller && l.seller.pro) ? h("span", {cls: "chips-row"},
+      tags.length || l.featured || (l.seller && l.seller.pro) ? h("span", {cls: "chips-row"}, tags.map(t => h("span", {cls: "tag kind", text: t})),
         l.featured ? h("span", {cls: "tag paid", text: "Featured"}) : null,
         l.seller && l.seller.pro ? h("span", {cls: "tag pro", text: "Pro seller"}) : null) : null));
 }
@@ -199,12 +206,28 @@ export async function openShop(id) {
     $("shopHead").replaceChildren(h("h1", {text: `${d.shop.nickname}'s listings`}),
       h("p", {cls: "muted small"}, h("span", {cls: "tag pro", text: "Pro seller"}), ` ${d.shop.city ? d.shop.city + " · " : ""}on ListHawk since ${new Date(d.shop.since).toLocaleDateString()}`),
       h("button", {type: "button", cls: "btn ghost", on: {click: () => copyShop(id)}}, "Copy this shop's link"));
-    $("shopList").replaceChildren(...(d.listings.length ? d.listings.map(resultCard) : [h("div", {cls: "empty", text: "Nothing for sale right now."})]));
+    $("shopList").replaceChildren(...(d.listings.length ? d.listings.map(resultCard) : [h("div", {cls: "empty", text: "Nothing here right now."})]));
   } catch (e) { $("shopHead").replaceChildren(h("div", {cls: "empty", text: e.message})); }
 }
 const shopLink = id => `${location.origin}${location.pathname}${demo ? "?demo=1" : ""}#shop=${id}`;
 async function copyShop(id) {
   try { await navigator.clipboard.writeText(shopLink(id)); toast("Shop link copied."); } catch { toast(shopLink(id)); }
+}
+
+// A video is loaded only when someone taps Play, to save their data.
+let playing = "";
+function videoBox(path) {
+  const box = h("div", {cls: "video"});
+  box.append(h("button", {type: "button", cls: "btn ghost", on: {click: async e => {
+    e.target.disabled = true; e.target.textContent = "Loading…";
+    try {
+      const url = URL.createObjectURL(await M.video(path));
+      if (playing) URL.revokeObjectURL(playing); playing = url;
+      const v = h("video", {src: url, controls: true, playsinline: true, "aria-label": "Video of the item"}); v.muted = true;
+      box.replaceChildren(v); v.play().catch(() => {});
+    } catch (err) { toast(err.message); e.target.disabled = false; e.target.textContent = "▶ Play the video"; }
+  }}}, "▶ Play the video"));
+  return box;
 }
 
 // ---------- One listing ----------
@@ -217,19 +240,20 @@ export async function openListing(id, preview) {
 }
 
 function drawListing(l) {
-  $("lvCard").replaceChildren(app.listingCard({...l, showContact: true}, {showContact: true}),
+  $("lvCard").replaceChildren(...[app.listingCard({...l, showContact: true}, {showContact: true, video: l.video ? videoBox(l.video) : null, photos: (l.photos || []).map(p => M.photoUrl(p)).filter(Boolean)}),
     h("p", {cls: "muted small pad"}, l.featured ? h("span", {cls: "tag paid", text: "Featured"}) : null, l.featured ? " " : null,
       l.seller.pro ? h("span", {cls: "tag pro", text: "Pro seller"}) : null, l.seller.pro ? " " : null,
-      `Posted by ${l.seller.nickname} · ${ago(l.created)}${l.status === "sold" ? " · Sold" : ""}`),
-    l.seller.shop ? h("button", {type: "button", cls: "btn text", on: {click: () => openShop(l.seller.shop)}}, `See all from ${l.seller.nickname}`) : null);
-  const check = safetyCheck(`${l.title}\n${l.details}`, {});
+      `Posted by ${l.seller.nickname} · ${ago(l.created)}${l.status === "sold" ? " · " + DONE[kindOf(l)] : ""}`),
+    l.seller.shop ? h("button", {type: "button", cls: "btn text", on: {click: () => openShop(l.seller.shop)}}, `See all from ${l.seller.nickname}`) : null].filter(Boolean));
+  const check = safetyCheck(`${l.title}\n${l.details}`, {rent: kindOf(l) === "rent"});
   $("lvFlags").replaceChildren(...(check.flags.filter(f => f.level !== "low").length ? [h("div", {cls: "risk " + check.level},
     h("h2", {text: check.level === "high" ? "Be very careful with this one" : "A few things to check"}),
     check.flags.filter(f => f.level !== "low").map(f => h("div", {cls: "flag"}, h("b", {text: f.label}), h("span", {cls: "small", text: f.why}))))] : []));
   const acts = $("lvActions");
   if (l.mine) { acts.replaceChildren(h("p", {text: "This is your listing. Manage it under Mine."}), h("button", {type: "button", cls: "btn ghost", on: {click: () => app.go("mine")}}, "Go to Mine")); return; }
-  const ta = h("textarea", {rows: "3", maxlength: "1000", "aria-label": "Message to the seller"});
-  ta.value = "Hi, is this still available?";
+  const ta = h("textarea", {rows: "3", maxlength: "1000", "aria-label": "Your message"});
+  const kind = kindOf(l);
+  ta.value = kind === "want" ? "Hi, I have this. Do you still need it?" : kind === "rent" ? "Hi, is this free to rent? I need it from … until …" : "Hi, is this still available?";
   const area = h("div");
   const text = ta.value;
   const doSend = async () => {
@@ -237,17 +261,17 @@ function drawListing(l) {
     catch (e) { toast(e.message); }
   };
   const send = h("button", {type: "button", cls: "btn", on: {click: async () => {
-    if (!(await needAccount(doSend, "Sign in to message the seller.", area))) return;
+    if (!(await needAccount(doSend, "Sign in to send your message.", area))) return;
     doSend();
-  }}}, "Message the seller");
+  }}}, kind === "want" ? "Offer mine" : kind === "rent" ? "Ask to rent it" : "Message the seller");
   const save = h("button", {type: "button", cls: "btn ghost", on: {click: () => {
-    app.addToShortlist({title: l.title, price: l.price == null ? "" : String(l.price), currency: l.currency,
-      link: `${location.origin}${location.pathname}#listing=${l.id}`, notes: l.area ? `Pickup: ${l.area}, ${l.city}` : l.city});
+    app.addToShortlist({title: l.title, price: kind === "rent" || l.price == null ? "" : String(l.price), currency: l.currency,
+      link: `${location.origin}${location.pathname}#listing=${l.id}`, notes: (kind === "rent" ? `Rent: ${priceLabel(l)}\n` : "") + (l.area ? `Pickup: ${l.area}, ${l.city}` : l.city)});
     toast("Saved to your shortlist.");
   }}}, "Save to shortlist");
   const reportBox = h("div");
   const report = h("button", {type: "button", cls: "btn text", on: {click: () => reportForm(reportBox, "listing", l.id)}}, "Report this listing");
-  acts.replaceChildren(l.status === "sold" ? h("p", {cls: "muted", text: "The seller marked this as sold."}) : h("div", {},
+  acts.replaceChildren(l.status === "sold" ? h("p", {cls: "muted", text: kind === "rent" ? "Someone is renting this now." : kind === "want" ? "They found what they needed." : "The seller marked this as sold."}) : h("div", {},
     h("label", {text: "Your message"}), ta, h("p", {cls: "hint", text: "Phone numbers and emails are hidden, for both of you."}), send, area), save, report, reportBox);
 }
 
@@ -276,9 +300,9 @@ export async function renderInbox() {
     $("inboxDot").hidden = true;
     $("threadList").replaceChildren(...(threads.length ? threads.map(t => h("button", {type: "button", cls: "result", on: {click: () => openThread(t.id)}},
       h("span", {cls: "ico", "aria-hidden": "true", text: t.role === "selling" ? "🏷️" : "🛍️"}),
-      h("span", {}, h("b", {text: t.title}), h("span", {cls: "sub", text: `${t.role === "selling" ? "Buyer" : "Seller"}: ${t.with} · ${ago(t.updated)}`}),
+      h("span", {}, h("b", {text: t.title}), h("span", {cls: "sub", text: `${who(t.kind, t.role)}: ${t.with} · ${ago(t.updated)}`}),
         h("span", {cls: "sub", text: (t.lastFromMe ? "You: " : "") + t.last.slice(0, 80)})))) :
-      [h("div", {cls: "empty"}, h("span", {"aria-hidden": "true", text: "💬"}), "No messages yet. Message a seller from any listing.")]));
+      [h("div", {cls: "empty"}, h("span", {"aria-hidden": "true", text: "💬"}), "No messages yet. Write to someone from any listing.")]));
   } catch (e) { $("threadList").replaceChildren(h("div", {cls: "empty", text: e.message})); }
 }
 
@@ -324,7 +348,8 @@ export function stopPolling() { clearInterval(pollTimer); pollTimer = null; }
 function drawThread(d) {
   currentThread = d.thread;
   $("tTitle").textContent = d.thread.title;
-  $("tWith").textContent = `${d.thread.role === "selling" ? "Buyer" : "Seller"}: ${d.thread.with}`;
+  $("tWith").textContent = `${who(d.thread.kind, d.thread.role)}: ${d.thread.with}`;
+  drawThreadTools(d.thread);
   const box = $("msgList");
   const atEnd = box.childElementCount === 0 || window.innerHeight + window.scrollY >= document.body.scrollHeight - 80;
   box.replaceChildren(...d.messages.map(m => {
@@ -336,6 +361,41 @@ function drawThread(d) {
         !m.mine && !m.hidden ? h("button", {type: "button", on: {click: () => reportForm(repBox, "message", m.id)}}, "Report") : null), repBox);
   }));
   if (atEnd) window.scrollTo(0, document.body.scrollHeight);
+}
+
+// Two free helpers under a conversation: give the other person your number if you want to, and a reminder for the day the rent ends.
+let toolsFor = "";
+function drawThreadTools(t) {
+  const key = `${t.id}|${t.canShare}`;
+  if (toolsFor === key && $("threadTools").childElementCount) return; // don't wipe what someone is typing when messages refresh
+  toolsFor = key;
+  const parts = [];
+  if (t.canShare) {
+    const box = h("details", {cls: "card"}, h("summary", {text: "Share my phone number"}));
+    const inp = h("input", {type: "tel", inputmode: "tel", maxlength: "20", autocomplete: "tel", "aria-label": "My phone number", placeholder: "Your phone number"});
+    const btn = h("button", {type: "button", cls: "btn"});
+    twoTap(btn, `Send it to ${t.with}`, "Tap again to send your number", async () => {
+      try { drawThread(await M.sharePhone(t.id, inp.value)); inp.value = ""; box.open = false; toast("Your number is sent."); } catch (e) { toast(e.message); }
+    });
+    box.append(h("p", {cls: "muted small", text: `Only ${t.with} sees it, and you can't take it back. Share it when you're ready to fix the details yourselves.`}), inp, h("div", {cls: "actions"}, btn));
+    parts.push(box);
+  }
+  if (t.kind === "rent") {
+    const links = h("div", {cls: "actions"});
+    const inp = h("input", {type: "date", min: localDay(), "aria-label": "The day the rent ends"});
+    const mine = t.role === "selling";
+    inp.addEventListener("change", () => {
+      if (!goodDate(inp.value)) { links.replaceChildren(); return; }
+      const r = reminder(t.title, inp.value, mine);
+      links.replaceChildren(
+        h("a", {cls: "btn", href: r.google, target: "_blank", rel: "noopener noreferrer"}, "Add to Google Calendar"),
+        h("button", {type: "button", cls: "btn ghost", on: {click: () => { download("rent-ends.ics", r.ics, "text/calendar"); toast("Open the file to add it to your calendar."); }}}, "Add to my phone's calendar"),
+        h("a", {cls: "btn ghost", href: r.whatsapp, target: "_blank", rel: "noopener noreferrer"}, "Write a WhatsApp reminder"));
+    });
+    parts.push(h("details", {cls: "card"}, h("summary", {text: "Remind me when the rent ends"}),
+      h("p", {cls: "muted small", text: "Pick the day you two agreed on. The reminder goes into your own calendar, free. WhatsApp opens with the words ready, and you choose who gets it."}), inp, links));
+  }
+  $("threadTools").replaceChildren(...parts);
 }
 
 // ---------- Mine: account, posted listings, owner's queue ----------
@@ -424,14 +484,17 @@ function sellFaster(l, box) {
   const plan = me && me.plan;
   const opt = (kind, what) => { const i = item(kind);
     return h("button", {type: "button", cls: "opt", on: {click: () => buy(kind, l.id)}}, h("b", {text: `${i.label} · ${rupees(i.inr)}`}), h("span", {cls: "small muted", text: what})); };
-  box.replaceChildren(
-    plan && plan.pro && plan.boostsLeft > 0 ? h("button", {type: "button", cls: "opt", on: {click: async () => {
+  const rent = kindOf(l) === "rent" && !(plan && plan.pro), on = l.status === "active";
+  box.replaceChildren(...[
+    rent && item("rent90") ? opt("rent90", "Adds 90 days to your rent listing. You keep all of the rent.") : null,
+    rent && item("rent365") ? opt("rent365", "Adds a year. You keep all of the rent.") : null,
+    on && plan && plan.pro && plan.boostsLeft > 0 ? h("button", {type: "button", cls: "opt", on: {click: async () => {
       try { const r = await M.proBoost(l.id); toast(`Moved to the top. ${r.boostsLeft} Pro boosts left this month.`); await loadMe(); renderPro(); renderMyPosted(); }
       catch (e) { toast(e.message); } }}}, h("b", {text: `Use a Pro boost (${plan.boostsLeft} left)`}), h("span", {cls: "small muted", text: "Moves it to the top of the newest listings, free with Pro."})) : null,
-    opt("boost", "Moves it to the top of the newest listings in your city, once."),
-    opt("feature7", "Shown above other listings in your city, marked Featured, for 7 days."),
-    opt("feature30", "Same, for 30 days."),
-    h("p", {cls: "muted small", text: "Prices include taxes. If your listing is removed for breaking the rules, the payment isn't refunded."}));
+    on && opt("boost", "Moves it to the top of the newest listings in your city, once."),
+    on && opt("feature7", "Shown above other listings in your city, marked Featured, for 7 days."),
+    on && opt("feature30", "Same, for 30 days."),
+    h("p", {cls: "muted small", text: "Prices include taxes. If your listing is removed for breaking the rules, the payment isn't refunded."})].filter(Boolean));
   box.hidden = false;
 }
 
@@ -439,10 +502,11 @@ async function renderMyPosted() {
   const box = $("mkMine");
   try {
     const {listings} = await M.myListings();
-    if (!listings.length) { box.replaceChildren(h("div", {cls: "empty card"}, h("span", {"aria-hidden": "true", text: "🏷️"}), "Nothing posted on ListHawk yet. Write a listing on the Sell tab and tap Post on ListHawk.")); return; }
+    if (!listings.length) { box.replaceChildren(h("div", {cls: "empty card"}, h("span", {"aria-hidden": "true", text: "🏷️"}), "Nothing posted on ListHawk yet. Write a listing on the Sell / Rent tab and tap Post on ListHawk.")); return; }
     box.replaceChildren(...listings.map(l => {
-      const price = formatPrice(l.price, l.currency, l.category);
-      const label = {active: "On ListHawk", sold: "Sold", hidden: "Being checked", expired: "Ended"}[l.status] || l.status;
+      const price = priceLabel(l), kind = kindOf(l), done = DONE[kind];
+      const payToKeep = kind === "rent" && plans && plans.on && !(me && me.plan && me.plan.pro);
+      const label = {active: kind === "rent" ? "For rent" : kind === "want" ? "Wanted" : "On ListHawk", sold: done, hidden: "Being checked", expired: "Ended"}[l.status] || l.status;
       const daysLeft = Math.ceil((l.expires - Date.now()) / 86400000);
       const del = h("button", {type: "button", cls: "del"});
       twoTap(del, "Delete", "Tap again", async () => { try { await M.remove(l.id); toast("Deleted from ListHawk."); renderMyPosted(); } catch (e) { toast(e.message); } });
@@ -456,11 +520,11 @@ async function renderMyPosted() {
         l.stats ? h("div", {cls: "small muted", text: `👁 ${l.stats.views} view${l.stats.views === 1 ? "" : "s"} · 💬 ${l.stats.chats} chat${l.stats.chats === 1 ? "" : "s"}`}) : null,
         fasterBox,
         h("div", {cls: "tools"},
-          l.status === "active" && plans && plans.on ? h("button", {type: "button", cls: "faster", on: {click: () => sellFaster(l, fasterBox)}}, "Sell faster") : null,
+          l.status === "active" && plans && plans.on ? h("button", {type: "button", cls: "faster", on: {click: () => sellFaster(l, fasterBox)}}, kind === "rent" ? "Keep it up longer" : "Get seen faster") : null,
           l.status === "active" ? h("button", {type: "button", on: {click: () => openListing(l.id, l)}}, "View") : null,
-          l.status === "active" ? h("button", {type: "button", on: {click: () => act({status: "sold"})}}, "Mark sold") : null,
-          l.status === "sold" ? h("button", {type: "button", on: {click: () => act({status: "active"})}}, "Mark for sale") : null,
-          (l.status === "expired" || (l.status === "active" && daysLeft <= 5)) ? h("button", {type: "button", on: {click: () => act({renew: true})}}, "Renew 30 days") : null,
+          l.status === "active" ? h("button", {type: "button", on: {click: () => act({status: "sold"})}}, `Mark ${done.toLowerCase()}`) : null,
+          l.status === "sold" ? h("button", {type: "button", on: {click: () => act({status: "active"})}}, kind === "rent" ? "It's back: show it again" : "Show it again") : null,
+          (l.status === "expired" || (l.status === "active" && daysLeft <= 5)) ? h("button", {type: "button", on: {click: () => payToKeep ? sellFaster(l, fasterBox) : act({renew: true})}}, payToKeep ? "Keep it up" : "Renew 30 days") : null,
           del));
     }));
   } catch (e) { box.replaceChildren(h("div", {cls: "empty", text: e.message})); }
@@ -476,7 +540,7 @@ async function renderQueue() {
       return h("div", {cls: "queue-item"},
         h("b", {text: `${it.type} · ${REASONS.find(r => r[0] === it.reason)?.[1] || it.reason} · ${it.reports} report${it.reports > 1 ? "s" : ""}`}),
         h("div", {cls: "small " + (overdue ? "warnline" : "muted"), text: `First reported ${ago(it.first)}. Decide by ${new Date(it.due).toLocaleDateString()}. Now: ${it.status}.`}),
-        h("pre", {text: it.preview}), it.notes ? h("div", {cls: "small muted", text: "Notes: " + it.notes}) : null,
+        h("pre", {text: it.preview}), it.photos && it.photos.length ? h("div", {cls: "photos"}, it.photos.map((p, i) => h("img", {src: M.photoUrl(p), alt: `Photo ${i + 1}`}))) : null, it.video ? videoBox(it.video) : null, it.notes ? h("div", {cls: "small muted", text: "Notes: " + it.notes}) : null,
         h("div", {cls: "tools"},
           h("button", {type: "button", cls: "del", on: {click: () => act("remove")}}, "Remove"),
           h("button", {type: "button", on: {click: () => act("dismiss")}}, "Keep it up"),
@@ -489,14 +553,19 @@ async function renderQueue() {
 }
 
 // ---------- posting from the Sell tab ----------
-export async function postDraft(draft, onPosted) {
-  const ok = await needAccount(() => postDraft(draft, onPosted), "Sign in to post your listing on ListHawk.");
+export async function postDraft(draft, photos, video, onPosted) {
+  const ok = await needAccount(() => postDraft(draft, photos, video, onPosted), "Sign in to post your listing on ListHawk.");
   if (!ok) return;
   if (!String(draft.city || "").trim()) { toast("Add your city so nearby buyers find it."); $("fCity").focus(); return; }
   try {
     const r = await M.post({title: draft.title, details: draft.details, price: draft.price, currency: draft.currency, category: draft.category,
-      condition: draft.condition, city: draft.city, area: draft.area, payments: draft.payments, offers: draft.offers, ships: draft.ships});
-    toast("Posted. It's live on ListHawk for 30 days.");
+      condition: draft.condition, city: draft.city, area: draft.area, payments: draft.payments, offers: draft.offers, ships: draft.ships,
+      kind: draft.kind, rates: draft.rates, after: draft.after, soon: draft.soon});
+    let failed = 0;
+    for (const p of photos) { try { await M.addPhoto(r.id, p.split(",")[1]); } catch { failed++; } }
+    let why = failed ? "a photo didn't go up." : "";
+    if (video) { try { await M.addVideo(r.id, video); } catch (e) { why = "the video didn't go up: " + e.message; } }
+    toast(why ? "Posted, but " + why : "Posted. It's live on ListHawk for 30 days.");
     onPosted(r.id);
   } catch (e) { toast(e.message); }
 }

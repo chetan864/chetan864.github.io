@@ -38,8 +38,8 @@ export function ago(ts, now = Date.now()) {
   return d === 1 ? "yesterday" : `${d} days ago`;
 }
 
-export function download(name, text) {
-  const blob = new Blob([text], {type: "application/json"});
+export function download(name, text, type = "application/json") {
+  const blob = new Blob([text], {type});
   const a = h("a", {href: URL.createObjectURL(blob), download: name});
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
@@ -57,4 +57,57 @@ export function twoTap(btn, label, armedLabel, onConfirm) {
     clearTimeout(timer); btn.classList.remove("armed"); btn.textContent = label;
     await onConfirm();
   });
+}
+
+// Makes a photo small and saves it afresh as a JPEG, which also drops hidden details such as where it was taken.
+export async function shrinkPhoto(file) {
+  if (!file || !/^image\//.test(file.type)) throw new Error("Pick a photo.");
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image(); img.src = url;
+    try { await img.decode(); } catch { throw new Error("That photo can't be opened. Try a JPG or PNG."); }
+    for (const [side, q] of [[1000, .75], [900, .6], [700, .55], [500, .5]]) {
+      const k = Math.min(1, side / Math.max(img.naturalWidth, img.naturalHeight));
+      const c = document.createElement("canvas");
+      c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k));
+      const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+      const data = c.toDataURL("image/jpeg", q);
+      if (data.length < 280000) return data;
+    }
+    throw new Error("That photo is too big.");
+  } finally { URL.revokeObjectURL(url); }
+}
+
+export const VIDEO_SECONDS = 10;
+const VIDEO_TYPES = ["video/mp4;codecs=avc1.42E01E", "video/mp4", "video/webm;codecs=vp8", "video/webm"];
+export const canShrinkVideo = () => typeof MediaRecorder !== "undefined" && !!HTMLCanvasElement.prototype.captureStream && VIDEO_TYPES.some(t => MediaRecorder.isTypeSupported(t));
+
+// Records the first ten seconds afresh, small and without sound. That also drops hidden details such as where it was filmed.
+export async function shrinkVideo(file, onProgress = () => {}) {
+  if (!file || !/^video\//.test(file.type)) throw new Error("Pick a video.");
+  const url = URL.createObjectURL(file), v = document.createElement("video");
+  let timer = 0, stream;
+  try {
+    v.muted = true; v.playsInline = true; v.src = url;
+    await new Promise((ok, no) => { v.onloadeddata = ok; v.onerror = () => no(new Error("That video can't be opened. Try an MP4."));
+      setTimeout(() => no(new Error("That video can't be opened. Try an MP4.")), 20000); });
+    const k = Math.min(1, 640 / Math.max(v.videoWidth, v.videoHeight)), c = document.createElement("canvas");
+    c.width = Math.max(2, Math.round(v.videoWidth * k / 2) * 2); c.height = Math.max(2, Math.round(v.videoHeight * k / 2) * 2);
+    const x = c.getContext("2d"); x.drawImage(v, 0, 0, c.width, c.height);
+    let poster = "";
+    stream = c.captureStream(24);
+    const parts = [], rec = new MediaRecorder(stream, {mimeType: VIDEO_TYPES.find(t => MediaRecorder.isTypeSupported(t)), videoBitsPerSecond: 800000});
+    rec.ondataavailable = e => { if (e.data.size) parts.push(e.data); };
+    const ended = new Promise((ok, no) => { rec.onstop = ok; rec.onerror = () => no(new Error("That video couldn't be made smaller.")); });
+    rec.start(); await v.play();
+    await new Promise(ok => { const t0 = performance.now(); timer = setInterval(() => {
+      x.drawImage(v, 0, 0, c.width, c.height); if (!poster && v.currentTime > .4) poster = c.toDataURL("image/jpeg", .7); onProgress(Math.min(1, v.currentTime / Math.min(VIDEO_SECONDS, v.duration || VIDEO_SECONDS)));
+      if (v.ended || v.currentTime >= VIDEO_SECONDS || performance.now() - t0 > (VIDEO_SECONDS + 5) * 1000) ok(); }, 1000 / 24); });
+    clearInterval(timer); v.pause(); rec.stop(); await ended;
+    const blob = new Blob(parts, {type: rec.mimeType.split(";")[0]});
+    if (!blob.size) throw new Error("That video couldn't be made smaller.");
+    if (blob.size > 1270000) throw new Error("That video is still too big. Try a shorter one, with less movement.");
+    const b64 = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1]); r.onerror = no; r.readAsDataURL(blob); });
+    return {url: URL.createObjectURL(blob), data: b64, poster};
+  } finally { clearInterval(timer); if (stream) stream.getTracks().forEach(t => t.stop()); v.removeAttribute("src"); URL.revokeObjectURL(url); }
 }

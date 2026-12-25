@@ -1,5 +1,5 @@
 -- ListHawk marketplace database (Cloudflare D1, which is SQLite).
--- Keeps as little as it can: no email, no Google name, no photo, no phone number.
+-- Keeps as little as it can: no email, no Google name or picture. A phone number only inside a message, if the person chose to share it.
 
 CREATE TABLE IF NOT EXISTS users (
   id TEXT PRIMARY KEY,            -- HMAC of the Google account id, never the id itself
@@ -33,6 +33,10 @@ CREATE TABLE IF NOT EXISTS listings (
   payments TEXT NOT NULL DEFAULT '[]',
   offers INTEGER NOT NULL DEFAULT 0,
   ships INTEGER NOT NULL DEFAULT 0,
+  kind TEXT NOT NULL DEFAULT 'sell',         -- sell, rent, want
+  rates TEXT NOT NULL DEFAULT '{}',          -- rent for a day, a month, a year
+  after_rent TEXT NOT NULL DEFAULT '',       -- back, buy, keep: what the owner has in mind at the end
+  soon TEXT NOT NULL DEFAULT '',             -- week, now
   status TEXT NOT NULL DEFAULT 'active', -- active, sold, hidden (waiting for review), removed, expired
   created INTEGER NOT NULL,
   updated INTEGER NOT NULL,
@@ -44,10 +48,35 @@ CREATE TABLE IF NOT EXISTS listings (
 CREATE INDEX IF NOT EXISTS listings_city ON listings (city_key, status, sort_at);
 CREATE INDEX IF NOT EXISTS listings_user ON listings (user_id);
 
+-- Up to three small photos for each listing, as base64 JPEG. Deleted with the listing.
+CREATE TABLE IF NOT EXISTS photos (
+  id TEXT PRIMARY KEY,
+  listing_id TEXT NOT NULL,
+  user_id TEXT NOT NULL,
+  pos INTEGER NOT NULL,
+  size INTEGER NOT NULL,
+  data TEXT NOT NULL,
+  created INTEGER NOT NULL
+);
+-- One short video, without sound, for something people rent out. Base64 MP4 or WebM. Deleted with the listing.
+CREATE TABLE IF NOT EXISTS videos (
+  id TEXT PRIMARY KEY,
+  listing_id TEXT NOT NULL UNIQUE,
+  user_id TEXT NOT NULL,
+  type TEXT NOT NULL,
+  size INTEGER NOT NULL,
+  data TEXT NOT NULL,
+  created INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS videos_user ON videos (user_id, created);
+CREATE INDEX IF NOT EXISTS photos_listing ON photos (listing_id, pos);
+CREATE INDEX IF NOT EXISTS photos_user ON photos (user_id, created);
+
 CREATE TABLE IF NOT EXISTS threads (
   id TEXT PRIMARY KEY,
   listing_id TEXT NOT NULL,
   listing_title TEXT NOT NULL,
+  listing_kind TEXT NOT NULL DEFAULT 'sell',
   buyer_id TEXT NOT NULL,
   seller_id TEXT NOT NULL,
   created INTEGER NOT NULL,
@@ -63,6 +92,7 @@ CREATE TABLE IF NOT EXISTS messages (
   sender_id TEXT NOT NULL,
   body TEXT NOT NULL,
   created INTEGER NOT NULL,
+  phone INTEGER NOT NULL DEFAULT 0,   -- 1 when the person chose to share their own number
   hidden INTEGER NOT NULL DEFAULT 0   -- 1 while a report is checked, or after removal
 );
 CREATE INDEX IF NOT EXISTS messages_thread ON messages (thread_id, created);
@@ -117,7 +147,7 @@ CREATE TABLE IF NOT EXISTS settings (
 CREATE TABLE IF NOT EXISTS purchases (
   id TEXT PRIMARY KEY,            -- Paddle transaction id
   user_id TEXT NOT NULL,
-  kind TEXT NOT NULL,             -- boost, feature7, feature30, pro_month, pro_year
+  kind TEXT NOT NULL,             -- boost, feature7, feature30, rent90, rent365, pro_month, pro_year
   listing_id TEXT NOT NULL DEFAULT '',
   created INTEGER NOT NULL,
   applied INTEGER NOT NULL DEFAULT 0  -- 0 means paid but not applied (listing gone): refund it from Paddle

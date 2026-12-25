@@ -1,10 +1,10 @@
 // ListHawk page logic. All text is put on the page with textContent, never as HTML,
 // so a pasted, shared or posted listing can't run code here.
-import {VERSION, CATEGORIES, CONDITIONS, PAYMENTS, CURRENCIES, STATUSES, SAFE_TIPS, categoryOf, formatPrice,
-  buildListing, listingText, quality, safetyCheck, parsePasted, safeLink, encodeShare, decodeShare, newId, hide} from "./core.js?b=031";
-import {load, save, sync, deleteAll, exportJson} from "./store.js?b=031";
-import {$, h, toast, copy, download, twoTap} from "./ui.js?b=020";
-import {initMarket, marketOn, updateTop, openShop, renderBrowse, renderInbox, renderAccount, openListing, postDraft, stopPolling, signOutLocal} from "./market.js?b=031";
+import {KINDS, AFTER, SOON, kindOf, priceLabel, kindTags, VERSION, CATEGORIES, CONDITIONS, PAYMENTS, CURRENCIES, STATUSES, SAFE_TIPS, categoryOf, formatPrice,
+  buildListing, listingText, quality, safetyCheck, parsePasted, safeLink, encodeShare, decodeShare, newId, hide} from "./core.js?b=040";
+import {load, save, sync, deleteAll, exportJson} from "./store.js?b=040";
+import {$, h, toast, copy, download, twoTap, shrinkPhoto, shrinkVideo, canShrinkVideo} from "./ui.js?b=040";
+import {initMarket, marketOn, updateTop, openShop, renderBrowse, renderInbox, renderAccount, openListing, postDraft, stopPolling, signOutLocal} from "./market.js?b=040";
 
 let state = load();
 const persist = () => { if (!save(state)) toast("Couldn't save. Your browser may be blocking storage."); };
@@ -45,23 +45,28 @@ for (const b of document.querySelectorAll("[data-open]")) b.addEventListener("cl
 function listingCard(l, opts = {}) {
   const cat = categoryOf(l.category);
   const {body} = buildListing(l, opts);
-  const price = formatPrice(l.price, l.currency, l.category);
-  const tags = [cat.label];
-  if (l.condition && !["housing", "services", "jobs"].includes(l.category)) tags.push(l.condition);
+  const price = priceLabel(l), want = kindOf(l) === "want";
+  const tags = [...kindTags(l), cat.label];
+  if (!want && l.condition && !["housing", "services", "jobs"].includes(l.category)) tags.push(l.condition);
   if (price && price !== "Free" && l.offers) tags.push("Open to offers");
-  tags.push(l.ships ? "Can ship" : "Pickup only");
+  if (!want) tags.push(l.ships ? "Can ship" : "Pickup only");
   const title = opts.showContact ? String(l.title || "") : hide(l.title);
   return h("article", {cls: "listing"},
     h("div", {cls: "lh"}, h("div", {cls: "ico", "aria-hidden": "true", text: cat.icon}),
       h("div", {}, h("h3", {text: title.trim() || "Untitled listing"}), price ? h("div", {cls: "price", text: price}) : null)),
+    (opts.photos || []).length ? h("div", {cls: "photos"}, opts.photos.map((src, i) => h("img", {src, alt: `Photo ${i + 1} of ${title.trim() || "the item"}`, loading: "lazy"}))) : null,
+    opts.video || null,
     h("div", {cls: "meta"}, tags.map(t => h("span", {cls: "tag", text: t}))),
     h("div", {cls: "body", text: body}));
 }
 
 // ---------- Sell ----------
 const blank = () => ({id: null, remoteId: null, category: "furniture", title: "", price: "", currency: state.settings.currency, offers: true,
-  condition: "", city: state.settings.city || "", area: "", details: "", payments: ["Cash"], ships: false, showContact: false});
+  condition: "", city: state.settings.city || "", area: "", details: "", payments: ["Cash"], ships: false, showContact: false,
+  kind: "sell", rates: {}, after: "", soon: ""});
 let draft = {...blank(), ...(state.draft || {})};
+let video = null, videoBusy = false;
+let photos = []; // for the listing being written; they stay in this page and go up only when you post
 
 function fillSelect(sel, values, current) {
   sel.replaceChildren(...values.map(v => h("option", {value: v, text: v})));
@@ -75,8 +80,43 @@ function radioChips(container, values, current, onPick, cls = "chip") {
     return b;
   }));
 }
+const KIND_NOTE = {sell: "", rent: "Someone uses it for a while and pays you rent. ListHawk only helps you find each other: you agree on the terms and the payment yourselves.",
+  want: "Ask for something you need, and people who have it can answer."};
+function renderPhotos() {
+  $("photoRow").hidden = !marketOn() || draft.kind === "want";
+  $("photoAdd").hidden = photos.length >= 3;
+  $("photoList").replaceChildren(...photos.map((src, i) => h("div", {cls: "ph"}, h("img", {src, alt: `Photo ${i + 1}`}),
+    h("button", {type: "button", "aria-label": `Remove photo ${i + 1}`, on: {click: () => { photos.splice(i, 1); syncSell(); }}}, "✕"))));
+}
+const dropVideo = () => { if (video) URL.revokeObjectURL(video.url); video = null; };
+function renderVideo() {
+  $("videoRow").hidden = !marketOn() || draft.kind !== "rent" || !canShrinkVideo();
+  $("videoAdd").hidden = !!video || videoBusy;
+  if (videoBusy) return;
+  $("videoBox").replaceChildren(...(video ? [h("video", {src: video.url, poster: video.poster, controls: true, playsinline: true, "aria-label": "Your video"}),
+    h("button", {type: "button", cls: "btn text", on: {click: () => { dropVideo(); syncSell(); }}}, "Remove the video")] : []));
+}
+$("fVideo").addEventListener("change", async () => {
+  const f = $("fVideo").files[0]; $("fVideo").value = "";
+  if (!f || videoBusy) return;
+  videoBusy = true; $("videoAdd").hidden = true;
+  const line = h("p", {cls: "small", role: "status", text: "Making it small. Keep this page open."}), bar = h("b"); $("videoBox").replaceChildren(line, h("div", {cls: "meter"}, bar));
+  try { video = await shrinkVideo(f, p => { bar.style.width = Math.round(p * 100) + "%"; }); } catch (e) { toast(e.message); }
+  videoBusy = false; syncSell();
+});
+$("fPhoto").addEventListener("change", async () => {
+  const files = [...$("fPhoto").files]; $("fPhoto").value = "";
+  if (files.length > 3 - photos.length) toast("A listing has up to 3 photos.");
+  for (const f of files.slice(0, 3 - photos.length)) { try { photos.push(await shrinkPhoto(f)); } catch (e) { toast(e.message); } }
+  syncSell();
+});
 function renderSellControls() {
-  radioChips($("catGrid"), CATEGORIES, draft.category, v => { draft.category = v; syncSell(); }, "cat");
+  const opts = xs => xs.map(x => ({id: x[0], label: x[1], icon: ""}));
+  radioChips($("kindChips"), KINDS, draft.kind, v => { draft.kind = v; if (v === "rent" && draft.category === "free") draft.category = "other"; syncSell(); }, "cat");
+  radioChips($("afterChips"), opts(AFTER), draft.after, v => { draft.after = draft.after === v ? "" : v; syncSell(); });
+  radioChips($("soonChips"), opts(SOON), draft.soon, v => { draft.soon = v; syncSell(); });
+  renderPhotos(); renderVideo();
+  radioChips($("catGrid"), draft.kind === "sell" ? CATEGORIES : CATEGORIES.filter(c => c.id !== "free"), draft.category, v => { draft.category = v; syncSell(); }, "cat");
   radioChips($("condChips"), CONDITIONS, draft.condition, v => { draft.condition = draft.condition === v ? "" : v; syncSell(); });
   $("payChips").replaceChildren(...PAYMENTS.map(p => h("button", {type: "button", cls: "chip", "aria-pressed": String(draft.payments.includes(p)),
     on: {click: () => { draft.payments = draft.payments.includes(p) ? draft.payments.filter(x => x !== p) : [...draft.payments, p]; syncSell(); }}}, p)));
@@ -84,16 +124,26 @@ function renderSellControls() {
 function writeForm() {
   fillSelect($("fCurrency"), CURRENCIES, draft.currency);
   $("fTitle").value = draft.title; $("fPrice").value = draft.price; $("fOffers").checked = draft.offers; $("fCity").value = draft.city || "";
+  for (const [k, id] of [["day", "fDay"], ["month", "fMonth"], ["year", "fYear"]]) $(id).value = draft.rates?.[k] ?? "";
   $("fArea").value = draft.area; $("fDetails").value = draft.details; $("fShips").checked = draft.ships; $("fShow").checked = draft.showContact;
 }
 function readForm() {
   draft.title = $("fTitle").value; draft.price = $("fPrice").value; draft.currency = $("fCurrency").value; draft.city = $("fCity").value;
+  draft.rates = {day: $("fDay").value, month: $("fMonth").value, year: $("fYear").value};
   draft.offers = $("fOffers").checked; draft.area = $("fArea").value; draft.details = $("fDetails").value;
   draft.ships = $("fShips").checked; draft.showContact = $("fShow").checked;
 }
 function syncSell() {
   renderSellControls();
-  $("condRow").hidden = ["housing", "services", "jobs"].includes(draft.category);
+  const kind = kindOf(draft), rent = kind === "rent", want = kind === "want";
+  if (want && draft.category === "free") draft.category = "other";
+  $("kindNote").textContent = KIND_NOTE[kind]; $("kindNote").hidden = !KIND_NOTE[kind];
+  $("rentRow").hidden = $("rentHint").hidden = $("afterRow").hidden = !rent; $("fPrice").hidden = rent;
+  $("priceLabel").textContent = rent ? "Rent" : want ? "What you can pay" : "Price";
+  $("payRow").hidden = $("shipRow").hidden = want;
+  $("fTitle").placeholder = want ? "e.g. A drill for one weekend" : rent ? "e.g. Bosch drill with bits" : "e.g. Wooden study desk, 120 x 60 cm";
+  $("fDetails").placeholder = want ? "What do you need it for, from when, and for how long?" : rent ? "How old is it? Any marks or faults? What comes with it?" : "How old is it? Any marks or faults? Why are you selling?";
+  $("condRow").hidden = want || ["housing", "services", "jobs"].includes(draft.category);
   $("priceRow").hidden = draft.category === "free";
   $("showWarn").hidden = !draft.showContact;
   $("detCount").textContent = draft.details.length ? `${draft.details.length}/1500` : "";
@@ -101,7 +151,7 @@ function syncSell() {
   $("qBar").style.width = q.score + "%";
   $("qLabel").textContent = q.score >= 80 ? "Looks great" : q.score >= 50 ? "Almost there" : "Getting started";
   $("qTips").replaceChildren(...q.tips.slice(0, 3).map(t => h("li", {text: t})));
-  $("preview").replaceChildren(listingCard(draft, {showContact: draft.showContact}));
+  $("preview").replaceChildren(listingCard(draft, {showContact: draft.showContact, photos: want ? [] : photos}));
   $("saveBtn").textContent = draft.id ? "Update my saved copy" : "Save to my listings";
   $("postBtn").textContent = draft.remoteId ? "Post again as a new listing" : "Post on ListHawk";
   state.draft = draft; persist();
@@ -136,9 +186,10 @@ $("postBtn").addEventListener("click", () => {
   readForm();
   if (draft.title.trim().length < 4) { toast("Add a title first."); go("sell"); $("fTitle").focus(); return; }
   if (draft.city) { state.settings.city = draft.city; persist(); }
-  postDraft({...draft}, remoteId => { saveLocal({remoteId}); go("mine"); });
+  if (videoBusy) { toast("The video is still being made small. Wait a few seconds."); return; }
+  postDraft({...draft}, kindOf(draft) === "want" ? [] : [...photos], kindOf(draft) === "rent" && video ? video.data : "", remoteId => { photos = []; dropVideo(); saveLocal({remoteId}); go("mine"); });
 });
-$("newBtn").addEventListener("click", () => { draft = blank(); writeForm(); syncSell(); $("fTitle").focus(); });
+$("newBtn").addEventListener("click", () => { draft = blank(); photos = []; dropVideo(); writeForm(); syncSell(); $("fTitle").focus(); });
 
 // ---------- Shortlist ----------
 $("wPaste").addEventListener("input", () => {
@@ -224,6 +275,7 @@ $("sCheck").addEventListener("click", runCheck);
 $("sClear").addEventListener("click", () => { for (const id of ["sText", "sPrice", "sUsual"]) $(id).value = ""; $("sResult").replaceChildren(); });
 
 // ---------- Mine ----------
+const DONE_WORD = {sell: "Sold", rent: "Rented", want: "Found"};
 function renderMine() {
   renderAccount();
   if (!state.listings.length) {
@@ -231,15 +283,15 @@ function renderMine() {
   } else {
     $("mineList").replaceChildren(...state.listings.map(x => {
       const cat = categoryOf(x.category);
-      const price = formatPrice(x.price, x.currency, x.category);
+      const price = priceLabel(x);
       const sold = x.status === "Sold";
       return h("div", {cls: "item" + (sold ? " status-done" : "")},
-        h("div", {cls: "between"}, h("h3", {}, `${cat.icon} `, x.showContact ? x.title : hide(x.title)), h("span", {cls: "badge", text: sold ? "Sold" : x.remoteId ? "Posted" : "Draft"})),
+        h("div", {cls: "between"}, h("h3", {}, `${cat.icon} `, x.showContact ? x.title : hide(x.title)), h("span", {cls: "badge", text: sold ? DONE_WORD[kindOf(x)] : x.remoteId ? "Posted" : "Draft"})),
         price ? h("div", {cls: "price", text: price}) : null,
         h("div", {cls: "tools"},
-          h("button", {type: "button", on: {click: () => { draft = {...blank(), ...x}; writeForm(); syncSell(); go("sell"); }}}, "Edit"),
+          h("button", {type: "button", on: {click: () => { draft = {...blank(), ...x}; photos = []; dropVideo(); writeForm(); syncSell(); go("sell"); }}}, "Edit"),
           h("button", {type: "button", on: {click: async () => toast(await copy(listingText(x, {showContact: x.showContact})) ? "Copied." : "Couldn't copy.")}}, "Copy text"),
-          h("button", {type: "button", on: {click: () => { x.status = sold ? "Active" : "Sold"; x.updatedAt = Date.now(); persist(); renderMine(); }}}, sold ? "Mark active" : "Mark sold"),
+          h("button", {type: "button", on: {click: () => { x.status = sold ? "Active" : "Sold"; x.updatedAt = Date.now(); persist(); renderMine(); }}}, sold ? "Mark active" : `Mark ${DONE_WORD[kindOf(x)].toLowerCase()}`),
           h("button", {type: "button", cls: "del", on: {click: () => { state.listings = state.listings.filter(y => y.id !== x.id); if (draft.id === x.id) draft.id = null; persist(); renderMine(); toast("Deleted from this phone."); }}}, "Delete")));
     }));
   }
@@ -287,7 +339,7 @@ $("ver").textContent = VERSION;
 $("safeTips").replaceChildren(...SAFE_TIPS.map(t => h("li", {text: t})));
 $("shareTips").replaceChildren(...SAFE_TIPS.map(t => h("li", {text: t})));
 writeForm(); syncSell();
-initMarket({go, back, persist, get state() { return state; }, listingCard, addToShortlist: x => { addToShortlist(x); },
+initMarket({go, renderPhotos: () => { renderPhotos(); renderVideo(); }, back, persist, get state() { return state; }, listingCard, addToShortlist: x => { addToShortlist(x); },
   onSignedChange: () => { updateTop(); if (current === "mine") renderMine(); }}).finally(() => {
   if (!openFromLink()) go(marketOn() ? "browse" : "sell");
 });
