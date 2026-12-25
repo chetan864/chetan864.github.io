@@ -1,10 +1,10 @@
 // ListHawk page logic. All text is put on the page with textContent, never as HTML,
 // so a pasted, shared or posted listing can't run code here.
 import {paymentsFor, KINDS, AFTER, SOON, kindOf, priceLabel, kindTags, VERSION, CATEGORIES, CONDITIONS, PAYMENTS, CURRENCIES, STATUSES, SAFE_TIPS, categoryOf, formatPrice,
-  buildListing, listingText, quality, safetyCheck, parsePasted, safeLink, encodeShare, decodeShare, newId, hide} from "./core.js?b=045";
-import {load, save, sync, deleteAll, exportJson} from "./store.js?b=045";
-import {$, h, toast, copy, download, twoTap, once, choices, shrinkPhoto, shrinkVideo, canShrinkVideo} from "./ui.js?b=045";
-import {initMarket, marketOn, liveListing, saveEdit, dropMedia, mediaUrl, updateTop, openShop, renderBrowse, renderInbox, renderAccount, openThread, openListing, postDraft, stopPolling, signOutLocal} from "./market.js?b=045";
+  buildListing, listingText, quality, safetyCheck, parsePasted, safeLink, encodeShare, decodeShare, newId, hide} from "./core.js?b=046";
+import {load, save, sync, deleteAll, exportJson} from "./store.js?b=046";
+import {$, h, toast, copy, download, twoTap, once, choices, shrinkPhoto, shrinkVideo, canShrinkVideo} from "./ui.js?b=046";
+import {initMarket, marketOn, liveListing, saveEdit, dropMedia, mediaUrl, updateTop, openShop, renderBrowse, renderInbox, renderAccount, openThread, openListing, postDraft, stopPolling, signOutLocal} from "./market.js?b=046";
 
 let state = load();
 const persist = () => { if (!save(state)) toast("Couldn't save. Your browser may be blocking storage."); };
@@ -341,7 +341,7 @@ function renderMine() {
   fillSelect($("setCur"), CURRENCIES, state.settings.currency);
   $("setKeep").value = String(state.settings.retention);
 }
-$("setCur").addEventListener("change", () => { state.settings.currency = $("setCur").value; persist(); toast("Saved."); });
+$("setCur").addEventListener("change", () => { state.settings.currency = $("setCur").value; state.settings.currencyPicked = true; persist(); toast("Saved."); });
 $("setKeep").addEventListener("change", () => { state.settings.retention = Number($("setKeep").value); persist(); toast("Saved."); });
 $("exportBtn").addEventListener("click", () => download("listhawk-data.json", exportJson(state)));
 twoTap($("wipeBtn"), "Delete everything on this phone", "Tap again to delete everything", async () => {

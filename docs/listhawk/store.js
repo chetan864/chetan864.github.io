@@ -1,5 +1,5 @@
 // Everything ListHawk keeps stays in this browser's local storage. Nothing is sent to a server.
-import {purge, defaultCurrency} from "./core.js?b=045";
+import {purge, defaultCurrency} from "./core.js?b=046";
 
 const KEY = "listhawk.v1";
 
@@ -25,6 +25,8 @@ function read() {
   s.listings = Array.isArray(s.listings) ? s.listings : [];
   s.watch = Array.isArray(s.watch) ? s.watch : [];
   s.settings = {...fresh().settings, ...(s.settings || {})};
+  // Early versions saved dollars for people in India. Put that right unless they chose dollars themselves.
+  if (s.settings.currency === "USD" && !s.settings.currencyPicked) s.settings.currency = fresh().settings.currency;
   const days = Number(s.settings.retention) || 0;
   s.listings = purge(s.listings, days);
   s.watch = purge(s.watch, days);
