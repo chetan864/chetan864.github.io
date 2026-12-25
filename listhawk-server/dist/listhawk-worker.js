@@ -246,13 +246,13 @@ var FREE_ACTIVE = 5;
 var PRO_ACTIVE = 50;
 var PRO_BOOSTS = 4;
 var PAID = {
-  boost: { label: "Boost to top", inr: 49, env: "PADDLE_PRICE_BOOST", listing: true },
-  feature7: { label: "Featured for 7 days", inr: 99, env: "PADDLE_PRICE_FEATURE7", listing: true, days: 7 },
-  feature30: { label: "Featured for 30 days", inr: 249, env: "PADDLE_PRICE_FEATURE30", listing: true, days: 30 },
-  rent90: { label: "Rent listing for 90 days", inr: 99, env: "PADDLE_PRICE_RENT90", listing: true, keep: 90 },
-  rent365: { label: "Rent listing for a year", inr: 299, env: "PADDLE_PRICE_RENT365", listing: true, keep: 365 },
-  pro_month: { label: "ListHawk Pro, monthly", inr: 299, env: "PADDLE_PRICE_PRO_MONTH", pro: true },
-  pro_year: { label: "ListHawk Pro, yearly", inr: 2999, env: "PADDLE_PRICE_PRO_YEAR", pro: true }
+  boost: { label: "Boost to top", inr: 149, env: "PADDLE_PRICE_BOOST", listing: true },
+  feature7: { label: "Featured for 7 days", inr: 199, env: "PADDLE_PRICE_FEATURE7", listing: true, days: 7 },
+  feature30: { label: "Featured for 30 days", inr: 499, env: "PADDLE_PRICE_FEATURE30", listing: true, days: 30 },
+  rent90: { label: "Rent listing for 90 days", inr: 199, env: "PADDLE_PRICE_RENT90", listing: true, keep: 90 },
+  rent365: { label: "Rent listing for a year", inr: 599, env: "PADDLE_PRICE_RENT365", listing: true, keep: 365 },
+  pro_month: { label: "ListHawk Pro, monthly", inr: 499, env: "PADDLE_PRICE_PRO_MONTH", pro: true },
+  pro_year: { label: "ListHawk Pro, yearly", inr: 4999, env: "PADDLE_PRICE_PRO_YEAR", pro: true }
 };
 var itemOn = (env, kind) => !!(env.PADDLE_WEBHOOK_SECRET && env.PADDLE_CLIENT_TOKEN && env[PAID[kind].env] && (!PAID[kind].pro || env.PADDLE_API_KEY));
 var paidOn = (env) => Object.keys(PAID).some((k) => itemOn(env, k));

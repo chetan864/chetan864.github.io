@@ -72,20 +72,21 @@ ListHawk stays free for ordinary use: browse, post up to 5 listings at once, mes
 
 | Extra | Price (incl. tax) | Paddle price type |
 |---|---|---|
-| Featured for 7 days | ₹99 | one-time |
-| Featured for 30 days | ₹249 | one-time |
-| Rent listing for 90 days | ₹99 | one-time |
-| Rent listing for a year | ₹299 | one-time |
-| ListHawk Pro, monthly | ₹299 a month | recurring, monthly, no trial |
-| ListHawk Pro, yearly | ₹2,999 a year | recurring, yearly, no trial |
+| Boost to top | ₹149 | one-time |
+| Featured for 7 days | ₹199 | one-time |
+| Featured for 30 days | ₹499 | one-time |
+| Rent listing for 90 days | ₹199 | one-time |
+| Rent listing for a year | ₹599 | one-time |
+| ListHawk Pro, monthly | ₹499 a month | recurring, monthly, no trial |
+| ListHawk Pro, yearly | ₹4,999 a year | recurring, yearly, no trial |
 
 Pro: up to 50 listings at once, 4 boosts a month, Pro seller badge, a shop page, view and chat counts.
 Paddle may ask to review ListHawk before you can sell; ListHawk sells only these extras, never the goods people list.
 
 1. In Paddle (the same account as the other Hawks), open **Catalog → Products → New product**. Make **ListHawk rent listing**,
-   **ListHawk Featured** and **ListHawk Pro** (tax category: standard digital goods).
-   Add the prices in the table in **INR**, with tax **included in the price**. Each gets two prices. Set the maximum quantity to 1.
-   Paddle's smallest charge is ₹60, so the ₹49 Boost isn't sold on its own; it comes with Pro.
+   **ListHawk Featured**, **ListHawk Boost** (one price) and **ListHawk Pro** (tax category: standard digital goods).
+   Add the prices in the table in **INR**, with tax **included in the price**. The others get two prices each. Set the maximum quantity to 1.
+   Paddle's smallest charge is ₹60, and its standard fee is 5% + 50¢ a sale, so very low prices leave little.
    Copy each price id (starts with `pri_`).
 2. **Developer tools → Authentication**: make a **client-side token** (starts with `live_`) named ListHawk web.
    For ListHawk Pro, also make an **API key** with write access to customer portal sessions and subscriptions. Without it Pro stays
@@ -95,7 +96,7 @@ Paddle may ask to review ListHawk before you can sell; ListHawk sells only these
    `subscription.paused`, `subscription.canceled`. Copy its **secret key** (starts with `pdl_ntfset_`).
 4. **Checkout → Website approval**: make sure `chetan864.github.io` is approved (it is for the other Hawks).
 5. In the Worker's **Settings → Variables and Secrets**, add:
-   - `PADDLE_CLIENT_TOKEN`, `PADDLE_PRICE_FEATURE7`, `PADDLE_PRICE_FEATURE30`,
+   - `PADDLE_CLIENT_TOKEN`, `PADDLE_PRICE_BOOST`, `PADDLE_PRICE_FEATURE7`, `PADDLE_PRICE_FEATURE30`,
      `PADDLE_PRICE_RENT90`, `PADDLE_PRICE_RENT365`,
      `PADDLE_PRICE_PRO_MONTH`, `PADDLE_PRICE_PRO_YEAR` as text
    - `PADDLE_WEBHOOK_SECRET` and (optional) `PADDLE_API_KEY` as **Secrets**
