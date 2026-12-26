@@ -21,7 +21,6 @@ jobs:
           - {os: ubuntu-latest, python-version: "3.10"}
           - {os: ubuntu-latest, python-version: "3.14"}
           - {os: windows-latest, python-version: "3.14"}
-          - {os: macos-latest, python-version: "3.14"}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     env: {PYTHONUTF8: "1"}
@@ -46,6 +45,19 @@ jobs:
               print("Live server:", e)
           else:
               raise SystemExit("A made-up key was accepted")
+
+  mac:                                 # on its own, so a wait for a Mac doesn't hold up a release
+    if: github.event_name == 'push'
+    runs-on: macos-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.14"}
+      - uses: actions/setup-node@v5
+        with: {node-version: "24"}
+      - run: pip install -e . pytest && python -m pytest -q
+        working-directory: queuehawk-python
 
   build:
     if: github.event_name == 'release' && startsWith(github.ref_name, 'queuehawk-v')
