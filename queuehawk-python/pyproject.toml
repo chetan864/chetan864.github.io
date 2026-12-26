@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "queuehawk"
+version = "0.1.0"
+description = "Connect your own software to a QueueHawk queue: add customers, call the next person, book appointments, read reports."
+readme = "README.md"
+requires-python = ">=3.9"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{name = "Chetan Kakkireni"}]
+keywords = ["queue", "queue management", "token", "appointments", "clinic", "qr code", "api client"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://chetan864.github.io/queuehawk/"
+"API reference" = "https://chetan864.github.io/queuehawk/api.html"
+"Watch it in one minute" = "https://youtu.be/goWLlzIzm0k"
+Source = "https://github.com/chetan864/chetan864.github.io/tree/main/queuehawk-python"
+Issues = "https://github.com/chetan864/chetan864.github.io/issues"
+
+[project.scripts]
+queuehawk = "queuehawk:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+queuehawk = ["py.typed"]

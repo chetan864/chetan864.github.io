@@ -10,6 +10,7 @@ permissions:
 
 jobs:
   build:
+    if: startsWith(github.ref_name, 'v')       # queuehawk-v… releases have their own workflow
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5

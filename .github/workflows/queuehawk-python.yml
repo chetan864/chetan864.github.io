@@ -1,0 +1,90 @@
+name: queuehawk-python
+# Tests the free queuehawk package, and publishes it to PyPI when a GitHub release with the tag queuehawk-v<version> is published.
+# Uses PyPI trusted publishing (OIDC): no password or API token is stored anywhere.
+on:
+  push:
+    paths: ["queuehawk-python/**", "queuehawk-server/worker.js", ".github/workflows/queuehawk-python.yml"]
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    if: github.event_name == 'push' || startsWith(github.ref_name, 'queuehawk-v')
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python-version: ["3.9", "3.14"]
+        exclude: [{os: macos-latest, python-version: "3.9"}]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    env: {PYTHONUTF8: "1"}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: {python-version: "${{ matrix.python-version }}"}
+      - uses: actions/setup-node@v5
+        with: {node-version: "24"}
+      - run: pip install -e . pytest
+        working-directory: queuehawk-python
+      - run: python -m pytest -q
+        working-directory: queuehawk-python
+      - name: The live server answers, and refuses a made-up key
+        shell: python
+        run: |
+          from queuehawk import QueueHawk, QueueHawkError
+          try:
+              QueueHawk("qhk_" + "x" * 43).queues()
+          except QueueHawkError as e:
+              assert e.status == 401, (e.status, str(e))
+              print("Live server:", e)
+          else:
+              raise SystemExit("A made-up key was accepted")
+
+  build:
+    if: github.event_name == 'release' && startsWith(github.ref_name, 'queuehawk-v')
+    needs: test
+    runs-on: ubuntu-latest
+    defaults: {run: {working-directory: queuehawk-python}}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.12"}
+      - name: Check the tag matches the package version
+        run: |
+          v=$(python -c "import tomllib;print(tomllib.load(open('pyproject.toml','rb'))['project']['version'])")
+          test "queuehawk-v$v" = "$GITHUB_REF_NAME" || { echo "Tag $GITHUB_REF_NAME does not match version $v"; exit 1; }
+      - run: pip install build twine && python -m build
+      - name: Make sure only the package is in it, and no keys
+        run: |
+          python - <<'PY'
+          import glob, re, tarfile, zipfile
+          files = {}
+          for f in glob.glob("dist/*.whl"):
+              z = zipfile.ZipFile(f); files.update({n: z.read(n) for n in z.namelist()})
+          for f in glob.glob("dist/*.tar.gz"):
+              t = tarfile.open(f); files.update({m.name: t.extractfile(m).read() for m in t if m.isfile()})
+          bad = [n for n in files if re.search(r"worker|schema|\.sql|\.env|\.pem|\.key|\.gs$", n)]
+          bad += [n for n, b in files.items() if re.search(rb"qhk_[A-Za-z0-9_-]{43}|pdl_[a-z]|BEGIN [A-Z ]*PRIVATE KEY|ghp_|pypi-Ag", b)]
+          print("\n".join(sorted(files)))
+          assert files and not bad, bad
+          PY
+      - run: twine check --strict dist/*
+      - uses: actions/upload-artifact@v4
+        with: {name: queuehawk-dist, path: queuehawk-python/dist/}
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/queuehawk/
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with: {name: queuehawk-dist, path: dist/}
+      - uses: pypa/gh-action-pypi-publish@release/v1
