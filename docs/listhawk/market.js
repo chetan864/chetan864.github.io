@@ -1,9 +1,9 @@
 // ListHawk marketplace screens: Browse, one listing, Messages, sign-up, your account and the owner's review queue.
 // Everything shown here goes in with textContent, so nothing in a listing or message can run as code.
-import {KINDS, kindOf, priceLabel, kindTags, reminder, goodDate, CATEGORIES, SAFE_TIPS, categoryOf, formatPrice, safetyCheck} from "./core.js?b=071";
-import {Market, googleButton, loadPaddle} from "./api.js?b=071";
-import {$, h, toast, ago, download, twoTap, once, choices} from "./ui.js?b=071";
-import {inPlayApp} from "./inapp.js?b=071";
+import {KINDS, kindOf, priceLabel, kindTags, reminder, goodDate, CATEGORIES, SAFE_TIPS, categoryOf, formatPrice, safetyCheck} from "./core.js?b=072";
+import {Market, googleButton, loadPaddle} from "./api.js?b=072";
+import {$, h, toast, ago, download, twoTap, once, choices} from "./ui.js?b=072";
+import {inPlayApp} from "./inapp.js?b=072";
 
 const REASONS = [["scam", "Looks like a scam"], ["prohibited", "Something that isn't allowed"], ["offensive", "Rude, hateful or threatening"],
   ["sexual", "Sexual content or nudity"], ["private_info", "Shares someone's private details or photos"], ["spam", "Spam or a repeat post"], ["other", "Something else"]];
@@ -32,7 +32,7 @@ export async function initMarket(ctx) {
   // The pretend marketplace is only for testing on a developer's own machine. The live site is always the real one.
   demo = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && new URLSearchParams(location.search).has("demo");
   if (demo) {
-    const {demoFetch} = await import("./demo.js?b=071");
+    const {demoFetch} = await import("./demo.js?b=072");
     M = new Market({apiBase: "https://demo.invalid", googleClientId: "demo.apps.googleusercontent.com", grievanceName: "Demo", grievanceEmail: "demo@example.invalid"}, demoFetch);
     M.setToken = t => { M.token = t || ""; }; M.token = "";
     document.querySelector("main").prepend(h("div", {cls: "card note small", role: "note"},

@@ -1,6 +1,6 @@
 // ListHawk demo mode (?demo=1): a pretend marketplace that lives in this page only, so you can try
 // Browse, posting and Messages before the real server is set up. Nothing is saved or sent anywhere.
-import {hide} from "./core.js?b=071";
+import {hide} from "./core.js?b=072";
 
 const DAY = 86400000;
 const now = () => Date.now();
@@ -28,9 +28,9 @@ const threads = [], messages = [], videos = {};
 let signedIn = false, profiled = false;
 const plan = {pro_until: 0, boosts_used: 0};
 const PLANS = {on: true, currency: /^Asia\/(Kolkata|Calcutta)$/.test(Intl.DateTimeFormat().resolvedOptions().timeZone) ? "INR" : "USD", env: "sandbox", token: "", freeActive: 5, proActive: 50, proBoosts: 4, items: [
-  {kind: "boost", label: "Boost to top", inr: 149, usd: 2.99, listing: true}, {kind: "feature7", label: "Featured for 7 days", inr: 199, usd: 3.99, listing: true},
-  {kind: "feature30", label: "Featured for 30 days", inr: 499, usd: 9.99, listing: true}, {kind: "rent90", label: "Rent listing for 90 days", inr: 199, usd: 3.99, listing: true, keep: 90}, {kind: "rent365", label: "Rent listing for a year", inr: 599, usd: 9.99, listing: true, keep: 365}, {kind: "pro_month", label: "ListHawk Pro, monthly", inr: 499, usd: 9.99, pro: true},
-  {kind: "pro_year", label: "ListHawk Pro, yearly", inr: 4999, usd: 99, pro: true}]};
+  {kind: "boost", label: "Boost to top", inr: 278, usd: 2.99, listing: true}, {kind: "feature7", label: "Featured for 7 days", inr: 371, usd: 3.99, listing: true},
+  {kind: "feature30", label: "Featured for 30 days", inr: 928, usd: 9.99, listing: true}, {kind: "rent90", label: "Rent listing for 90 days", inr: 371, usd: 3.99, listing: true, keep: 90}, {kind: "rent365", label: "Rent listing for a year", inr: 928, usd: 9.99, listing: true, keep: 365}, {kind: "pro_month", label: "ListHawk Pro, monthly", inr: 928, usd: 9.99, pro: true},
+  {kind: "pro_year", label: "ListHawk Pro, yearly", inr: 9194, usd: 99, pro: true}]};
 users.u_you.pro_until = 0; users.u_you.shop = "s_00000000000000b2";
 
 const pub = l => { const s = users[l.user_id]; const pro = (s.pro_until || 0) > now(); const mine = l.user_id === "u_you";

@@ -72,11 +72,11 @@ test("phone number: only by choice, only after both wrote", async () => {
   assert.equal((await w.call(c, "POST", T, {phone: "9876543210"})).status, 404);
   const d = await w.call(b, "POST", T, {phone: "+91 98765-43210"}); assert.equal(d.messages.at(-1).body, "My phone number: +919876543210"); assert.equal(d.thread.kind, "rent");
 });
-test("rent fee: first 30 days free, then ₹199 or ₹599 keeps it up; no payment, no extra days", async () => {
+test("rent fee: first 30 days free, then ₹371 or ₹928 keeps it up; no payment, no extra days", async () => {
   const names = ["BOOST", "FEATURE7", "FEATURE30", "RENT90", "RENT365", "PRO_MONTH", "PRO_YEAR"];
   const w = world({PADDLE_WEBHOOK_SECRET: "k", PADDLE_CLIENT_TOKEN: "live_x", ...Object.fromEntries(names.map(n => ["PADDLE_PRICE_" + n, "pri_" + n]))});
   const a = await w.join("asha"), b = await w.join("ravi"), {id} = await w.call(a, "POST", "/listings", drill);
-  const items = (await w.call("", "GET", "/plans")).items; assert.equal(items.find(i => i.kind === "rent90").inr, 199); assert.equal(items.find(i => i.kind === "rent365").inr, 599);
+  const items = (await w.call("", "GET", "/plans")).items; assert.equal(items.find(i => i.kind === "rent90").inr, 371); assert.equal(items.find(i => i.kind === "rent365").inr, 928);
   assert.equal((await w.call(a, "PATCH", "/listings/" + id, {renew: true})).status, 402);
   assert.equal((await w.call(b, "POST", "/checkout", {kind: "rent90", listingId: id})).status, 409);
   const sell = (await w.call(a, "POST", "/listings", {title: "Study desk", category: "furniture", city: "Pune"})).id; assert.equal((await w.call(a, "POST", "/checkout", {kind: "rent90", listingId: sell})).status, 409);
