@@ -1,5 +1,7 @@
 # QueueHawk server
 
+[Website](https://chetan864.github.io/queuehawk/) · [Watch it in one minute](https://youtu.be/goWLlzIzm0k)
+
 Customers scan a QR code, get a token on their phone and see when it's their turn. Staff call the next person with one tap.
 Pages: `docs/queuehawk/`. Server: `worker.js` (Cloudflare Worker + D1 database). Tests: `node --test queuehawk-server/tests/*.test.mjs`.
 
