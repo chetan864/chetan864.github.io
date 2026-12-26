@@ -118,6 +118,11 @@ test("fees show in rupees in India and in dollars elsewhere", async () => {
   const w = world(PAY), p = await w.call("", "GET", "/plans"); assert.equal(p.currency, "USD"); assert.ok(p.items.every(i => i.usd > 0 && i.inr >= 60));
   const {default: server} = await import("../worker.js"); const r = await server.fetch(new Request("https://api.test/plans", {headers: {"CF-IPCountry": "IN"}}), w.env, {}, {}); assert.equal((await r.json()).currency, "INR");
 });
+test("only countries other than India and the USA ask Paddle for a converted price", async () => {
+  const w = world(PAY), {default: server} = await import("../worker.js"), ask = async cc => (await server.fetch(new Request("https://api.test/plans", {headers: cc ? {"CF-IPCountry": cc} : {}}), w.env, {}, {})).json();
+  for (const [cc, local] of [["DE", true], ["GB", true], ["US", false], ["IN", false], ["", false]]) assert.equal((await ask(cc)).local, local, cc);
+  assert.ok((await ask("DE")).items.every(i => /^pri_/.test(i.priceId)));
+});
 test("the owner sees whether Paddle accepts the key, and nobody else does", async () => {
   const {default: server} = await import("../worker.js");
   const w = world(PAY), boss = await w.join("boss"), ann = await w.join("ann");

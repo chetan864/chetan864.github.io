@@ -1,9 +1,9 @@
 // ListHawk marketplace screens: Browse, one listing, Messages, sign-up, your account and the owner's review queue.
 // Everything shown here goes in with textContent, so nothing in a listing or message can run as code.
-import {KINDS, kindOf, priceLabel, kindTags, reminder, goodDate, CATEGORIES, SAFE_TIPS, categoryOf, formatPrice, safetyCheck} from "./core.js?b=072";
-import {Market, googleButton, loadPaddle} from "./api.js?b=072";
-import {$, h, toast, ago, download, twoTap, once, choices} from "./ui.js?b=072";
-import {inPlayApp} from "./inapp.js?b=072";
+import {KINDS, kindOf, priceLabel, kindTags, reminder, goodDate, CATEGORIES, SAFE_TIPS, categoryOf, formatPrice, safetyCheck} from "./core.js?b=073";
+import {Market, googleButton, loadPaddle} from "./api.js?b=073";
+import {$, h, toast, ago, download, twoTap, once, choices} from "./ui.js?b=073";
+import {inPlayApp} from "./inapp.js?b=073";
 
 const REASONS = [["scam", "Looks like a scam"], ["prohibited", "Something that isn't allowed"], ["offensive", "Rude, hateful or threatening"],
   ["sexual", "Sexual content or nudity"], ["private_info", "Shares someone's private details or photos"], ["spam", "Spam or a repeat post"], ["other", "Something else"]];
@@ -16,7 +16,17 @@ const RULES_SHORT = [
 ];
 
 let M = null, app = null, me = null, demo = false, plans = null;
-const fee = i => (plans.currency === "INR" ? "₹" + i.inr.toLocaleString("en-IN") : "$" + (i.usd % 1 ? i.usd.toFixed(2) : i.usd)); // Paddle charges the same: rupees in India, dollars elsewhere
+const fee = i => i.local || (plans.currency === "INR" ? "₹" + i.inr.toLocaleString("en-IN") : "$" + (i.usd % 1 ? i.usd.toFixed(2) : i.usd)); // Paddle charges the same
+// Elsewhere Paddle converts the dollar price, so its answer replaces the dollars on the buttons.
+async function localPrices(redraw) {
+  const p = plans; if (!p || !p.local || p.asked || demo || !p.items.length) return;
+  p.asked = true;
+  try {
+    const P = await loadPaddle(p.env, p.token), r = await P.PricePreview({items: p.items.map(i => ({priceId: i.priceId, quantity: 1}))});
+    for (const l of r.data.details.lineItems) { const i = p.items.find(x => x.priceId === l.price.id); if (i) i.local = l.formattedTotals.subtotal.replace(/\.00$/, ""); }
+    if (plans === p) redraw();
+  } catch { p.asked = false; /* the dollar price stays, and checkout still shows the right one */ }
+}
 // In the Google Play app nothing is for sale, so it gets no price list. Pro bought on the website still works there.
 const getPlans = async () => { const p = await M.plans(); return inPlayApp ? {...p, items: []} : p; };
 const item = kind => plans && plans.items.find(i => i.kind === kind);
@@ -32,7 +42,7 @@ export async function initMarket(ctx) {
   // The pretend marketplace is only for testing on a developer's own machine. The live site is always the real one.
   demo = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && new URLSearchParams(location.search).has("demo");
   if (demo) {
-    const {demoFetch} = await import("./demo.js?b=072");
+    const {demoFetch} = await import("./demo.js?b=073");
     M = new Market({apiBase: "https://demo.invalid", googleClientId: "demo.apps.googleusercontent.com", grievanceName: "Demo", grievanceEmail: "demo@example.invalid"}, demoFetch);
     M.setToken = t => { M.token = t || ""; }; M.token = "";
     document.querySelector("main").prepend(h("div", {cls: "card note small", role: "note"},
@@ -500,6 +510,7 @@ function renderPro() {
       m ? h("button", {type: "button", cls: "btn", on: {click: () => buy("pro_month")}}, `${fee(m)} a month + tax`) : null,
       y ? h("button", {type: "button", cls: "btn ghost", on: {click: () => buy("pro_year")}}, `${fee(y)} a year + tax (save 16%)`) : null),
     h("p", {cls: "muted small", text: "Prices don't include tax. Paddle adds GST, VAT or sales tax for your country and shows the total before you pay. Your card may be charged in your own currency. Paddle handles the payment and sends the receipt. Cancel any time; Pro stays until the end of the period you paid for."})));
+  localPrices(renderPro);
 }
 
 async function manageBilling() {
@@ -547,6 +558,7 @@ function sellFaster(l, box) {
     on && opt("feature30", "Same, for 30 days."),
     plans.items.length && h("p", {cls: "muted small", text: "Prices don't include tax. Paddle adds GST, VAT or sales tax for your country and shows the total before you pay. Your card may be charged in your own currency. If your listing is removed for breaking the rules, the payment isn't refunded."})].filter(Boolean));
   box.hidden = false;
+  localPrices(() => { if (!box.hidden) { box.hidden = true; sellFaster(l, box); } renderPro(); });
 }
 
 // Before the first post: only how to start. Paid extras show on an item once it is posted.

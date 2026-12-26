@@ -89,10 +89,10 @@ export class Market {
   act(type, id, action, note) { return this.call("POST", "/admin/act", {type, id, action, note}); }
 }
 
-// Paddle's checkout (the payment page) is only loaded when someone taps a paid option. ListHawk never sees card or UPI details.
+// Paddle's checkout (the payment page) is only loaded when someone taps a paid option, or outside India and the USA to show a price in their own currency. ListHawk never sees card or UPI details.
 let paddleLoading = null, paddleEvents = () => {};
 export function loadPaddle(env, token, onEvent) {
-  paddleEvents = onEvent || (() => {});
+  if (onEvent) paddleEvents = onEvent;
   if (globalThis.Paddle?.Initialized) return Promise.resolve(globalThis.Paddle);
   if (!paddleLoading) paddleLoading = new Promise((ok, no) => {
     const s = document.createElement("script");

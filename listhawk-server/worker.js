@@ -600,9 +600,10 @@ async function route(req, env, ctx, deps) {
     const on = paidOn(env);
     // Rupees in India and dollars elsewhere, by the visitor's country, which is how Paddle picks the price too.
     const country = (req.cf && req.cf.country) || req.headers.get("CF-IPCountry") || "";
-    return {on, currency: country === "IN" ? "INR" : "USD", env: env.PADDLE_ENV === "sandbox" ? "sandbox" : "production", token: on ? env.PADDLE_CLIENT_TOKEN : "",
+    return {on, currency: country === "IN" ? "INR" : "USD", local: !!country && country !== "IN" && country !== "US",   // local: ask Paddle for the price in the visitor's own currency
+      env: env.PADDLE_ENV === "sandbox" ? "sandbox" : "production", token: on ? env.PADDLE_CLIENT_TOKEN : "",
       freeActive: FREE_ACTIVE, proActive: PRO_ACTIVE, proBoosts: PRO_BOOSTS,
-      items: Object.entries(PAID).filter(([kind]) => itemOn(env, kind)).map(([kind, p]) => ({kind, label: p.label, inr: p.inr, usd: p.usd, listing: !!p.listing, pro: !!p.pro, keep: p.keep || 0}))};
+      items: Object.entries(PAID).filter(([kind]) => itemOn(env, kind)).map(([kind, p]) => ({kind, priceId: env[p.env], label: p.label, inr: p.inr, usd: p.usd, listing: !!p.listing, pro: !!p.pro, keep: p.keep || 0}))};
   }
 
   if (path === "/checkout" && method === "POST") {
