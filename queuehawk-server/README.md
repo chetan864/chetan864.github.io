@@ -11,12 +11,10 @@ Pages: `docs/queuehawk/`. Server: `worker.js` (Cloudflare Worker + D1 database).
 
 | Variable | What it is |
 |---|---|
-| `GOOGLE_CLIENT_ID` | Google sign-in for staff |
-| `ALLOWED_ORIGIN` | `https://chetan864.github.io` |
-| `ADMIN_EMAILS` | who sees payment alerts |
-| `PADDLE_CLIENT_TOKEN`, `PADDLE_PRICE_MONTH`, `PADDLE_PRICE_YEAR` | Paddle checkout |
 | `PADDLE_WEBHOOK_SECRET` (secret) | proves a payment message is from Paddle. Pro goes on sale once this is set |
-| `MAIL_URL` | web address of `mail-script.gs`. The email box shows once this is set |
+| `MAIL_URL` | web address of `mail-script.gs`. The email box on the join page shows once this is set |
+
+The Google sign-in id and the Paddle price ids aren't secret, so they are in `worker.js`. Paddle's public client token is in `docs/queuehawk/config.json`.
 
 ## Prices
 Pro is $9.99 a month or $99 a year. India pays the same amount converted: ₹928 or ₹9,194 (₹92.87 to a dollar, 26 December 2026). Tax is always added on top.

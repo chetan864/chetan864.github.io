@@ -1,5 +1,5 @@
 import test from "node:test"; import assert from "node:assert/strict";
-import {world, PAY} from "./world.mjs"; import {purge, dayAt, DAY} from "../worker.js";
+import {world, PAY} from "./world.mjs"; import {purge, dayAt, DAY, PLANS} from "../worker.js";
 const eq = assert.equal;
 
 test("customer joins, waits, is called and completed", async () => {
@@ -58,8 +58,8 @@ test("free plan: 30 a day, one queue, two people. Pro lifts it, and ending Pro b
   const w = world(PAY), {tok, p, q} = await w.open(); for (let i = 0; i < 30; i++) { w.ip = "2.2.2." + i; eq((await w.join(q, "P")).code, 200); }
   eq((await w.join(q, "31")).code, 409); eq((await w.call(tok, "POST", `/places/${p.id}/queues`, {name: "Billing"})).code, 409);
   eq((await w.call(tok, "POST", `/places/${p.id}/staff`, {email: "ben@example.com"})).code, 200); eq((await w.call(tok, "POST", `/places/${p.id}/staff`, {email: "c@example.com"})).code, 409);
-  const co = await w.call(tok, "POST", `/places/${p.id}/checkout`, {plan: "month"}); eq(co.priceId, "pri_m");
-  const paid = {id: "txn_1", subscription_id: "sub_1", custom_data: co.customData, items: [{price: {id: "pri_m"}, quantity: 1}], billing_period: {ends_at: new Date(w.now + 31 * DAY).toISOString()}};
+  const co = await w.call(tok, "POST", `/places/${p.id}/checkout`, {plan: "month"}); eq(co.priceId, PLANS.month.price);
+  const paid = {id: "txn_1", subscription_id: "sub_1", custom_data: co.customData, items: [{price: {id: PLANS.month.price}, quantity: 1}], billing_period: {ends_at: new Date(w.now + 31 * DAY).toISOString()}};
   eq((await w.event("transaction.completed", paid)).result, "pro"); eq((await w.event("transaction.completed", paid)).result, "pro");
   let me = await w.call(tok, "GET", "/me"); eq(me.places[0].pro, true); eq((await w.join(q, "31")).code, 200); eq((await w.call(tok, "POST", `/places/${p.id}/checkout`, {plan: "year"})).code, 409);
   const two = await w.call(tok, "POST", `/places/${p.id}/queues`, {name: "Billing"}); eq(two.queues[1].prefix, "B"); const b = two.queues[1].id; eq((await w.join(b, "Z")).token, "B-01");
@@ -71,7 +71,7 @@ test("free plan: 30 a day, one queue, two people. Pro lifts it, and ending Pro b
   eq((await w.call(t2, "DELETE", "/me")).code, 200); eq(w.raw.prepare("SELECT (SELECT COUNT(*) FROM tokens) + (SELECT COUNT(*) FROM places) + (SELECT COUNT(*) FROM staff) n").get().n, 0);
 });
 test("payments: bad signature, other apps' payments, refunds, gone place", async () => {
-  const w = world(PAY), {tok, p} = await w.open(), items = [{price: {id: "pri_y"}}], custom_data = {place: p.id};
+  const w = world(PAY), {tok, p} = await w.open(), items = [{price: {id: PLANS.year.price}}], custom_data = {place: p.id};
   eq((await w.event("transaction.completed", {id: "t", items, custom_data}, {secret: "wrong"})).code, 401); eq((await w.event("transaction.completed", {id: "t", items: [{price: {id: "pri_other"}}], custom_data})).result, "not ours");
   await w.event("transaction.completed", {id: "t1", subscription_id: "s1", items, custom_data}); eq((await w.call(tok, "GET", "/me")).places[0].pro, true);
   await w.event("adjustment.updated", {action: "refund", status: "approved", type: "partial", subscription_id: "s1"}); eq((await w.call(tok, "GET", "/me")).places[0].pro, true);
@@ -94,7 +94,7 @@ test("email copy: sent once, collected once, never kept with the token, never wi
 });
 test("bad input is refused, and one address can't take every token", async () => {
   const w = world(), {q} = await w.open(); eq((await w.join(q, "   ")).code, 400); eq((await w.join(q, "A", "short")).code, 400); eq((await w.join("zzzzzzzz", "A")).code, 404); eq((await w.call("", "POST", `/q/${q}/join`, null)).code, 400);
-  const w2 = world(PAY), o = await w2.open(); await w2.event("transaction.completed", {id: "t", subscription_id: "s", items: [{price: {id: "pri_m"}}], custom_data: {place: o.p.id}});
+  const w2 = world(PAY), o = await w2.open(); await w2.event("transaction.completed", {id: "t", subscription_id: "s", items: [{price: {id: PLANS.month.price}}], custom_data: {place: o.p.id}});
   let last; for (let i = 0; i < 31; i++) last = await w2.join(o.q, "P"); eq(last.code, 429);
 });
 test("prices: rupees are the converted dollars", async () => {

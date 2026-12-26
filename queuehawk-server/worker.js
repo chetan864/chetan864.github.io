@@ -8,7 +8,8 @@
 export const DAY = 86400000;
 export const FREE = {perDay: 30, queues: 1, staff: 2};      // staff counts the owner
 export const PRO = {perDay: 1000, queues: 5, staff: 10};
-export const PLANS = {month: {usd: 9.99, inr: 928, env: "PADDLE_PRICE_MONTH", days: 31}, year: {usd: 99, inr: 9194, env: "PADDLE_PRICE_YEAR", days: 366}};
+export const PLANS = {month: {usd: 9.99, inr: 928, price: "pri_01mar1magkq1tm8devk7t32nkk", days: 31}, year: {usd: 99, inr: 9194, price: "pri_01mar1pbzjzccpam9n1cga8vn9", days: 366}};
+const CLIENT_ID = "515574244705-b6mcjm9l94vfh5kbv5n8vfdqucpcuusj.apps.googleusercontent.com"; // Google sign-in for the Hawk apps. Public, like the price ids.
 export const MAILS_PER_DAY = 70;                            // the sender's own daily limit is 100, shared with other mail
 const SESSION_DAYS = 30, GRACE = 2 * DAY, JOINS_PER_10_MIN = 30;
 
@@ -125,7 +126,7 @@ export function dayAt(tz, now) {
 const goodTz = tz => { try { new Intl.DateTimeFormat("en", {timeZone: tz}); return typeof tz === "string" && tz.length < 60; } catch { return false; } };
 const isPro = (p, now) => p.pro_until > now;
 const planOf = (p, now) => (isPro(p, now) ? PRO : FREE);
-const selling = env => !!(env.PADDLE_WEBHOOK_SECRET && env.PADDLE_CLIENT_TOKEN && env.PADDLE_PRICE_MONTH && env.PADDLE_PRICE_YEAR);
+const selling = env => !!env.PADDLE_WEBHOOK_SECRET;            // without it nobody's payment could be confirmed
 
 // Counts something and says whether it is still under the limit.
 async function under(db, k, max, ends) {
@@ -155,7 +156,7 @@ async function route(req, env, ctx, deps) {
   // ----- prices, for everyone -----
   if (path === "/plans" && method === "GET") {
     const on = selling(env), india = (req.headers.get("CF-IPCountry") || req.cf?.country) === "IN";
-    return {on, currency: india ? "INR" : "USD", free: FREE, pro: PRO, plans: Object.entries(PLANS).map(([k, p]) => ({kind: k, usd: p.usd, inr: p.inr, priceId: on ? env[p.env] : ""})), token: on ? env.PADDLE_CLIENT_TOKEN : ""};
+    return {on, currency: india ? "INR" : "USD", free: FREE, pro: PRO, plans: Object.entries(PLANS).map(([k, p]) => ({kind: k, usd: p.usd, inr: p.inr, priceId: p.price}))};
   }
 
   // ----- customers: no sign-in -----
@@ -219,7 +220,7 @@ async function route(req, env, ctx, deps) {
   const sec = await secrets(env);
   if (path === "/auth/google" && method === "POST") {
     let c;
-    try { c = await (deps.verify || verifyGoogleToken)(body.credential, env.GOOGLE_CLIENT_ID, {now}); } catch { fail(401, "Google sign-in didn't work. Try again."); }
+    try { c = await (deps.verify || verifyGoogleToken)(body.credential, env.GOOGLE_CLIENT_ID || CLIENT_ID, {now}); } catch { fail(401, "Google sign-in didn't work. Try again."); }
     if (!c.email) fail(401, "This Google account has no confirmed email address.");
     const u = await userIdFor(c.sub, sec.salt);
     await run(db, "INSERT INTO users (id, email, created, last_seen) VALUES (?,?,?,?) ON CONFLICT (id) DO UPDATE SET email = excluded.email, last_seen = excluded.last_seen", u, c.email, now, now);
@@ -228,7 +229,7 @@ async function route(req, env, ctx, deps) {
   const session = await readSession((req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, ""), sec.session, now);
   const me = session && await one(db, "SELECT * FROM users WHERE id = ?", session.u);
   if (!me) fail(401, "Sign in with Google first.");
-  const admin = String(env.ADMIN_EMAILS || "").toLowerCase().split(",").map(s => s.trim()).includes(me.email);
+  const admin = String(env.ADMIN_EMAILS || "chetan.vs9202@gmail.com").toLowerCase().split(",").map(s => s.trim()).includes(me.email);
 
   // The owner, or someone whose email the owner added. Extra staff stop having access when Pro ends.
   const placeFor = async (id, ownerOnly) => {
@@ -301,7 +302,7 @@ async function route(req, env, ctx, deps) {
     const p = await placeFor(m[1], true), plan = Object.hasOwn(PLANS, String(body.plan)) && PLANS[body.plan];
     if (!selling(env) || !plan) fail(409, "QueueHawk Pro isn't on sale yet.");
     if (await one(db, "SELECT 1 AS x FROM subs WHERE place_id = ? AND status = 'active' AND ends > ?", p.id, now)) fail(409, "You already have QueueHawk Pro.");
-    return {priceId: env[plan.env], customData: {app: "queuehawk", place: p.id}};
+    return {priceId: plan.price, customData: {app: "queuehawk", place: p.id}};
   }
 
   // ----- serving a queue -----
@@ -361,7 +362,7 @@ export async function handlePaddle(env, ev, now) {
   const db = env.DB, d = ev.data || {}, at = Date.parse(ev.occurred_at) || now, type = String(ev.event_type || "");
   const mark = async (sub, set, ...a) => { await run(db, `UPDATE subs SET ${set} WHERE id = ?`, ...a, sub.id); await run(db, "UPDATE places SET pro_until = (SELECT COALESCE(MAX(ends), 0) FROM subs WHERE place_id = ?1) WHERE id = ?1", sub.place_id); };
   if (type === "transaction.completed") {
-    const plan = Object.values(PLANS).find(p => env[p.env] && (d.items || []).some(i => i.price?.id === env[p.env]));
+    const plan = Object.values(PLANS).find(p => (d.items || []).some(i => i.price?.id === p.price));
     if (!plan) return "not ours";
     const id = d.subscription_id || d.id, had = await one(db, "SELECT * FROM subs WHERE id = ?", id);
     const place = had?.place_id || clip(d.custom_data?.place, 24);

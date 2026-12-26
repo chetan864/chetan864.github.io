@@ -33,15 +33,15 @@ export function keepFresh(fn) {
   go(); return go;
 }
 let paddle;
-export async function getPaddle(token, onDone = () => {}) {
-  if (!paddle) { await loadScript("https://cdn.paddle.com/paddle/v2/paddle.js"); Paddle.Initialize({token, eventCallback: e => { if (e?.name === "checkout.completed") paddle.done(); }}); paddle = {P: Paddle}; }
+export async function getPaddle(onDone = () => {}) {
+  if (!paddle) { await loadScript("https://cdn.paddle.com/paddle/v2/paddle.js"); Paddle.Initialize({token: (await config()).paddleClientToken, eventCallback: e => { if (e?.name === "checkout.completed") paddle.done(); }}); paddle = {P: Paddle}; }
   paddle.done = onDone; return paddle.P;
 }
 // Prices for where the visitor is, before tax. If Paddle can't be reached, the server's own rupee or dollar price shows.
 export async function localPrices(pl) {
   const out = Object.fromEntries(pl.plans.map(p => [p.kind, pl.currency === "INR" ? "₹" + p.inr.toLocaleString("en-IN") : "$" + p.usd]));
-  if (pl.on) try {
-    const r = await (await getPaddle(pl.token)).PricePreview({items: pl.plans.map(p => ({priceId: p.priceId, quantity: 1}))});
+  try {
+    const r = await (await getPaddle()).PricePreview({items: pl.plans.map(p => ({priceId: p.priceId, quantity: 1}))});
     for (const l of r.data.details.lineItems) { const p = pl.plans.find(x => x.priceId === l.price.id); if (p) out[p.kind] = l.formattedTotals.subtotal.replace(/\.00$/, ""); }
   } catch { /* keep the fallback */ }
   return out;

@@ -1,7 +1,7 @@
 // A QueueHawk server on Node's own SQLite, in place of Cloudflare D1.
 import {readFileSync} from "node:fs"; import {DatabaseSync} from "node:sqlite"; import {createHmac} from "node:crypto";
 import server from "../worker.js";
-export const PAY = {PADDLE_WEBHOOK_SECRET: "k", PADDLE_CLIENT_TOKEN: "live_x", PADDLE_PRICE_MONTH: "pri_m", PADDLE_PRICE_YEAR: "pri_y"};
+export const PAY = {PADDLE_WEBHOOK_SECRET: "k"};
 export function world(extra = {}) {
   const raw = new DatabaseSync(":memory:"); raw.exec(readFileSync(new URL("../schema.sql", import.meta.url), "utf8"));
   // D1 returns after a trip over the network; the pause lets requests overlap as they would there.

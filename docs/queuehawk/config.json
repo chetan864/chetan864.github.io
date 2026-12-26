@@ -1,1 +1,5 @@
-{"apiBase": "https://queuehawk-api.chetan-vs9202.workers.dev", "googleClientId": "515574244705-b6mcjm9l94vfh5kbv5n8vfdqucpcuusj.apps.googleusercontent.com"}
+{
+  "apiBase": "https://queuehawk-api.chetan-vs9202.workers.dev",
+  "googleClientId": "515574244705-b6mcjm9l94vfh5kbv5n8vfdqucpcuusj.apps.googleusercontent.com",
+  "paddleClientToken": "live_3f684c9b0d9857a687e3baec10d"
+}

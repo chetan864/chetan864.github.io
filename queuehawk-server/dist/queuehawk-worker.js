@@ -4,7 +4,8 @@
 var DAY = 864e5;
 var FREE = { perDay: 30, queues: 1, staff: 2 };
 var PRO = { perDay: 1e3, queues: 5, staff: 10 };
-var PLANS = { month: { usd: 9.99, inr: 928, env: "PADDLE_PRICE_MONTH", days: 31 }, year: { usd: 99, inr: 9194, env: "PADDLE_PRICE_YEAR", days: 366 } };
+var PLANS = { month: { usd: 9.99, inr: 928, price: "pri_01mar1magkq1tm8devk7t32nkk", days: 31 }, year: { usd: 99, inr: 9194, price: "pri_01mar1pbzjzccpam9n1cga8vn9", days: 366 } };
+var CLIENT_ID = "515574244705-b6mcjm9l94vfh5kbv5n8vfdqucpcuusj.apps.googleusercontent.com";
 var MAILS_PER_DAY = 70;
 var SESSION_DAYS = 30;
 var GRACE = 2 * DAY;
@@ -133,7 +134,7 @@ var goodTz = (tz) => {
 };
 var isPro = (p, now) => p.pro_until > now;
 var planOf = (p, now) => isPro(p, now) ? PRO : FREE;
-var selling = (env) => !!(env.PADDLE_WEBHOOK_SECRET && env.PADDLE_CLIENT_TOKEN && env.PADDLE_PRICE_MONTH && env.PADDLE_PRICE_YEAR);
+var selling = (env) => !!env.PADDLE_WEBHOOK_SECRET;
 async function under(db, k, max, ends) {
   const r = await one(db, "INSERT INTO hits (k, n, ends) VALUES (?,1,?) ON CONFLICT (k) DO UPDATE SET n = n + 1 RETURNING n", k, ends);
   return r.n <= max;
@@ -167,7 +168,7 @@ async function route(req, env, ctx, deps) {
   if (path === "/health") return { ok: true };
   if (path === "/plans" && method === "GET") {
     const on = selling(env), india = (req.headers.get("CF-IPCountry") || req.cf?.country) === "IN";
-    return { on, currency: india ? "INR" : "USD", free: FREE, pro: PRO, plans: Object.entries(PLANS).map(([k, p]) => ({ kind: k, usd: p.usd, inr: p.inr, priceId: on ? env[p.env] : "" })), token: on ? env.PADDLE_CLIENT_TOKEN : "" };
+    return { on, currency: india ? "INR" : "USD", free: FREE, pro: PRO, plans: Object.entries(PLANS).map(([k, p]) => ({ kind: k, usd: p.usd, inr: p.inr, priceId: p.price })) };
   }
   const queueOf = async (code) => {
     const q = await one(db, `SELECT q.*, p.name AS place, p.tz, p.open, p.pro_until, p.owner,
@@ -229,7 +230,7 @@ async function route(req, env, ctx, deps) {
   if (path === "/auth/google" && method === "POST") {
     let c;
     try {
-      c = await (deps.verify || verifyGoogleToken)(body.credential, env.GOOGLE_CLIENT_ID, { now });
+      c = await (deps.verify || verifyGoogleToken)(body.credential, env.GOOGLE_CLIENT_ID || CLIENT_ID, { now });
     } catch {
       fail(401, "Google sign-in didn't work. Try again.");
     }
@@ -241,7 +242,7 @@ async function route(req, env, ctx, deps) {
   const session = await readSession((req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, ""), sec.session, now);
   const me = session && await one(db, "SELECT * FROM users WHERE id = ?", session.u);
   if (!me) fail(401, "Sign in with Google first.");
-  const admin = String(env.ADMIN_EMAILS || "").toLowerCase().split(",").map((s) => s.trim()).includes(me.email);
+  const admin = String(env.ADMIN_EMAILS || "chetan.vs9202@gmail.com").toLowerCase().split(",").map((s) => s.trim()).includes(me.email);
   const placeFor = async (id, ownerOnly) => {
     const p = await one(db, "SELECT * FROM places WHERE id = ?", id);
     if (p && p.owner === me.id) return p;
@@ -327,7 +328,7 @@ async function route(req, env, ctx, deps) {
     const p = await placeFor(m[1], true), plan = Object.hasOwn(PLANS, String(body.plan)) && PLANS[body.plan];
     if (!selling(env) || !plan) fail(409, "QueueHawk Pro isn't on sale yet.");
     if (await one(db, "SELECT 1 AS x FROM subs WHERE place_id = ? AND status = 'active' AND ends > ?", p.id, now)) fail(409, "You already have QueueHawk Pro.");
-    return { priceId: env[plan.env], customData: { app: "queuehawk", place: p.id } };
+    return { priceId: plan.price, customData: { app: "queuehawk", place: p.id } };
   }
   const mine = async (code) => {
     const q = await queueOf(code);
@@ -403,7 +404,7 @@ async function handlePaddle(env, ev, now) {
     await run(db, "UPDATE places SET pro_until = (SELECT COALESCE(MAX(ends), 0) FROM subs WHERE place_id = ?1) WHERE id = ?1", sub2.place_id);
   };
   if (type === "transaction.completed") {
-    const plan = Object.values(PLANS).find((p) => env[p.env] && (d.items || []).some((i) => i.price?.id === env[p.env]));
+    const plan = Object.values(PLANS).find((p) => (d.items || []).some((i) => i.price?.id === p.price));
     if (!plan) return "not ours";
     const id = d.subscription_id || d.id, had = await one(db, "SELECT * FROM subs WHERE id = ?", id);
     const place = had?.place_id || clip(d.custom_data?.place, 24);
