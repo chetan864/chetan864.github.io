@@ -2,7 +2,7 @@
   "name": "LearnHawk",
   "short_name": "LearnHawk",
   "description": "Learn something useful in five minutes. Works offline and keeps everything on your phone.",
-  "id": "./",
+  "id": "/learnhawk/app/",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

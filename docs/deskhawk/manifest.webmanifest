@@ -2,7 +2,7 @@
   "name": "DeskHawk",
   "short_name": "DeskHawk",
   "description": "A light market terminal: quotes, watchlist with alerts, charts, news, earnings dates and currencies, keyboard first.",
-  "id": "./",
+  "id": "/deskhawk/",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

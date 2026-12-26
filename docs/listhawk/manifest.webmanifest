@@ -2,7 +2,7 @@
   "name": "ListHawk",
   "short_name": "ListHawk",
   "description": "Rent out what you don't use, sell it, or find what you need near you. Writing listings works offline.",
-  "id": "./",
+  "id": "/listhawk/",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
