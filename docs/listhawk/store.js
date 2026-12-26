@@ -1,5 +1,5 @@
 // Everything ListHawk keeps stays in this browser's local storage. Nothing is sent to a server.
-import {purge, defaultCurrency} from "./core.js?b=070";
+import {purge, defaultCurrency} from "./core.js?b=071";
 
 const KEY = "listhawk.v1";
 
