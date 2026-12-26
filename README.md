@@ -232,7 +232,7 @@ its own token, allowed calls, speed limit and end date. Long work can run in the
 
 ## Also in this repository: QueueHawk
 
-[Website](https://chetan864.github.io/queuehawk/) · [Watch it in one minute](https://youtu.be/goWLlzIzm0k) · [API](https://chetan864.github.io/queuehawk/api.html) · [Server and setup](https://github.com/chetan864/chetan864.github.io/tree/main/queuehawk-server)
+[Website](https://chetan864.github.io/queuehawk/) · [Watch it in one minute](https://youtu.be/goWLlzIzm0k) · [API](https://chetan864.github.io/queuehawk/api.html) · [Python package](https://pypi.org/project/queuehawk/) · [Server and setup](https://github.com/chetan864/chetan864.github.io/tree/main/queuehawk-server)
 
 **No more crowd at your counter.** Customers scan a QR code, get a token on their phone and sit down. Staff call the next person with one tap. Free to start; Pro is $3.99 a month or $39 a year (₹371 or ₹3,622), plus tax.
 

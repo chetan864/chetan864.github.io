@@ -65,6 +65,16 @@
   "appointment": null,
   "link": "https://chetan864.github.io/queuehawk/token.html#5f0c2a9b7d1e4c3a8b6f0d21"
 }</pre></li></ol></div></section>
+<section class="card" id="python"><h2>Using Python? A few lines are enough</h2><p>The free <a href="https://pypi.org/project/queuehawk/">queuehawk package</a> does the calls for you. It has no keys in it: yours stays on your computer, in <code>QUEUEHAWK_KEY</code>.</p>
+<pre>pip install queuehawk</pre>
+<pre>from queuehawk import QueueHawk
+
+qh = QueueHawk()                                  # reads QUEUEHAWK_KEY
+ravi = qh.add("k7m2p9xq", "Ravi")                 # ravi["token"] is A-03
+person = qh.next("k7m2p9xq", counter="Room 2")    # None if nobody is waiting
+if person:
+    qh.completed(person)</pre>
+<p><a href="https://github.com/chetan864/chetan864.github.io/tree/main/queuehawk-python">Every call, with examples</a></p></section>
 <section class="card"><h2>Every address</h2><p>Put <code>https://queuehawk-api.chetan-vs9202.workers.dev/v1</code> in front. Send and receive JSON.</p><div class="scroll"><table><thead><tr><th>Type</th><th>Address</th><th>What it does</th></tr></thead><tbody><tr><td><code>GET</code></td><td><code>/queues</code></td><td>Your queues and how many people are waiting</td></tr><tr><td><code>GET</code></td><td><code>/queues/{queue}</code></td><td>Who is called, waiting and not found</td></tr><tr><td><code>POST</code></td><td><code>/queues/{queue}/tokens</code></td><td>Add a customer. Send <code>name</code>, and <code>phone</code> if you like</td></tr><tr><td><code>POST</code></td><td><code>/queues/{queue}/next</code></td><td>Call the next person. Send <code>counter</code>. Each counter has one person at a time</td></tr><tr><td><code>GET</code></td><td><code>/tokens/{id}</code></td><td>One token</td></tr><tr><td><code>POST</code></td><td><code>/tokens/{id}/call</code></td><td>Call this person now, in any order, such as a food order that's ready</td></tr><tr><td><code>POST</code></td><td><code>/tokens/{id}/completed</code></td><td>Mark them served</td></tr><tr><td><code>POST</code></td><td><code>/tokens/{id}/not-found</code></td><td>They didn't come</td></tr><tr><td><code>POST</code></td><td><code>/tokens/{id}/back</code></td><td>They're back: first in line again</td></tr><tr><td><code>POST</code></td><td><code>/tokens/{id}/leave</code></td><td>Take them out of the queue and delete their name</td></tr><tr><td><code>GET</code></td><td><code>/queues/{queue}/times?day=2027-01-04</code></td><td>Free appointment times. Leave out <code>day</code> for the next free day</td></tr><tr><td><code>GET</code></td><td><code>/queues/{queue}/appointments?day=2027-01-04</code></td><td>Appointments on a day</td></tr><tr><td><code>POST</code></td><td><code>/queues/{queue}/appointments</code></td><td>Book. Send <code>name</code>, <code>day</code> and <code>time</code>, such as <code>16:30</code></td></tr><tr><td><code>DELETE</code></td><td><code>/appointments/{id}</code></td><td>Cancel an appointment</td></tr><tr><td><code>GET</code></td><td><code>/report?days=30</code></td><td>Counts and waiting times, up to 90 days. No names</td></tr></tbody></table></div></section>
 <section class="card"><h2>Messages to your software</h2><p>On the staff page, type your software's web address. QueueHawk then sends it a message at each step:</p>
 <pre>{
