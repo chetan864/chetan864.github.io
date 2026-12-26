@@ -17,7 +17,7 @@ Pages: `docs/queuehawk/`. Server: `worker.js` (Cloudflare Worker + D1 database).
 The Google sign-in id and the Paddle price ids aren't secret, so they are in `worker.js`. Paddle's public client token is in `docs/queuehawk/config.json`.
 
 ## Prices
-Pro is $9.99 a month or $99 a year. India pays the same amount converted: ₹928 or ₹9,194 (₹92.87 to a dollar, 26 December 2026). Tax is always added on top.
+Pro is $3.99 a month or $39 a year. India pays the same amount converted: ₹371 or ₹3,622 (₹92.87 to a dollar, 26 December 2026). Tax is always added on top.
 
 ## Next version
 TV display · several counters · WhatsApp or SMS alerts · appointments · waiting-time estimates · reports

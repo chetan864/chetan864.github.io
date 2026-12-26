@@ -8,7 +8,7 @@
 export const DAY = 86400000;
 export const FREE = {perDay: 30, queues: 1, staff: 2};      // staff counts the owner
 export const PRO = {perDay: 1000, queues: 5, staff: 10};
-export const PLANS = {month: {usd: 9.99, inr: 928, price: "pri_01mar1magkq1tm8devk7t32nkk", days: 31}, year: {usd: 99, inr: 9194, price: "pri_01mar1pbzjzccpam9n1cga8vn9", days: 366}};
+export const PLANS = {month: {usd: 3.99, inr: 371, price: "pri_01mar1magkq1tm8devk7t32nkk", days: 31}, year: {usd: 39, inr: 3622, price: "pri_01mar1pbzjzccpam9n1cga8vn9", days: 366}};
 const CLIENT_ID = "515574244705-b6mcjm9l94vfh5kbv5n8vfdqucpcuusj.apps.googleusercontent.com"; // Google sign-in for the Hawk apps. Public, like the price ids.
 export const MAILS_PER_DAY = 70;                            // the sender's own daily limit is 100, shared with other mail
 const SESSION_DAYS = 30, GRACE = 2 * DAY, JOINS_PER_10_MIN = 30;

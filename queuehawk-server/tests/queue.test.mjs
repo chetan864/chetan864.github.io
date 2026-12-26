@@ -98,6 +98,6 @@ test("bad input is refused, and one address can't take every token", async () =>
   let last; for (let i = 0; i < 31; i++) last = await w2.join(o.q, "P"); eq(last.code, 429);
 });
 test("prices: rupees are the converted dollars", async () => {
-  const w = world(PAY), i = await w.call("", "GET", "/plans", null, {"CF-IPCountry": "IN"}); eq(i.currency, "INR"); assert.deepEqual(i.plans.map(p => [p.usd, p.inr]), [[9.99, 928], [99, 9194]]); for (const p of i.plans) eq(Math.round(p.usd * 92.87), p.inr);
+  const w = world(PAY), i = await w.call("", "GET", "/plans", null, {"CF-IPCountry": "IN"}); eq(i.currency, "INR"); assert.deepEqual(i.plans.map(p => [p.usd, p.inr]), [[3.99, 371], [39, 3622]]); for (const p of i.plans) eq(Math.round(p.usd * 92.87), p.inr);
   eq((await w.call("", "GET", "/plans", null, {"CF-IPCountry": "US"})).currency, "USD"); eq((await world().call("", "GET", "/plans")).on, false);
 });

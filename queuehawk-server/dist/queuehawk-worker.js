@@ -4,7 +4,7 @@
 var DAY = 864e5;
 var FREE = { perDay: 30, queues: 1, staff: 2 };
 var PRO = { perDay: 1e3, queues: 5, staff: 10 };
-var PLANS = { month: { usd: 9.99, inr: 928, price: "pri_01mar1magkq1tm8devk7t32nkk", days: 31 }, year: { usd: 99, inr: 9194, price: "pri_01mar1pbzjzccpam9n1cga8vn9", days: 366 } };
+var PLANS = { month: { usd: 3.99, inr: 371, price: "pri_01mar1magkq1tm8devk7t32nkk", days: 31 }, year: { usd: 39, inr: 3622, price: "pri_01mar1pbzjzccpam9n1cga8vn9", days: 366 } };
 var CLIENT_ID = "515574244705-b6mcjm9l94vfh5kbv5n8vfdqucpcuusj.apps.googleusercontent.com";
 var MAILS_PER_DAY = 70;
 var SESSION_DAYS = 30;
