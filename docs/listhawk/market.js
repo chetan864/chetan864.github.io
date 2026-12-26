@@ -508,7 +508,7 @@ function renderPro() {
       h("li", {text: "See how many people viewed and messaged about each listing"})),
     h("div", {cls: "actions"},
       m ? h("button", {type: "button", cls: "btn", on: {click: () => buy("pro_month")}}, `${fee(m)} a month + tax`) : null,
-      y ? h("button", {type: "button", cls: "btn ghost", on: {click: () => buy("pro_year")}}, `${fee(y)} a year + tax (save 16%)`) : null),
+      y ? h("button", {type: "button", cls: "btn ghost", on: {click: () => buy("pro_year")}}, `${fee(y)} a year + tax (save 17%)`) : null),
     h("p", {cls: "muted small", text: "Prices don't include tax. Paddle adds GST, VAT or sales tax for your country and shows the total before you pay. Your card may be charged in your own currency. Paddle handles the payment and sends the receipt. Cancel any time; Pro stays until the end of the period you paid for."})));
   localPrices(renderPro);
 }
