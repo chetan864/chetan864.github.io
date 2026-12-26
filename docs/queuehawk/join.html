@@ -10,7 +10,8 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<link rel="stylesheet" href="app.css?b=100">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="app.css?b=200">
 <title>Join the queue · QueueHawk</title>
 </head>
 <body>
@@ -20,17 +21,21 @@
 <p class="muted" id="queue"></p>
 <h1 id="place"></h1>
 <p id="waiting" class="muted" aria-live="polite"></p>
+<p id="about" class="muted"></p>
 <label for="name">Your name</label>
 <input id="name" type="text" maxlength="40" autocomplete="given-name" aria-describedby="err">
+<div id="phoneBox" hidden><label for="phone">Phone <span>(optional, so staff can message you when it's your turn)</span></label>
+<input id="phone" type="tel" maxlength="30" autocomplete="tel" aria-describedby="err"></div>
 <div id="mailBox" hidden><label for="email">Email <span>(optional, for a copy of your token)</span></label>
 <input id="email" type="email" maxlength="120" autocomplete="email" aria-describedby="err"></div>
 <p id="err" class="err" aria-live="polite"></p>
 <button id="go" class="main big full">Get my token</button>
-<p class="small muted">Staff will see your name and call it out. It's deleted at the end of the day. <a href="privacy.html">Privacy</a></p>
+<p class="small muted">Staff will see what you type here and call out your name. It's all deleted at the end of the day. <a href="privacy.html">Privacy</a></p>
 </form>
+<p id="book" class="card" hidden>Can't wait now? <a id="bookLink" href="#">Book a time</a></p>
 <div id="off" class="card" hidden><h1>Join the queue</h1><p id="offText"></p></div>
 <noscript><div class="card">This page needs JavaScript. Please ask at the counter for a token.</div></noscript>
 </main>
-<script type="module" src="join.js?b=100"></script>
+<script type="module" src="join.js?b=200"></script>
 </body>
 </html>

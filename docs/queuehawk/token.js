@@ -1,13 +1,14 @@
-import {$, call, keepFresh} from "./lib.js?b=100";
+import {$, call, keepFresh, aboutText, timeText} from "./lib.js?b=200";
 let id = location.hash.slice(1), last = "";
-const SAY = {called: ["It's your turn", "Please come to the counter now."], done: ["You're done", "Thank you for waiting."], missed: ["We called you", "We couldn't find you. Please see the counter, and they'll put you back in line."], left: ["You left the queue", "Scan the QR code again if you change your mind."]};
-const end = m => { $("num").textContent = "–"; $("say").textContent = m; $("more").textContent = ""; $("acts").hidden = true; $("serving").textContent = ""; };
+const SAY = {called: ["It's your turn", ""], done: ["You're done", "Thank you for waiting."], missed: ["We called you", "We couldn't find you. Please see the counter, and they'll put you back in line."], left: ["You left the queue", "Scan the QR code again if you change your mind."]};
+const end = m => { $("num").textContent = "–"; $("say").textContent = m; $("more").textContent = ""; $("acts").hidden = true; $("serving").textContent = $("about").textContent = ""; };
 if (!/^[a-f0-9]{24}$/.test(id)) end("Scan the QR code at the counter to get a token.");
 else keepFresh(async () => {
   let t; try { t = await call("GET", "/t/" + id); } catch (e) { if (e.status === 404) { end(e.message); return 0; } $("net").textContent = e.message; return 8; }
   $("net").textContent = "";
   const [say, more] = SAY[t.status] || (t.ahead === 0 ? ["You're next", "Please stay near the counter."] : [t.ahead === 1 ? "1 person is ahead of you" : t.ahead + " people are ahead of you", "Keep this page open. It updates by itself."]);
-  $("place").textContent = t.place; $("queue").textContent = t.queue; $("num").textContent = t.token; $("who").textContent = t.name; $("say").textContent = say; $("more").textContent = more;
+  $("place").textContent = t.place; $("queue").textContent = t.queue; $("num").textContent = t.token; $("who").textContent = t.name; $("say").textContent = say; $("more").textContent = t.status === "called" ? `Please come to ${t.counter || "the counter"} now.` : more;
+  $("about").textContent = t.status === "waiting" && t.about ? aboutText(t.about) + ". It can change." : ""; $("appt").textContent = t.appt ? "Appointment at " + timeText(t.appt) : "";
   $("serving").textContent = t.serving.length && t.status === "waiting" ? "Now serving " + t.serving.join(", ") : "";
   $("card").classList.toggle("turn", t.status === "called"); $("acts").hidden = !["waiting", "missed"].includes(t.status);
   document.title = (t.status === "called" ? "Your turn! " : "") + t.token + " · " + t.place;

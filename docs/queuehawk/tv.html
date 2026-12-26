@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://queuehawk-api.chetan-vs9202.workers.dev; base-uri 'none'; form-action 'self'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0b1430">
+<meta name="description" content="The waiting room screen.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="app.css?b=200">
+<title>Now serving · QueueHawk</title>
+</head>
+<body class="tv">
+<header class="tvtop"><h1 id="place">QueueHawk</h1><span id="clock"></span></header>
+<main class="tvmain"><div id="board" class="board" aria-live="polite"></div><aside id="join" class="tvjoin" hidden><div id="tvqr"></div><p>Scan to get your token<br><span id="joinName"></span></p></aside></main>
+<div class="tvbar"><button id="sound" class="mini">Turn sound on</button><button id="full" class="mini">Full screen</button><p id="net"></p></div>
+<script src="vendor/qrcode.js"></script>
+<script type="module" src="tv.js?b=200"></script>
+</body>
+</html>

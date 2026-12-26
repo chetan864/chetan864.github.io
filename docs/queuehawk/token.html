@@ -10,7 +10,8 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<link rel="stylesheet" href="app.css?b=100">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="app.css?b=200">
 <title>Your token · QueueHawk</title>
 </head>
 <body>
@@ -21,12 +22,14 @@
 <p class="num" id="num">…</p>
 <p id="who" class="muted"></p>
 <div aria-live="polite"><p class="say" id="say">Loading your token</p><p id="more"></p></div>
+<p id="about"></p>
+<p id="appt" class="muted"></p>
 <p id="serving" class="muted"></p>
 <p id="net" class="small"></p>
 </div>
 <div id="acts" class="row" hidden><a id="mail" class="btn" href="#">Send to my email</a><button id="leave" class="text">Leave the queue</button></div>
 <a id="again" class="btn main full" href="#" hidden>Get a new token</a>
 </main>
-<script type="module" src="token.js?b=100"></script>
+<script type="module" src="token.js?b=200"></script>
 </body>
 </html>

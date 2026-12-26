@@ -10,12 +10,14 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<link rel="stylesheet" href="app.css?b=100">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="app.css?b=200">
 <title>Staff · QueueHawk</title>
 </head>
 <body>
-<header class="top"><a class="brand" href="./"><img src="icons/icon-192.png" alt="" width="34" height="34">QueueHawk</a><button id="signOut" class="mini" hidden>Sign out</button></header>
+<header class="top"><a class="brand" href="./"><img src="icons/icon-192.png" alt="" width="34" height="34">QueueHawk</a><div class="row"><button id="installBtn" class="mini" hidden>Install</button><button id="signOut" class="mini" hidden>Sign out</button></div></header>
 <main class="wide">
+<p id="installNote" class="card small" hidden><b>iPhone or iPad:</b> open this page in Safari, tap Share, then Add to Home Screen.<br><b>Android or a computer:</b> in Chrome or Edge, open the ⋮ menu and choose Install or Add to Home screen.</p>
 <p id="status" class="err" aria-live="polite"></p>
 <section id="signin" class="card" hidden><h1>Serve your queue</h1><p>Sign in to set up your place, or to serve a queue you were added to.</p><div id="google"></div><p class="small muted">QueueHawk keeps your email address, so owners can add staff by email. <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a></p></section>
 <form id="setup" class="card" hidden novalidate><h1>Set up your place</h1>
@@ -26,25 +28,29 @@
 <section id="work" hidden>
 <div class="between"><h1 id="placeTitle"></h1><button id="openBtn" class="mini">Stop new tokens</button></div>
 <div id="alerts"></div><div id="places" class="chips"></div><div id="queues" class="chips"></div>
+<p class="counter"><label for="counter">Your counter</label><input id="counter" type="text" maxlength="20" placeholder="Counter 1 (optional)"></p>
 <p id="closed" class="card" hidden>New tokens are off. People already waiting stay in line.</p>
 <div class="cols"><div>
 <div class="card now" id="now" aria-live="polite"></div>
 <div class="card" id="missBox" hidden><h2>Not found</h2><ul class="list" id="miss"></ul></div>
-<div class="card" id="otherBox" hidden><h2>With other staff now</h2><ul class="list" id="other"></ul></div>
+<div class="card" id="otherBox" hidden><h2 id="otherH">With other staff now</h2><ul class="list" id="other"></ul></div>
 </div><div>
 <div class="card"><h2 id="waitH">Waiting</h2><ul class="list" id="wait"></ul>
-<form id="addForm" class="row" novalidate><div class="grow"><label for="addName">Add a customer <span>without a phone</span></label><input id="addName" type="text" maxlength="40" placeholder="Their name"></div><button>Add</button></form>
+<label class="check small"><input id="anyOrder" type="checkbox">Call in any order, such as food orders as they're ready</label>
+<form id="addForm" class="row" novalidate><div class="grow"><label for="addName">Add a customer <span>at the counter</span></label><input id="addName" type="text" maxlength="40" placeholder="Their name"><input id="addPhone" type="tel" maxlength="30" placeholder="Phone (optional)" aria-label="Their phone (optional)" hidden></div><button>Add</button></form>
 <p id="today" class="small muted"></p></div>
 <div class="card" id="doneBox" hidden><h2 id="doneH">Completed today</h2><ul class="list" id="done"></ul></div>
 </div></div>
+<details class="card" id="apptCard" hidden><summary>Appointments</summary><div class="row"><label for="apptDay" style="margin:0">Day</label><input id="apptDay" type="date" style="width:auto"><a id="bookFor" class="btn mini" target="_blank" rel="noopener">Book for a customer</a></div><ul class="list" id="appts" style="margin:12px 0"></ul><p class="small muted">Customers book here: <a id="bookShare" target="_blank" rel="noopener"></a></p></details>
+<details class="card"><summary>Screen for your waiting room</summary><p>Open this on a TV or a spare screen. It shows who is being served and where to go, and can read tokens aloud. It never shows names.</p><p><a id="tvLink" class="btn" target="_blank" rel="noopener">Open the screen</a></p></details>
 <details class="card" id="qrCard"><summary>QR code for your counter</summary><div class="row"><div class="qr" id="qr"></div><div><p>Print it and stick it where people check in.</p><p><button id="printBtn" class="main">Print the poster</button></p><p class="small"><a id="qrLink" target="_blank" rel="noopener"></a></p></div></div></details>
-<div id="ownerOnly"><div class="card" id="pro"></div><details class="card"><summary>Settings</summary><div id="set"></div></details></div>
+<div id="ownerOnly"><details class="card" id="repCard"><summary>Reports</summary><div id="report"></div></details><div class="card" id="pro"></div><details class="card"><summary>Connect your software (API)</summary><div id="api"></div></details><details class="card"><summary>Settings</summary><div id="set"></div></details></div>
 </section>
 </main>
-<footer class="foot"><a href="runbooks.html">Runbooks</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms and refunds</a> · <a href="https://chetan864.github.io/">Hawk family</a></footer>
+<footer class="foot"><a href="runbooks.html">Runbooks</a> · <a href="api.html">API</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms and refunds</a> · <a href="https://chetan864.github.io/">Hawk family</a></footer>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="poster" aria-hidden="true"></div>
 <script src="vendor/qrcode.js"></script>
-<script type="module" src="staff.js?b=100"></script>
+<script type="module" src="staff.js?b=200"></script>
 </body>
 </html>

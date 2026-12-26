@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://queuehawk-api.chetan-vs9202.workers.dev; base-uri 'none'; form-action 'self'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#1d4fd7">
+<meta name="description" content="Book a time and skip the wait.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="app.css?b=200">
+<title>Book a time · QueueHawk</title>
+</head>
+<body>
+<header class="top"><a class="brand" href="./"><img src="icons/icon-192.png" alt="" width="34" height="34">QueueHawk</a></header>
+<main>
+<form id="form" class="card" hidden novalidate><p class="muted" id="queue"></p><h1 id="title">Book a time</h1><p id="place" class="muted"></p>
+<h2>Day</h2><div id="days" class="chips"></div><h2>Time</h2><div id="times" class="times"></div>
+<label for="name" id="nameL">Your name</label><input id="name" type="text" maxlength="40" autocomplete="given-name" aria-describedby="err">
+<div id="phoneBox" hidden><label for="phone">Phone <span>(optional)</span></label><input id="phone" type="tel" maxlength="30" autocomplete="tel" aria-describedby="err"></div>
+<p id="err" class="err" aria-live="polite"></p><button id="go" class="main big full">Book it</button>
+<p class="small muted">The staff will see what you type here. It's deleted after the day of the appointment. <a href="privacy.html">Privacy</a></p></form>
+<div id="mine" class="card token" hidden><p class="muted" id="mPlace"></p><p class="say" id="mDay"></p><p class="num" id="mTime"></p><p id="mName" class="muted"></p>
+<button id="here" class="main big full" hidden>I'm here, give me my token</button><p id="wait">Keep this page. When you arrive, check in here from 15 minutes before your time.</p><a id="toToken" class="btn main big full" hidden>See my token</a>
+<p class="gap"><a id="mail" class="btn" href="#">Send to my email</a></p><div id="cancelBox"></div></div>
+<p id="net" class="small" aria-live="polite"></p>
+<div id="off" class="card" hidden><h1>Appointments</h1><p id="offText"></p></div>
+</main><div id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="book.js?b=200"></script>
+</body>
+</html>

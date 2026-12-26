@@ -19,5 +19,7 @@ The Google sign-in id and the Paddle price ids aren't secret, so they are in `wo
 ## Prices
 Pro is $3.99 a month or $39 a year. India pays the same amount converted: ₹371 or ₹3,622 (₹92.87 to a dollar, 26 December 2026). Tax is always added on top.
 
-## Next version
-TV display · several counters · WhatsApp or SMS alerts · appointments · waiting-time estimates · reports
+## Version 2 (26 December 2026)
+Counters, the waiting room screen, one-tap WhatsApp and SMS from the staff member's own phone, waiting times, calling in any order (food stalls), reports, installing on a phone or computer. Pro adds appointments, 90-day reports and the API (`docs/queuehawk/api.html`), with signed messages to the owner's software.
+
+To move an existing database from version 1, run `upgrade-2.sql` once, then deploy the new Worker.

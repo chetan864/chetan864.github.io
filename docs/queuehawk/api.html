@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://queuehawk-api.chetan-vs9202.workers.dev; base-uri 'none'; form-action 'self'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#1d4fd7">
+<meta name="description" content="Add customers, call the next person, book appointments and read reports from your own software.">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="app.css?b=200">
+<link rel="stylesheet" href="/peel.css">
+<title>QueueHawk API: connect your own software</title>
+</head>
+<body>
+<header class="top"><a class="brand" href="./"><img src="icons/icon-192.png" alt="" width="34" height="34">QueueHawk</a><a class="btn mini" href="staff.html">Staff sign-in</a></header>
+<main class="wide">
+<section class="hero"><h1>Stop typing the same name twice</h1><p>Your billing or booking software adds the customer to the queue, calls them and closes the token by itself.</p></section>
+<section class="peel"><div><p class="peel-kicker">How to use it</p><h2>Asha connects the clinic's billing software</h2><ol class="peel-steps"><li><h3>Make a key</h3><p>On the <a href="staff.html">staff page</a>, Asha opens Connect your software and makes a key called Billing.</p><p class="peel-see"><b>You'll see:</b> The key, once. She pastes it into the clinic's software, never into a web page.</p></li><li><h3>Find the queue</h3><p>The developer asks which queues there are.</p><pre>curl https://queuehawk-api.chetan-vs9202.workers.dev/v1/queues \
+  -H "Authorization: Bearer YOUR-KEY"</pre><p class="peel-see"><b>You'll see:</b></p><pre>{
+  "queues": [
+    {
+      "id": "k7m2p9xq",
+      "name": "Front desk",
+      "prefix": "A",
+      "waiting": 2,
+      "open": true
+    }
+  ]
+}</pre></li><li><h3>Add a customer</h3><p>When the front desk registers Ravi, the clinic's software also gets him a token.</p><pre>curl -X POST https://queuehawk-api.chetan-vs9202.workers.dev/v1/queues/k7m2p9xq/tokens \
+  -H "Authorization: Bearer YOUR-KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"name": "Ravi"}'</pre><p class="peel-see"><b>You'll see:</b></p><pre>{
+  "id": "5f0c2a9b7d1e4c3a8b6f0d21",
+  "token": "A-03",
+  "name": "Ravi",
+  "status": "waiting",
+  "counter": null,
+  "appointment": null,
+  "link": "https://chetan864.github.io/queuehawk/token.html#5f0c2a9b7d1e4c3a8b6f0d21"
+}</pre></li><li><h3>Call the next person</h3><p>The doctor's screen calls the next person to Room 2.</p><pre>curl -X POST https://queuehawk-api.chetan-vs9202.workers.dev/v1/queues/k7m2p9xq/next \
+  -H "Authorization: Bearer YOUR-KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"counter": "Room 2"}'</pre><p class="peel-see"><b>You'll see:</b></p><pre>{
+  "called": {
+    "id": "5f0c2a9b7d1e4c3a8b6f0d21",
+    "token": "A-03",
+    "name": "Ravi",
+    "status": "called",
+    "counter": "Room 2",
+    "appointment": null,
+    "link": "https://chetan864.github.io/queuehawk/token.html#5f0c2a9b7d1e4c3a8b6f0d21"
+  }
+}</pre></li><li><h3>Finish</h3><p>When the bill is paid, the software closes the token.</p><pre>curl -X POST https://queuehawk-api.chetan-vs9202.workers.dev/v1/tokens/5f0c2a9b7d1e4c3a8b6f0d21/completed \
+  -H "Authorization: Bearer YOUR-KEY" \
+  -H "Content-Type: application/json" \
+  -d '{}'</pre><p class="peel-see"><b>You'll see:</b></p><pre>{
+  "id": "5f0c2a9b7d1e4c3a8b6f0d21",
+  "token": "A-03",
+  "name": "Ravi",
+  "status": "completed",
+  "counter": "Room 2",
+  "appointment": null,
+  "link": "https://chetan864.github.io/queuehawk/token.html#5f0c2a9b7d1e4c3a8b6f0d21"
+}</pre></li></ol></div></section>
+<section class="card"><h2>Every address</h2><p>Put <code>https://queuehawk-api.chetan-vs9202.workers.dev/v1</code> in front. Send and receive JSON.</p><div class="scroll"><table><thead><tr><th>Type</th><th>Address</th><th>What it does</th></tr></thead><tbody><tr><td><code>GET</code></td><td><code>/queues</code></td><td>Your queues and how many people are waiting</td></tr><tr><td><code>GET</code></td><td><code>/queues/{queue}</code></td><td>Who is called, waiting and not found</td></tr><tr><td><code>POST</code></td><td><code>/queues/{queue}/tokens</code></td><td>Add a customer. Send <code>name</code>, and <code>phone</code> if you like</td></tr><tr><td><code>POST</code></td><td><code>/queues/{queue}/next</code></td><td>Call the next person. Send <code>counter</code>. Each counter has one person at a time</td></tr><tr><td><code>GET</code></td><td><code>/tokens/{id}</code></td><td>One token</td></tr><tr><td><code>POST</code></td><td><code>/tokens/{id}/call</code></td><td>Call this person now, in any order, such as a food order that's ready</td></tr><tr><td><code>POST</code></td><td><code>/tokens/{id}/completed</code></td><td>Mark them served</td></tr><tr><td><code>POST</code></td><td><code>/tokens/{id}/not-found</code></td><td>They didn't come</td></tr><tr><td><code>POST</code></td><td><code>/tokens/{id}/back</code></td><td>They're back: first in line again</td></tr><tr><td><code>POST</code></td><td><code>/tokens/{id}/leave</code></td><td>Take them out of the queue and delete their name</td></tr><tr><td><code>GET</code></td><td><code>/queues/{queue}/times?day=2027-01-04</code></td><td>Free appointment times. Leave out <code>day</code> for the next free day</td></tr><tr><td><code>GET</code></td><td><code>/queues/{queue}/appointments?day=2027-01-04</code></td><td>Appointments on a day</td></tr><tr><td><code>POST</code></td><td><code>/queues/{queue}/appointments</code></td><td>Book. Send <code>name</code>, <code>day</code> and <code>time</code>, such as <code>16:30</code></td></tr><tr><td><code>DELETE</code></td><td><code>/appointments/{id}</code></td><td>Cancel an appointment</td></tr><tr><td><code>GET</code></td><td><code>/report?days=30</code></td><td>Counts and waiting times, up to 90 days. No names</td></tr></tbody></table></div></section>
+<section class="card"><h2>Messages to your software</h2><p>On the staff page, type your software's web address. QueueHawk then sends it a message at each step:</p>
+<pre>{
+  "event": "token.called",
+  "at": "2026-12-26T05:12:09.000Z",
+  "queue": {
+    "id": "k7m2p9xq",
+    "name": "Front desk"
+  },
+  "token": {
+    "id": "5f0c2a9b7d1e4c3a8b6f0d21",
+    "token": "A-03",
+    "name": "Ravi",
+    "status": "called",
+    "counter": "Room 2",
+    "appointment": null,
+    "link": "https://chetan864.github.io/queuehawk/token.html#5f0c2a9b7d1e4c3a8b6f0d21"
+  }
+}</pre>
+<p>Events: <code>token.created</code>, <code>token.called</code>, <code>token.completed</code>, <code>token.not_found</code>, <code>token.back</code>, <code>token.left</code>, <code>appointment.created</code>, <code>appointment.cancelled</code> and <code>test</code>.</p>
+<p>Check that a message is really from QueueHawk before you act on it. The header <code>QueueHawk-Signature</code> looks like <code>t=1798261929,v1=…</code>. In Python:</p>
+<pre>import hashlib, hmac, time
+
+def from_queuehawk(secret, header, body):      # body: the raw bytes you received
+    parts = dict(p.split("=", 1) for p in header.split(","))
+    want = hmac.new(secret.encode(), parts["t"].encode() + b"." + body, hashlib.sha256).hexdigest()
+    return hmac.compare_digest(want, parts["v1"]) and abs(time.time() - int(parts["t"])) &lt; 300</pre>
+<p>Each message is sent once and waits up to 5 seconds for an answer. If your software was down, read the queue again with the API.</p></section>
+<section class="card"><h2>When something goes wrong</h2><p>The answer has an <code>error</code> in plain words, and one of these numbers:</p><div class="scroll"><table><tbody><tr><td><code>400</code></td><td>Something you sent is missing or wrong</td></tr><tr><td><code>401</code></td><td>The key is wrong or was cancelled</td></tr><tr><td><code>403</code></td><td>The place doesn't have Pro, or the call came from a web page</td></tr><tr><td><code>404</code></td><td>No queue, token or appointment of yours has that id</td></tr><tr><td><code>409</code></td><td>It can't be done now, such as a time that's full or a counter that still has someone</td></tr><tr><td><code>429</code></td><td>Too many calls. Wait a minute</td></tr></tbody></table></div></section>
+<section class="card"><h2>Limits and safety</h2><ul class="tips"><li>The API is part of <a href="./#pricing">QueueHawk Pro</a>: $3.99 a month or $39 a year (₹371 or ₹3,622 in India), plus tax.</li><li>Up to 3 keys, 60 calls a minute and 5,000 calls a day for each place. Use messages instead of asking again and again.</li><li>A key opens only its own place. We keep a scrambled fingerprint of it, so we can't show it again.</li><li>Call the API from your server. Calls from web pages are refused, because anyone can copy a key from a page.</li><li>Tokens and names are deleted each night, so save what you need the same day.</li><li>Nothing is sent to an AI model. Treat names as plain text in your own software, because customers type them.</li></ul></section>
+<p>Need it to work with a certain database or system? Email <a href="mailto:chetan.vs9202@gmail.com?subject=QueueHawk%20API">chetan.vs9202@gmail.com</a>. That work is priced separately.</p>
+</main>
+<footer class="foot"><a href="runbooks.html">Runbooks</a> · <a href="api.html">API</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms and refunds</a> · <a href="https://chetan864.github.io/">Hawk family</a></footer>
+</body>
+</html>
