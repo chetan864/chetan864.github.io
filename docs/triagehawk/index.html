@@ -426,28 +426,29 @@
 
 
 <section class="band" id="pricing"><div class="in">
-<span class="prop" id="saleflag">Not on sale yet</span>
 <h2>Get a ranked, explained plan for your team</h2>
 <p class="lede">A free trial with everything on, then one flat price per team. Priced below the feedback tools teams compare it with.</p>
 <div class="plans">
 <div class="plan" id="trial"><h3>Free trial</h3><div class="pr">$0 <small>for 14 days</small></div>
 <ul><li>Every feature, including history and trends</li><li>No card needed</li><li>Runs on your own machine</li></ul>
-<form class="trialform" method="post" action="" target="_blank" rel="noopener">
+<form class="trialform" method="post" action="https://script.google.com/macros/s/AKfycbw0JDv51wWnS7C50w9HATJM1ZX0pSpgJpNlpg1VRg7JBBt834aDTm77n3BjgmYESOxn/exec" target="_blank" rel="noopener">
 <label>Work email<input type="email" name="email" required autocomplete="email"></label>
 <label>Name<input type="text" name="name" autocomplete="name"></label>
 <label>Company<input type="text" name="company" autocomplete="organization"></label>
 <label class="hp" aria-hidden="true">Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label>
-<button class="btn solid" type="submit" disabled>Coming soon</button>
+<button class="btn solid" type="submit">Start free trial</button>
 <p class="sample">We email a 14-day key and TriageHawk Pro. One trial per email. See the <a href="privacy.html">privacy policy</a>.</p>
 </form></div>
 <div class="plan pick"><h3>Team</h3><div class="pr">$49 <small>a month</small></div>
+<p class="sample" style="margin:2px 0 10px">About ₹4,551 a month, excluding taxes</p>
 <ul><li>Up to 10 people on one team</li><li>History by week, month and quarter</li><li>Research and robotics pack, custom KPIs</li><li>Email support</li></ul>
-<button class="btn solid buy" type="button" data-plan="team" disabled>Coming soon</button></div>
+<button class="btn solid buy" type="button" data-plan="team">Buy Team</button></div>
 <div class="plan"><h3>Enterprise</h3><div class="pr">From $6,000 <small>a year</small></div>
+<p class="sample" style="margin:2px 0 10px">From about ₹5,57,220 a year, excluding taxes</p>
 <ul><li>Many teams, one licence</li><li>Fully offline, for closed networks</li><li>Help setting up rules and KPIs</li><li>Invoice and bank transfer</li></ul>
-<button class="btn solid buy" type="button" data-plan="enterprise" disabled>Coming soon</button></div>
+<button class="btn solid buy" type="button" data-plan="enterprise">Buy Enterprise</button></div>
 </div>
-<p class="sample">Prices in US dollars, plus any tax for your country. In many countries, checkout shows the price in your own currency. Paddle.com is our reseller and Merchant of Record. <a href="terms.html">Terms</a> · <a href="refund.html">Refunds</a> · <a href="privacy.html">Privacy</a></p>
+<p class="sample">Prices are in US dollars and exclude taxes. The rupee amounts are the same dollar price converted, at about ₹92.87 to a dollar (26 December 2026), and also exclude taxes. Paddle adds any GST, VAT or sales tax for your country at checkout and shows the total before you pay. In many countries, checkout shows the price in your own currency. The prices shown are for the basic version; changes you ask for are priced in a new plan on request. Paddle.com is our reseller and Merchant of Record. <a href="terms.html">Terms</a> · <a href="refund.html">Refunds</a> · <a href="privacy.html">Privacy</a></p>
 <details class="why-name" id="checkout-name" style="margin:18px 0 0;max-width:760px;text-align:left;font-size:15px;line-height:1.6"><summary style="cursor:pointer;font-weight:600;padding:8px 0">Why does the checkout say "TokenHawk"? You're in the right place.</summary>
 <p style="margin:8px 0">TriageHawk and TokenHawk are both made by Chetan Kakkireni in Hyderabad, India. TokenHawk was the first app, so our account with Paddle, the company that takes the payment, carries its name. You are still buying TriageHawk.</p>
 <ul style="margin:8px 0;padding-left:20px"><li style="margin:6px 0"><b>At the checkout:</b> the order summary names TriageHawk, your plan and the price. Check that before you pay. The small line at the bottom says your data will be shared with TokenHawk. That means us, the maker of TriageHawk.</li>
@@ -491,7 +492,7 @@
 <li><b>Very large data.</b> If your volumes are bigger than TriageHawk handles today, we can extend it to work at your size.</li>
 <li><b>Your own systems.</b> We can connect TriageHawk to any database or system you use, to read your data in and write its results out to wherever you need them.</li>
 </ul>
-<p>The prices shown are for the standard version. If you want changes made for you, we will offer a custom plan priced for your request.</p>
+<p>The prices shown are for the basic version. If you want changes made for you, we will offer a custom plan priced for your request.</p>
 <p>Tell us what you need at <a href="mailto:chetan.vs9202@gmail.com?subject=TriageHawk%20custom%20work">chetan.vs9202@gmail.com</a>.</p>
 </div></div></section>
 <section class="early band" id="early"><div class="in">
@@ -499,7 +500,7 @@
 <h2>Early access, and honest about it</h2>
 <p class="lede">TriageHawk is new. Here is where it stands today.</p>
 <ul class="facts">
-<li><b>Version</b><span>0.7.0, with 312 automated tests</span></li>
+<li><b>Version</b><span>0.7.4, with 359 automated tests</span></li>
 <li><b>Works today</b><span>Rules-only triage, the dashboard and the full report, and intake from Slack, Jira, Confluence and SAP exports, fully offline</span></li>
 <li><b>Install</b><span>On PyPI: pip install -U triagehawk. Pro comes with your licence email and installs with the [duckdb,encrypt] extras</span></li>
 <li><b>Not yet</b><span>The AI option, AI-set priority and Pro AI chat have not been run against a real model. The intake add-ons are tested on sample exports, not yet on a live workspace</span></li>
@@ -535,8 +536,8 @@ b.addEventListener('click',async()=>{
 }
 </script>
 <script>
-// Paddle checkout and the trial form, set up like the other Hawk sites. Buttons say "Coming soon"
-// until the price ids and the trial address are filled in. Client tokens and price ids are public by design.
+// Paddle checkout and the trial form, set up like the other Hawk sites. The buttons are live in the HTML;
+// this script opens TriageHawk's own Paddle prices. Client tokens and price ids are public by design.
 const PADDLE = {
   environment: "production",
   clientToken: "live_3f684c9b0d9857a687e3baec10d",
