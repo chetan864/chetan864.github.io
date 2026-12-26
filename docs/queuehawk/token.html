@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://queuehawk-api.chetan-vs9202.workers.dev; base-uri 'none'; form-action 'self'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#1d4fd7">
+<meta name="description" content="Your place in the queue, live.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="app.css?b=100">
+<title>Your token · QueueHawk</title>
+</head>
+<body>
+<header class="top"><a class="brand" href="./"><img src="icons/icon-192.png" alt="" width="34" height="34">QueueHawk</a></header>
+<main>
+<div id="card" class="card token">
+<p class="muted"><span id="place"></span><br><span id="queue"></span></p>
+<p class="num" id="num">…</p>
+<p id="who" class="muted"></p>
+<div aria-live="polite"><p class="say" id="say">Loading your token</p><p id="more"></p></div>
+<p id="serving" class="muted"></p>
+<p id="net" class="small"></p>
+</div>
+<div id="acts" class="row" hidden><a id="mail" class="btn" href="#">Send to my email</a><button id="leave" class="text">Leave the queue</button></div>
+<a id="again" class="btn main full" href="#" hidden>Get a new token</a>
+</main>
+<script type="module" src="token.js?b=100"></script>
+</body>
+</html>

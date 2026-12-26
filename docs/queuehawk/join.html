@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://queuehawk-api.chetan-vs9202.workers.dev; base-uri 'none'; form-action 'self'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#1d4fd7">
+<meta name="description" content="Join the queue and get your token on your phone.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="app.css?b=100">
+<title>Join the queue · QueueHawk</title>
+</head>
+<body>
+<header class="top"><a class="brand" href="./"><img src="icons/icon-192.png" alt="" width="34" height="34">QueueHawk</a></header>
+<main>
+<form id="form" class="card" hidden novalidate>
+<p class="muted" id="queue"></p>
+<h1 id="place"></h1>
+<p id="waiting" class="muted" aria-live="polite"></p>
+<label for="name">Your name</label>
+<input id="name" type="text" maxlength="40" autocomplete="given-name" aria-describedby="err">
+<div id="mailBox" hidden><label for="email">Email <span>(optional, for a copy of your token)</span></label>
+<input id="email" type="email" maxlength="120" autocomplete="email" aria-describedby="err"></div>
+<p id="err" class="err" aria-live="polite"></p>
+<button id="go" class="main big full">Get my token</button>
+<p class="small muted">Staff will see your name and call it out. It's deleted at the end of the day. <a href="privacy.html">Privacy</a></p>
+</form>
+<div id="off" class="card" hidden><h1>Join the queue</h1><p id="offText"></p></div>
+<noscript><div class="card">This page needs JavaScript. Please ask at the counter for a token.</div></noscript>
+</main>
+<script type="module" src="join.js?b=100"></script>
+</body>
+</html>
