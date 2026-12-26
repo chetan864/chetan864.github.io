@@ -229,11 +229,3 @@ curl http://127.0.0.1:8701/v1/calls \
 It listens only on your computer unless you choose otherwise. `/openapi.json` describes every call. With `--keys` each app gets
 its own token, allowed calls, speed limit and end date. Long work can run in the background: send `Prefer: respond-async`.
 [All the calls, a beginner guide and a runbook](https://chetan864.github.io/api.html#tokenhawk)
-
-## Also in this repository: QueueHawk
-
-[Website](https://chetan864.github.io/queuehawk/) · [Watch it in one minute](https://youtu.be/goWLlzIzm0k) · [API](https://chetan864.github.io/queuehawk/api.html) · [Python package](https://pypi.org/project/queuehawk/) · [Server and setup](https://github.com/chetan864/chetan864.github.io/tree/main/queuehawk-server)
-
-**No more crowd at your counter.** Customers scan a QR code, get a token on their phone and sit down. Staff call the next person with one tap. Free to start; Pro is $3.99 a month or $39 a year (₹371 or ₹3,622), plus tax.
-
-See [all the Hawk apps](https://chetan864.github.io/apps/).
