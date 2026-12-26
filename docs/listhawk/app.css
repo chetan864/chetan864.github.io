@@ -159,3 +159,14 @@ details.blocked{margin-top:12px}details.blocked summary{cursor:pointer;font-weig
 #photoList:empty,#videoBox:empty,#kindNote[hidden]{display:none}
 
 .play [data-web]{display:none}
+
+/* Fair Return: the rental record under a chat */
+.rental .btn{margin-top:10px}.rental .btn.text{min-height:40px}.rental .outcome{font-weight:700;background:var(--brand2);border-radius:12px;padding:10px 12px;margin:8px 0}.rental .outcome:empty{display:none}
+.rental .good{color:var(--low);font-weight:700}.rental summary{cursor:pointer;font-weight:700;padding:10px 0;min-height:44px}
+.rental details.form{border:1px solid var(--line);border-radius:14px;padding:2px 14px;margin-top:10px}.rental details.form[open]{padding-bottom:14px}.rental details.form.main{border-color:var(--brand)}.rental details.form.main>summary{color:var(--brand)}
+.rental .f{margin:12px 0}.rental .f label{display:block;font-weight:600;margin-bottom:4px}.rental .chip{margin:4px 0 0}
+.rental .pick{display:block;text-align:center;cursor:pointer}.rental .pick:focus-within{outline:3px solid var(--brand);outline-offset:2px}
+.rental .steps ol{list-style:none;margin:0;padding:0}.rental .steps li{border-top:1px solid var(--line);padding:12px 0}.rental .steps li p{margin:4px 0}.rental .said{white-space:pre-wrap;overflow-wrap:anywhere}
+.photos.rec{padding:8px 0}.photos .shot{padding:0;border:0;background:none;cursor:zoom-in;flex:0 0 auto}.photos.rec img{height:104px;width:104px;background:var(--brand2)}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:10px;background:var(--brand2);border-radius:14px;padding:10px;margin:6px 0 10px}.compare>div{min-width:0}.compare .photos{flex-wrap:wrap}.compare .photos img{height:auto;width:100%;aspect-ratio:1}.compare .shot{width:100%}
+.bigshot{border:0;border-radius:16px;background:var(--card);padding:12px;max-width:min(94vw,900px)}.bigshot::backdrop{background:rgb(0 0 0 / .7)}.bigshot img{display:block;max-width:100%;max-height:74vh;margin:auto;border-radius:10px}.bigshot .btn{margin-top:10px}

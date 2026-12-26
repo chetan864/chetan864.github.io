@@ -77,6 +77,8 @@ export class Market {
   blocked() { return this.call("GET", "/blocks"); }
   unblock(id) { return this.call("DELETE", "/blocks/" + encodeURIComponent(id)); }
   sharePhone(id, phone) { return this.call("POST", "/threads/" + encodeURIComponent(id), {phone}); }
+  rentalStep(id, body) { return this.call("POST", "/threads/" + encodeURIComponent(id) + "/rental", body); }
+  rentalPhoto(id) { return this.call("GET", "/rental-photos/" + encodeURIComponent(id)); }
   send(id, body) { return this.call("POST", "/threads/" + encodeURIComponent(id), {body}); }
   report(type, id, reason, note) { return this.call("POST", "/reports", {type, id, reason, note}); }
   block(userId) { return this.call("POST", "/blocks", {userId}); }

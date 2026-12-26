@@ -1,9 +1,10 @@
 // ListHawk marketplace screens: Browse, one listing, Messages, sign-up, your account and the owner's review queue.
 // Everything shown here goes in with textContent, so nothing in a listing or message can run as code.
-import {KINDS, kindOf, priceLabel, kindTags, reminder, goodDate, CATEGORIES, SAFE_TIPS, categoryOf, formatPrice, safetyCheck} from "./core.js?b=073";
-import {Market, googleButton, loadPaddle} from "./api.js?b=073";
-import {$, h, toast, ago, download, twoTap, once, choices} from "./ui.js?b=073";
-import {inPlayApp} from "./inapp.js?b=073";
+import {KINDS, kindOf, priceLabel, kindTags, reminder, goodDate, CATEGORIES, SAFE_TIPS, categoryOf, formatPrice, safetyCheck} from "./core.js?b=080";
+import {Market, googleButton, loadPaddle} from "./api.js?b=080";
+import {$, h, toast, ago, download, twoTap, once, choices} from "./ui.js?b=080";
+import {inPlayApp} from "./inapp.js?b=080";
+import {rentalCard} from "./rental.js?b=080";
 
 const REASONS = [["scam", "Looks like a scam"], ["prohibited", "Something that isn't allowed"], ["offensive", "Rude, hateful or threatening"],
   ["sexual", "Sexual content or nudity"], ["private_info", "Shares someone's private details or photos"], ["spam", "Spam or a repeat post"], ["other", "Something else"]];
@@ -42,7 +43,7 @@ export async function initMarket(ctx) {
   // The pretend marketplace is only for testing on a developer's own machine. The live site is always the real one.
   demo = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && new URLSearchParams(location.search).has("demo");
   if (demo) {
-    const {demoFetch} = await import("./demo.js?b=073");
+    const {demoFetch} = await import("./demo.js?b=080");
     M = new Market({apiBase: "https://demo.invalid", googleClientId: "demo.apps.googleusercontent.com", grievanceName: "Demo", grievanceEmail: "demo@example.invalid"}, demoFetch);
     M.setToken = t => { M.token = t || ""; }; M.token = "";
     document.querySelector("main").prepend(h("div", {cls: "card note small", role: "note"},
@@ -389,6 +390,7 @@ function drawThread(d) {
   $("tTitle").textContent = d.thread.title;
   $("tWith").textContent = `${who(d.thread.kind, d.thread.role)}: ${d.thread.with}`;
   drawThreadTools(d.thread);
+  drawRental(d);
   const box = $("msgList");
   // Redraw only when something changed, and never while someone is filling in a report.
   const now = d.thread.id + "|" + d.messages.map(m => m.id + (m.hidden ? "h" : "")).join();
@@ -405,6 +407,20 @@ function drawThread(d) {
         !m.mine && !m.hidden ? h("button", {type: "button", on: {click: () => reportForm(repBox, "message", m.id)}}, "Report") : null), repBox);
   }));
   if (atEnd) window.scrollTo(0, document.body.scrollHeight);
+}
+
+// The handover and return record of a rental. Redrawn only when the record itself changes, so nobody loses what they are typing.
+let rentalFor = "";
+function drawRental(d) {
+  const box = $("rentalBox"), r = d.rental;
+  if (d.thread.kind !== "rent") { box.replaceChildren(); rentalFor = ""; return; }
+  const key = [d.thread.id, r ? r.id + r.rev + r.otherGone + r.steps.map(s => (s.hidden ? "h" : "") + s.photos.length) : "", d.thread.with].join("|");
+  if (key === rentalFor && box.childElementCount) return;
+  if (rentalFor.startsWith(d.thread.id + "|") && box.querySelector(".report-form")) return;
+  rentalFor = key;
+  box.replaceChildren(rentalCard(d, {M, myName: me && me.user ? me.user.nickname : "", report: (el, id) => reportForm(el, "rental", id),
+    act: async body => { const id = d.thread.id; try { const n = await M.rentalStep(id, {...body, rev: r ? r.rev : undefined}); if (currentThread && currentThread.id === id) drawThread(n); }
+      catch (e) { if (e.status === 409) { try { const n = await M.thread(id); if (currentThread && currentThread.id === id) drawThread(n); } catch { /* the next refresh shows it */ } } throw e; } }}));
 }
 
 // Two free helpers under a conversation: give the other person your number if you want to, and a reminder for the day the rent ends.
