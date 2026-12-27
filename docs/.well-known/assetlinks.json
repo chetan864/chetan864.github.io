@@ -24,5 +24,33 @@
         "A3:FB:9B:FC:E4:56:CC:D7:C8:FD:01:04:7A:26:71:B8:3F:7B:CB:5D:ED:6E:4F:7A:83:14:4D:C8:E3:F5:D9:4A"
       ]
     }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.github.chetan864.queuehawk",
+      "sha256_cert_fingerprints": [
+        "E4:2C:B4:70:6B:11:B6:F4:60:A1:7A:78:AE:B4:D9:DB:F2:4B:F8:BC:1D:9B:1D:D0:62:F4:31:B9:35:48:44:82",
+        "E3:FE:5E:13:53:23:E9:49:B1:05:83:13:F4:47:CB:54:5D:17:72:E7:41:92:8F:85:EF:BB:D4:12:35:3F:54:43",
+        "6C:AD:F5:60:E6:9B:A6:F3:68:C2:95:66:0D:FE:8F:B1:F3:70:01:76:2C:84:8A:3F:9E:0B:F5:FA:08:66:37:0A"
+      ]
+    }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.github.chetan864.crowdhawk",
+      "sha256_cert_fingerprints": [
+        "1A:EA:40:F2:12:A5:8F:19:79:FB:DE:02:37:6D:33:3A:16:5E:89:02:29:1E:32:3C:AC:80:51:1D:25:AF:F1:D7",
+        "62:70:02:30:2F:A1:DA:43:89:99:A0:14:BA:07:8E:B7:FC:F2:EB:E3:3C:32:D4:C9:DD:AC:D7:0A:5B:04:B7:1A",
+        "C0:60:12:2E:AE:C7:EC:55:48:13:D3:35:36:36:53:7D:42:FF:84:59:43:BD:B7:B3:57:96:8F:28:9F:C0:15:CB"
+      ]
+    }
   }
 ]
