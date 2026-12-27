@@ -9,6 +9,7 @@ import time
 from datetime import datetime
 
 from . import budget, paths, store
+from . import feedback
 from .pricing import find_price, load_prices
 
 
@@ -237,7 +238,7 @@ def cmd_pro_missing(a) -> int:
     return 3
 
 
-def main(argv=None) -> int:
+def _main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="tokenhawk", description="See what your LLM API calls cost. Local only.")
     sub = ap.add_subparsers(dest="cmd", required=True)
     periods = ["today", "week", "month", "all"]
@@ -319,6 +320,12 @@ def main(argv=None) -> int:
     except (OSError, ValueError) as e:
         print(f"tokenhawk: {e}", file=sys.stderr)
     return 1
+
+
+def main(argv=None):
+    code = _main(argv)
+    feedback.after_run(argv, code)   # one feedback line for a person at a terminal; sends nothing
+    return code
 
 
 if __name__ == "__main__":
