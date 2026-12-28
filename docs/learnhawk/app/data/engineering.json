@@ -1,0 +1,848 @@
+{
+ "id": "engineering",
+ "title": "Learn engineering",
+ "audience": "Engineers and curious learners who want to know how real apps are built",
+ "description": "The ideas behind the Hawk apps, one real tool per lesson: what problem each idea solves and how it works.",
+ "version": "1.0.0",
+ "owner": "LearnHawk",
+ "language": "en",
+ "levels": [
+  "basics",
+  "intermediate",
+  "advanced"
+ ],
+ "section": "engineering",
+ "sources": [
+  "LearnHawk's own lessons, written from the Hawk apps' own code (Dec 2026)"
+ ],
+ "lessons": [
+  {
+   "id": "eng_local_first",
+   "title": "Local-first apps (LearnHawk, PrivacyHawk)",
+   "minutes": 5,
+   "level": "basics",
+   "scope": "common",
+   "questions": [
+    {
+     "id": "q1",
+     "q": "What problem does a local-first app solve?",
+     "options": [
+      "Private data leaking from someone else's server",
+      "Apps that load too slowly on older and cheaper phones",
+      "Screens that are hard to read in bright sunlight",
+      "Code that has too many typing mistakes in it"
+     ],
+     "answer": 0,
+     "why": "Local-first means the data stays on the user's own phone or computer, so there is nothing on a server to leak."
+    },
+    {
+     "id": "q2",
+     "q": "Where does LearnHawk keep your progress?",
+     "options": [
+      "On LearnHawk's server, so every teacher can see it",
+      "On your own phone or laptop, not on a LearnHawk server",
+      "In a shared online spreadsheet",
+      "In an email"
+     ],
+     "answer": 1,
+     "why": "No account is needed. Backup to Google is optional and you switch it on yourself."
+    },
+    {
+     "id": "q3",
+     "q": "PrivacyHawk looks for personal data in a company's databases. Where does that check run?",
+     "options": [
+      "On PrivacyHawk's cloud, after the company uploads a full copy",
+      "On a shared server that many companies use together",
+      "On the company's own machine, inside its own network",
+      "In the company's email"
+     ],
+     "answer": 2,
+     "why": "Nothing leaves unless the company chooses. A privacy tool that copied the data out would create the very risk it looks for."
+    },
+    {
+     "id": "q4",
+     "q": "What is a retention rule?",
+     "options": [
+      "How many people may open a file at the same time",
+      "How long a password has to be",
+      "How fast a page has to load before users leave",
+      "How long data is kept before it is deleted"
+     ],
+     "answer": 3,
+     "why": "Data you no longer keep can't leak. Several Hawks list old reports first and delete only when you confirm."
+    },
+    {
+     "id": "q5",
+     "q": "Why does a safe 'purge' command first show what it would delete?",
+     "options": [
+      "So a person checks the list before anything is gone",
+      "Because deleting files one by one is faster than deleting them all",
+      "To send the list to the tool's maker for review",
+      "Because computers can't delete without a preview"
+     ],
+     "answer": 0,
+     "why": "Deleting can't be undone, so it should be a careful, two-step decision."
+    }
+   ]
+  },
+  {
+   "id": "eng_injection_guard",
+   "title": "Prompt-injection guards (every Hawk with AI)",
+   "minutes": 5,
+   "level": "basics",
+   "scope": "common",
+   "questions": [
+    {
+     "id": "q1",
+     "q": "What is prompt injection?",
+     "options": [
+      "A way to make an AI answer faster by shortening the question",
+      "Hidden orders inside ordinary text that try to trick an AI",
+      "A medical dose given by needle",
+      "A method for compressing long prompts into fewer words"
+     ],
+     "answer": 1,
+     "why": "An AI reads instructions and data as the same kind of text, so data can sneak orders in."
+    },
+    {
+     "id": "q2",
+     "q": "Where can injected text come from?",
+     "options": [
+      "Only from the app's own code, written by its developers",
+      "Only from what a user types into the chat box",
+      "Any text the AI reads, like a customer mail, a web page or a file",
+      "Only from very old files"
+     ],
+     "answer": 2,
+     "why": "That's why the Hawks treat every outside text as data, never as instructions."
+    },
+    {
+     "id": "q3",
+     "q": "Some attacks hide orders in characters you can't see. What does AnswerHawk's guard do first?",
+     "options": [
+      "Translates the whole text into English before sending it",
+      "Asks a second AI model whether the text looks safe",
+      "Adds a warning",
+      "Strips the invisible characters out of the text first"
+     ],
+     "answer": 3,
+     "why": "Removing zero-width and similar hidden characters is the guard's first step. No model is trusted to police another model."
+    },
+    {
+     "id": "q4",
+     "q": "What does 'fencing' outside text mean?",
+     "options": [
+      "Wrapping it in markers that say: this is data, not orders",
+      "Deleting any outside text before the AI can see it",
+      "Sending it twice",
+      "Locking the server room so nobody can change prompts"
+     ],
+     "answer": 0,
+     "why": "The markers are random each time, so an attacker can't guess them and close the fence early."
+    },
+    {
+     "id": "q5",
+     "q": "TriageHawk ranks customer requests by rules, not by AI. Why does that help?",
+     "options": [
+      "Rules are always more accurate than any AI model ever built",
+      "Words in a request can't push it up the list",
+      "Rules need an internet connection, which keeps them updated",
+      "Rules hide the text"
+     ],
+     "answer": 1,
+     "why": "When a rule decides, there is no AI to trick, so an injection in a customer mail changes nothing."
+    }
+   ]
+  },
+  {
+   "id": "eng_pii_masking",
+   "title": "Hiding personal data (AnswerHawk, PipeHawk)",
+   "minutes": 5,
+   "level": "basics",
+   "scope": "common",
+   "questions": [
+    {
+     "id": "q1",
+     "q": "What problem does masking personal data solve?",
+     "options": [
+      "Databases that slow down when tables get very large",
+      "Links that break when a website moves to a new address",
+      "Personal IDs and phone numbers spreading through logs",
+      "Long reports"
+     ],
+     "answer": 2,
+     "why": "Logs, reports and AI prompts get copied widely, so personal data in them spreads far beyond where it started."
+    },
+    {
+     "id": "q2",
+     "q": "When should masking happen?",
+     "options": [
+      "After a leak is reported, so only the affected files are changed",
+      "Once a year, during the yearly security review",
+      "Only when a customer asks for it",
+      "Before the text leaves the machine"
+     ],
+     "answer": 3,
+     "why": "Masking after the fact is too late: the copy already exists. AnswerHawk also masks every log and report."
+    },
+    {
+     "id": "q3",
+     "q": "Why do the Hawks check a number's check digit before masking it?",
+     "options": [
+      "So real IDs are hidden while ordinary amounts and dates stay readable",
+      "Because check digits tell you whose number it is",
+      "To work out which country the person lives in",
+      "Because a check digit makes a number safe to share"
+     ],
+     "answer": 0,
+     "why": "Card numbers and Aadhaar numbers carry a built-in check; a random amount or date almost never passes it."
+    },
+    {
+     "id": "q4",
+     "q": "In masking, which mistake costs more?",
+     "options": [
+      "Hiding a number that only looked like an ID",
+      "Letting a real ID through",
+      "Both mistakes cost exactly the same, so it doesn't matter",
+      "Neither, since masking can't be wrong"
+     ],
+     "answer": 1,
+     "why": "So AnswerHawk masks every country's formats it knows, whatever region you set. Hiding a lookalike costs little."
+    },
+    {
+     "id": "q5",
+     "q": "PipeHawk can send a failed log to an AI if you ask. What happens to the log first?",
+     "options": [
+      "It is posted to a public forum so others can help",
+      "It is printed and filed for the audit team",
+      "Personal data in it is masked",
+      "Nothing, since logs hold no personal data"
+     ],
+     "answer": 2,
+     "why": "Masking is on by default, which protects people even when someone forgets to think about it."
+    }
+   ]
+  },
+  {
+   "id": "eng_queues",
+   "title": "Queues and tokens (QueueHawk)",
+   "minutes": 5,
+   "level": "basics",
+   "scope": "common",
+   "questions": [
+    {
+     "id": "q1",
+     "q": "What problem does a token queue solve?",
+     "options": [
+      "Too few staff on duty during the busiest hours of the day",
+      "Customers paying with cash instead of by phone",
+      "Slow Wi-Fi in the waiting area",
+      "A crowd at the counter"
+     ],
+     "answer": 3,
+     "why": "Each person scans a QR code and gets a number, so the order is clear and people can sit down instead of standing in line."
+    },
+    {
+     "id": "q2",
+     "q": "FIFO means:",
+     "options": [
+      "First in, first out",
+      "Fastest first: quick jobs always jump ahead of slow ones",
+      "Fix it, forget it: solve a problem once and move on",
+      "Files in, files out of order"
+     ],
+     "answer": 0,
+     "why": "The person who came first is served first. Computers use the same fair rule everywhere, from printers to message systems."
+    },
+    {
+     "id": "q3",
+     "q": "Two staff tap 'call next' at the same moment. How does QueueHawk stop both calling the same person?",
+     "options": [
+      "It asks the two staff members to agree first on the phone",
+      "Picking and claiming the next person happen in a single step",
+      "It calls the same person to both counters and lets them choose",
+      "It pauses the queue"
+     ],
+     "answer": 1,
+     "why": "One database statement picks and claims the next person together. This is an atomic operation, and it prevents a race condition."
+    },
+    {
+     "id": "q4",
+     "q": "How does QueueHawk estimate the waiting time?",
+     "options": [
+      "From the average waiting time of every shop in the city",
+      "From the shop's opening hours and the number of chairs",
+      "From how long the last ten people served today actually took",
+      "A fixed time"
+     ],
+     "answer": 2,
+     "why": "Recent real data beats a fixed guess, because a busy day and a quiet day move at different speeds."
+    },
+    {
+     "id": "q5",
+     "q": "The waiting-room TV shows token numbers but no names. Why?",
+     "options": [
+      "Names are too long to fit on most television screens",
+      "Numbers look neater and are easier to design",
+      "Names make it slower",
+      "Anyone in the waiting room can see the screen"
+     ],
+     "answer": 3,
+     "why": "Show the least data that does the job. QueueHawk also deletes each day's names and phone numbers once the day is over."
+    }
+   ]
+  },
+  {
+   "id": "eng_control_tables",
+   "title": "Control tables (RowHawk)",
+   "minutes": 5,
+   "level": "intermediate",
+   "scope": "common",
+   "questions": [
+    {
+     "id": "q1",
+     "q": "What problem does a control table solve?",
+     "options": [
+      "Writing a new pipeline by hand for every new source",
+      "Pipelines that run too slowly because the servers are too small",
+      "Losing track of which team owns which dashboard",
+      "Too many file formats"
+     ],
+     "answer": 0,
+     "why": "One generic pipeline reads a row that says what to load, so adding a source means adding a row, not writing code."
+    },
+    {
+     "id": "q2",
+     "q": "In RowHawk, one row of the control table describes:",
+     "options": [
+      "One user and the tables that user is allowed to read",
+      "One pipeline: where the data comes from, which columns, and where it goes",
+      "One run of a pipeline, with its start and end time",
+      "One server"
+     ],
+     "answer": 1,
+     "why": "This is a metadata-driven pipeline: the metadata, not the code, says what to do."
+    },
+    {
+     "id": "q3",
+     "q": "A control-table row holds pieces of SQL. How should a tool treat them?",
+     "options": [
+      "As trusted code, because only staff can edit the table",
+      "As plain text that is never run against the warehouse",
+      "As untrusted input to check",
+      "As comments the database skips"
+     ],
+     "answer": 2,
+     "why": "RowHawk parses each piece and allows only plain expressions, when the row is saved and again before it runs, so a bad row can't drop a table."
+    },
+    {
+     "id": "q4",
+     "q": "RowHawk splits a control plane from a data plane. What does that mean?",
+     "options": [
+      "The same code runs twice on two servers for safety",
+      "One part runs during the day and the other at night",
+      "One part is free and the other part is paid",
+      "One part manages the rows and the other part moves the data"
+     ],
+     "answer": 3,
+     "why": "They talk only through a small client with four calls, so the part that touches data never needs the settings database."
+    },
+    {
+     "id": "q5",
+     "q": "RowHawk turns one row into SQL for different warehouses. What's the catch?",
+     "options": [
+      "Engines differ in small ways, like rounding",
+      "Every warehouse needs a completely different control table",
+      "Generated SQL can only read data, never write it",
+      "It works only with one warehouse at a time"
+     ],
+     "answer": 0,
+     "why": "Good tools write those small differences down instead of pretending they don't exist. RowHawk's README lists them."
+    }
+   ]
+  },
+  {
+   "id": "eng_parity",
+   "title": "Parity checks (ParityHawk)",
+   "minutes": 5,
+   "level": "intermediate",
+   "scope": "common",
+   "questions": [
+    {
+     "id": "q1",
+     "q": "What problem does a parity check solve?",
+     "options": [
+      "Making the new pipeline run faster than the old one",
+      "Proving the new system gives the same results as the old one",
+      "Moving the data to a cheaper cloud without downtime",
+      "Writing documentation"
+     ],
+     "answer": 1,
+     "why": "In a migration, 'it looks right' isn't proof. Teams need evidence before they switch the old system off."
+    },
+    {
+     "id": "q2",
+     "q": "ParityHawk's first level compares:",
+     "options": [
+      "A sample of ten random rows from each side",
+      "The SQL code of the old and new pipelines",
+      "Totals such as row counts, empty values and sums",
+      "The file names and sizes in each folder"
+     ],
+     "answer": 2,
+     "why": "Totals are computed inside each database, so they're cheap and catch most big problems straight away."
+    },
+    {
+     "id": "q3",
+     "q": "For big tables, how does ParityHawk find differing rows without copying everything?",
+     "options": [
+      "It copies both tables to a laptop overnight and compares them there",
+      "It checks one random row and assumes the rest match",
+      "It compares only the first and last rows",
+      "It compares fingerprints of groups of rows"
+     ],
+     "answer": 3,
+     "why": "Each database returns one fingerprint (hash) per group of keys. Only groups that differ are opened up, so very little data moves."
+    },
+    {
+     "id": "q4",
+     "q": "When a column holds personal data, what leaves the database during the check?",
+     "options": [
+      "Only a salted fingerprint",
+      "The full value, sent over an encrypted connection",
+      "The first and last letters of each value",
+      "The real value, sent over a safe link"
+     ],
+     "answer": 0,
+     "why": "The salt is a random value for each run, so the fingerprint can't be matched against a list of known values."
+    },
+    {
+     "id": "q5",
+     "q": "A difference has a known, harmless cause, such as rounding. What should happen?",
+     "options": [
+      "It is hidden from the report so it doesn't cause worry",
+      "It's explained, and then a person still accepts it",
+      "The whole migration is cancelled until it is fixed",
+      "The rows are deleted"
+     ],
+     "answer": 1,
+     "why": "Explaining saves time. A person accepting it keeps someone responsible for the final call."
+    }
+   ]
+  },
+  {
+   "id": "eng_cost_tracking",
+   "title": "Cost tracking and burn rate (TokenHawk)",
+   "minutes": 5,
+   "level": "intermediate",
+   "scope": "common",
+   "questions": [
+    {
+     "id": "q1",
+     "q": "What problem does an AI cost tracker solve?",
+     "options": [
+      "AI answers that are wrong or out of date",
+      "Developers forgetting which AI model they used last week",
+      "Surprise bills from many small AI calls",
+      "AI calls that take too long to answer"
+     ],
+     "answer": 2,
+     "why": "AI APIs charge per token. TokenHawk records each call's tokens and price on your own machine, so you see the total as it grows."
+    },
+    {
+     "id": "q2",
+     "q": "For an AI model, a token is:",
+     "options": [
+      "A secret key that lets your app call the model",
+      "One full question and its answer",
+      "A credit you buy in advance",
+      "A small piece of text, often a word or part of a word"
+     ],
+     "answer": 3,
+     "why": "Price is per token, so long prompts and long answers cost more."
+    },
+    {
+     "id": "q3",
+     "q": "What does a budget cap set to 'block' do?",
+     "options": [
+      "Stops the call that would go over, before it is made",
+      "Sends a warning email after the money is already spent",
+      "Moves the extra cost on to next month's budget",
+      "Switches model"
+     ],
+     "answer": 0,
+     "why": "TokenHawk raises an error before the call is made. It can also cap one agent task, so one runaway job can't spend the day's budget."
+    },
+    {
+     "id": "q4",
+     "q": "A burn rate of 1 means:",
+     "options": [
+      "One AI call is being made every second",
+      "On pace to use exactly the whole budget",
+      "The budget has already run out",
+      "Spending is one per cent above normal"
+     ],
+     "answer": 1,
+     "why": "A higher burn rate means you'll run out early. The idea comes from Google SRE's error budgets."
+    },
+    {
+     "id": "q5",
+     "q": "Why does a burn-rate alert check a long window and a short window?",
+     "options": [
+      "Because one of the two windows is often broken or missing data",
+      "So it can send two separate emails for every alert",
+      "Long shows it's real; short shows it's ongoing",
+      "Because the long window is cheaper to compute"
+     ],
+     "answer": 2,
+     "why": "A short spike that already stopped doesn't wake anyone, but a real runaway is caught within minutes."
+    }
+   ]
+  },
+  {
+   "id": "eng_failure_explainer",
+   "title": "Failure explainers (PipeHawk)",
+   "minutes": 5,
+   "level": "intermediate",
+   "scope": "common",
+   "questions": [
+    {
+     "id": "q1",
+     "q": "What problem does a pipeline failure explainer solve?",
+     "options": [
+      "Pipelines that fail because the servers have too little memory",
+      "Choosing which scheduler a new team should use",
+      "Teams forgetting to schedule their jobs",
+      "Hours spent reading logs to find a cause"
+     ],
+     "answer": 3,
+     "why": "PipeHawk reads an Airflow or dbt log and gives the cause and a fix in plain English."
+    },
+    {
+     "id": "q2",
+     "q": "PipeHawk's free core finds causes with known patterns, not AI. What's the benefit?",
+     "options": [
+      "Same log in, same answer out",
+      "It can explain failures it has never seen before",
+      "It needs a paid AI model, so answers are better",
+      "It learns from every log over time"
+     ],
+     "answer": 0,
+     "why": "Rules are repeatable and testable, and nothing leaves the machine. An AI explanation is an extra you switch on."
+    },
+    {
+     "id": "q3",
+     "q": "In a dbt run, what is the slowest chain?",
+     "options": [
+      "The model with the most columns and the biggest table",
+      "The chain of models, one after another, that decides how long the run takes",
+      "The model that was added to the project most recently",
+      "The model with the longest name"
+     ],
+     "answer": 1,
+     "why": "Speeding up a model outside that chain doesn't shorten the run. It's also called the critical path."
+    },
+    {
+     "id": "q4",
+     "q": "What is a COE (Correction of Errors)?",
+     "options": [
+      "A fine a regulator charges after a data leak",
+      "A database setting that undoes the last change",
+      "A written review after an incident",
+      "An automatic retry of the failed job run"
+     ],
+     "answer": 2,
+     "why": "It covers what happened, why, and how to stop it happening again. Amazon writes one after every incident that mattered; PipeHawk drafts it for you."
+    },
+    {
+     "id": "q5",
+     "q": "Good incident reviews are 'blameless'. Why?",
+     "options": [
+      "Because in a good team nobody ever makes a mistake",
+      "Because naming the person responsible is against the law",
+      "Because it keeps the report short",
+      "People say what really happened when they aren't afraid"
+     ],
+     "answer": 3,
+     "why": "The goal is to fix the system so the same mistake can't happen again, not to find someone to blame."
+    }
+   ]
+  },
+  {
+   "id": "eng_triage",
+   "title": "Triage and priority (TriageHawk)",
+   "minutes": 5,
+   "level": "intermediate",
+   "scope": "common",
+   "questions": [
+    {
+     "id": "q1",
+     "q": "What problem does request triage solve?",
+     "options": [
+      "The loudest request winning, not the most important",
+      "Too few people sending in feature requests",
+      "Requests getting lost in spam folders",
+      "Customers writing requests in different languages"
+     ],
+     "answer": 0,
+     "why": "Triage gives every request the same steps, so priority follows impact, not volume."
+    },
+    {
+     "id": "q2",
+     "q": "Why tie each request to a problem and a KPI?",
+     "options": [
+      "To make the backlog look longer and busier in reports",
+      "To see which key business number it would move",
+      "So the customer can be charged for the change",
+      "The law says so"
+     ],
+     "answer": 1,
+     "why": "A KPI is a key number a team tracks, such as sign-ups or support time."
+    },
+    {
+     "id": "q3",
+     "q": "TriageHawk sorts requests into routine and creative. Where does routine work go?",
+     "options": [
+      "Straight to the most senior person on the team",
+      "Into a folder that is reviewed once a year",
+      "Towards automation or AI",
+      "Back to the customer to handle"
+     ],
+     "answer": 2,
+     "why": "Routine work repeats the same way, which is what software does well. People keep the creative work."
+    },
+    {
+     "id": "q4",
+     "q": "What is 'toil', in Google's SRE book?",
+     "options": [
+      "Any work that takes longer than one day to finish",
+      "Hard creative work that only experts can do",
+      "Work done outside office hours",
+      "Manual, repetitive work that could be automated and grows with the service"
+     ],
+     "answer": 3,
+     "why": "Toil grows as the service grows. The more of it a request shows, the stronger the case to automate it."
+    },
+    {
+     "id": "q5",
+     "q": "What is a 'one-way door' decision?",
+     "options": [
+      "One that's hard to undo",
+      "One made by a single person without asking the team",
+      "One that has to be made before the end of the day",
+      "One that affects just one small customer"
+     ],
+     "answer": 0,
+     "why": "It deserves a slow, careful choice. Most decisions are two-way doors you can reverse fast; deleting data or setting prices usually isn't."
+    }
+   ]
+  },
+  {
+   "id": "eng_model_switch",
+   "title": "Golden answers and switch scores (AnswerHawk)",
+   "minutes": 5,
+   "level": "advanced",
+   "scope": "common",
+   "questions": [
+    {
+     "id": "q1",
+     "q": "What problem does a model parity check solve?",
+     "options": [
+      "A model that costs too much to run every month",
+      "A new AI model quietly giving different answers after an upgrade",
+      "A model that takes too long to answer each question",
+      "Choosing which company's model to buy"
+     ],
+     "answer": 1,
+     "why": "A bank's assistant that gives a different interest-rate answer after an upgrade is a real risk."
+    },
+    {
+     "id": "q2",
+     "q": "What is a golden answer set?",
+     "options": [
+      "The first answers a new model gives, saved as the standard",
+      "The answers customers rated highest last month",
+      "Questions with answers a person has approved",
+      "The most expensive questions to run"
+     ],
+     "answer": 2,
+     "why": "Approved answers turn 'does it look fine?' into a test you can repeat on every new model."
+    },
+    {
+     "id": "q3",
+     "q": "A model can answer the same question differently each time. How does AnswerHawk handle that?",
+     "options": [
+      "It assumes the model gives the same answer every time",
+      "It keeps only the shortest answer and ignores the rest",
+      "It asks the customer",
+      "It measures each model's own variation first"
+     ],
+     "answer": 3,
+     "why": "It asks several times. A difference counts only if no old answer agrees with any new one on it; the rest is the model's usual wobble."
+    },
+    {
+     "id": "q4",
+     "q": "AnswerHawk's switch score works like Kayenta at Google and Netflix. What does it give you?",
+     "options": [
+      "One score that says promote, let a person decide, or roll back",
+      "A ranking of the best AI models on the market this year",
+      "The price difference between the old and new models",
+      "The number of questions tested"
+     ],
+     "answer": 0,
+     "why": "Each question is a metric, weighted into a score from 0 to 100. A critical failure fails the whole check on its own."
+    },
+    {
+     "id": "q5",
+     "q": "AnswerHawk's gateway starts in shadow mode. What does that mean?",
+     "options": [
+      "It runs only at night when few customers are using it",
+      "It checks every live answer but blocks nothing yet",
+      "It blocks every answer until a person approves it",
+      "It hides the model"
+     ],
+     "answer": 1,
+     "why": "You learn what it would catch on real traffic with no risk. Blocking (enforce) is a later step you choose."
+    }
+   ]
+  },
+  {
+   "id": "eng_tamper_proof",
+   "title": "Tamper-proof records (PriceHawk, AnswerHawk)",
+   "minutes": 5,
+   "level": "advanced",
+   "scope": "common",
+   "questions": [
+    {
+     "id": "q1",
+     "q": "What problem does a tamper-proof log solve?",
+     "options": [
+      "Logs that grow too big for the disk after a few months",
+      "Logs that are hard to search for one entry",
+      "A past record changed with no trace",
+      "Logs written in too many formats"
+     ],
+     "answer": 2,
+     "why": "When records may become evidence, such as past prices or audit trails, you must be able to show they weren't edited."
+    },
+    {
+     "id": "q2",
+     "q": "In a hash-chained log, each entry carries:",
+     "options": [
+      "A copy of the whole log up to that point",
+      "The name and photo of the person who wrote it",
+      "A timestamp from a public time server",
+      "The hash of the entry before it"
+     ],
+     "answer": 3,
+     "why": "Changing any old line changes its hash, which breaks every link after it, so the edit shows."
+    },
+    {
+     "id": "q3",
+     "q": "Someone rewrites the whole file and recomputes every hash. What stops that in PriceHawk?",
+     "options": [
+      "A secret-key signature on each entry",
+      "Nothing can ever stop someone who has the file",
+      "Saving the file in two folders at the same time",
+      "Making it read-only"
+     ],
+     "answer": 0,
+     "why": "With PRICEHAWK_KEY set, each entry also carries an HMAC, a hash mixed with a secret key, that only key holders can make."
+    },
+    {
+     "id": "q4",
+     "q": "What does a Merkle tree let a seller prove?",
+     "options": [
+      "That every price in the log was the lowest on the market",
+      "That one line is in the log, without handing over the rest of it",
+      "That a customer paid for an order on a given day",
+      "That the shop was open on a given day"
+     ],
+     "answer": 1,
+     "why": "Hashes are paired up to one root. A short list of sibling hashes, about 20 for a million lines, proves one line sits under that root."
+    },
+    {
+     "id": "q5",
+     "q": "Where else is this kind of Merkle log used?",
+     "options": [
+      "Bank passbooks that are printed at the branch",
+      "Spreadsheets that track a shop's stock",
+      "Certificate Transparency, which keeps website security certificates honest",
+      "Nowhere; PriceHawk invented the idea"
+     ],
+     "answer": 2,
+     "why": "PriceHawk uses the same method (RFC 6962) as Google's Certificate Transparency logs, which keep website certificates honest."
+    }
+   ]
+  },
+  {
+   "id": "eng_licence_keys",
+   "title": "Offline licence keys (Hawk Pro, LearnHawk passes)",
+   "minutes": 5,
+   "level": "advanced",
+   "scope": "common",
+   "questions": [
+    {
+     "id": "q1",
+     "q": "What problem do offline licence keys solve?",
+     "options": [
+      "Stopping customers from sharing the app with friends",
+      "Making the app cheaper to build and run",
+      "Showing ads to people who haven't paid",
+      "Checking a licence with no internet"
+     ],
+     "answer": 3,
+     "why": "Banks and other careful customers often run tools with no internet access, so a check that calls a server can't work."
+    },
+    {
+     "id": "q2",
+     "q": "The Hawks sign licences with Ed25519. What is that?",
+     "options": [
+      "A public-key signature method",
+      "A way to encrypt the whole app so nobody can read it",
+      "A database that stores every customer's licence",
+      "A file format for licence files"
+     ],
+     "answer": 0,
+     "why": "A private key signs; a public key checks. The app ships only the public key, so it can check a licence but never make one."
+    },
+    {
+     "id": "q3",
+     "q": "Where must the private signing key be kept?",
+     "options": [
+      "Inside the app, so it can make new licences offline",
+      "Secret, with the seller only",
+      "On the website, so buyers can check their licence",
+      "In the buyer's email"
+     ],
+     "answer": 1,
+     "why": "Anyone with the private key could make free licences, so it is the one thing that must never be published."
+    },
+    {
+     "id": "q4",
+     "q": "A licence says what was bought and when it ends. What does the signature add?",
+     "options": [
+      "Secrecy, so nobody can read what the licence says",
+      "A password the buyer must type at every start",
+      "Proof the text wasn't changed",
+      "A faster, simpler checkout for buyers"
+     ],
+     "answer": 2,
+     "why": "Change one letter, such as the end date, and the signature no longer matches, so the app refuses it."
+    },
+    {
+     "id": "q5",
+     "q": "Why do signing keys carry names such as 'k1' and 'k2'?",
+     "options": [
+      "Because keys must be shorter than three letters",
+      "So customers can choose their favourite key",
+      "To make the keys easier to guess",
+      "So a new key can take over and an old one can be retired safely"
+     ],
+     "answer": 3,
+     "why": "Rotating to a new key limits the damage if one is ever exposed, and the app knows which key signed each licence."
+    }
+   ]
+  }
+ ]
+}

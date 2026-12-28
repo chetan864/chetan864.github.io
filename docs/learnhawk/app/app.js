@@ -79,7 +79,8 @@ const WHY = {business_owners: "Small shops lose money to missed GST rules and we
   data_engineers: "Interviews test concepts and trade-offs, and AI/ML roles now expect the next step.",
   ai: "Knowing what AI can and can't do keeps you safe and useful with it.",
   ml: "Most ML work fails in evaluation and production, not in the first model.",
-  architecture: "Seeing how blocks fit together lets you design and explain systems with confidence."};
+  architecture: "Seeing how blocks fit together lets you design and explain systems with confidence.",
+  engineering: "Each idea here runs inside a real Hawk app, so you learn what problem it solves and how it is built."};
 const KIND_WHY = {seed_food: "Desi millets grow with little water and are part of local diets; knowing them helps families choose and farmers sell.",
   bhojan: "Traditional local food keeps farming, culture and food tourism alive.",
   craft: "Buying local crafts keeps artisans' skills and incomes alive.",

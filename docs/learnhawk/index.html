@@ -171,7 +171,7 @@ dialog#info .src{font-size:14px}dialog#info ul{padding-left:18px}
 <section class="hero band" id="top"><div class="in">
   <div>
     <h1>Learn something useful in five minutes</h1>
-    <p class="lede">Open LearnHawk, tap once, answer five questions, and get your score and what to do tomorrow straight away. One simple app for shop owners, artisans, homemakers, data engineers and anyone learning AI, ML or architecture, with desi food and health in every track. The AI runs on your own phone or laptop, not on our server.</p>
+    <p class="lede">Open LearnHawk, tap once, answer five questions, and get your score and what to do tomorrow straight away. One simple app for shop owners, artisans, homemakers, data engineers and anyone learning AI, ML, architecture or how real apps are built, with desi food and health in every track. The AI runs on your own phone or laptop, not on our server.</p>
     <div class="cta"><a class="btn solid" href="app/">Open the app</a><a class="btn" href="#try">Try a lesson</a></div>
     <p class="lede" style="font-size:15px">On an Android phone, open the app and choose "Install app" or "Add to Home screen". It then works offline, with no account and nothing sent to a server.</p>
     <div class="facts"><span>Free</span><span>Every track switched on</span><span>No account needed</span><span>AI on your device</span></div>
@@ -213,9 +213,9 @@ dialog#info .src{font-size:14px}dialog#info ul{padding-left:18px}
 </div></section>
 
 <section class="band" id="packs"><div class="in">
-  <h2>Six tracks and Learn architecture, all switched on</h2>
+  <h2>Six tracks, Learn architecture and Learn engineering, all switched on</h2>
   <p class="lede">The Global / Local switch at the top works like the on/off toggles in Airflow or dbt. Local adds India-specific lessons, Explore and Expert practice; content common to both shows in both, once.</p>
-  <p class="lede">Pick any track. Data engineers, AI, ML and Learn architecture each have Basics, Intermediate and Advanced levels. Every track shows Explore: desi food and health. Lessons are in simple English.</p>
+  <p class="lede">Pick any track. Data engineers, AI, ML, Learn architecture and Learn engineering each have Basics, Intermediate and Advanced levels. Every track shows Explore: desi food and health. Lessons are in simple English.</p>
   <div class="packs" id="packlist"></div>
 </div></section>
 
@@ -298,7 +298,7 @@ const INFO = [];
 const reg = o => { INFO.push(o); return `data-info="${INFO.length - 1}" tabindex="0" role="button" aria-haspopup="dialog"`; };
 const blocks = [
   ["No account","Start with one tap. Your progress stays on your phone.","Nothing sent to a server","There is no sign-up form, phone number or password. You tick that you are 18 or older, agree to the privacy notice and start.","People who are new to apps give up at sign-up forms, and data that is never collected can never leak.","app/privacy.html","Read the privacy notice"],
-  ["Track pack","Lessons for one group of people, checked before they go live.","7 packs, all on","Each pack is a set of five-question lessons for one group: shop owners, artisans, homemakers, data engineers, AI, ML and architecture. Every pack passes format, safety and source checks on the phone too.","A pack that slips past checks could teach something wrong, so nothing goes live unchecked.","#packs","See the tracks"],
+  ["Track pack","Lessons for one group of people, checked before they go live.","8 packs, all on","Each pack is a set of five-question lessons for one group: shop owners, artisans, homemakers, data engineers, AI, ML, architecture and engineering. Every pack passes format, safety and source checks on the phone too.","A pack that slips past checks could teach something wrong, so nothing goes live unchecked.","#packs","See the tracks"],
   ["Lesson engine","One tap opens today's five questions. Pick Basics, Intermediate or Advanced.","Injection guard on every text","The engine picks the first lesson you have not passed yet at your level, then your weakest one.","Five minutes a day is easy to keep up, and the right next lesson keeps you moving without planning.","app/","Open the app"],
   ["Instant score","Your score, what you missed and why, and tomorrow's lesson.","Days-in-a-row streak","After five answers you see your score, the right answer and a short reason for each question you missed, and what comes tomorrow.","Seeing why an answer is right, straight away, is what makes it stick.","#try","Try a lesson"],
   ["Pass","Everything is free. Week and month passes, paid in US dollars through Paddle, plug in here.","Payments block","Paid passes are a separate block. Today every track and level is free, and no Buy button is live yet.","Keeping payments in their own block means the learning never depends on them.","#plans","See prices"]];
@@ -312,7 +312,8 @@ const packs = [
   ["Tech tracks","Data engineers","From ETL basics to scaling pipelines, plus a path into AI/ML and FDE roles.",["Data engineering basics","Core concepts for interviews","Scaling pipelines","Into AI/ML and FDE roles"],true,"Interviews test concepts and trade-offs, and AI/ML platform roles now expect data engineers to know the next step."],
   ["Tech tracks","AI","What AI is, staying safe, working with models, and AI agents.",["What AI is","Staying safe with AI","Working with AI models","AI agents, evaluation and safety"],true,"Everyone now meets AI at work and at home; knowing its limits and risks keeps you safe and useful."],
   ["Tech tracks","ML","Machine learning from first models to running ML in production.",["Machine learning basics","Training and evaluating models","ML in production"],true,"Most ML work fails in evaluation and production, not in the first model."],
-  ["Learn architecture","Learn architecture","How systems are put together, lego-block style.",["Architecture basics","Designing for scale","Advanced architecture patterns"],true,"Seeing how blocks fit together is what lets you design, explain and change a system with confidence."]];
+  ["Learn architecture","Learn architecture","How systems are put together, lego-block style.",["Architecture basics","Designing for scale","Advanced architecture patterns"],true,"Seeing how blocks fit together is what lets you design, explain and change a system with confidence."],
+  ["Learn engineering","Learn engineering","The ideas behind the Hawk apps, one real tool per lesson.",["Local-first apps (LearnHawk, PrivacyHawk)", "Prompt-injection guards (every Hawk with AI)", "Hiding personal data (AnswerHawk, PipeHawk)", "Queues and tokens (QueueHawk)", "Control tables (RowHawk)", "Parity checks (ParityHawk)", "Cost tracking and burn rate (TokenHawk)", "Failure explainers (PipeHawk)", "Triage and priority (TriageHawk)", "Golden answers and switch scores (AnswerHawk)", "Tamper-proof records (PriceHawk, AnswerHawk)", "Offline licence keys (Hawk Pro, LearnHawk passes)"],true,"Each idea runs inside a real Hawk app, so you learn what problem it solves and how it is built, not just its name."]];
 const secs = [...new Set(packs.map(p => p[0]))];
 document.getElementById("packlist").outerHTML = secs.map(sec => `<h3 class="secttl">${sec}</h3><div class="packs">` + packs.filter(p => p[0] === sec).map(p =>
   `<div class="pk info" ${reg({t: p[1], what: p[2] + " Lessons: " + p[3].join(", ") + ".", why: p[5], href: "app/", go: "Start this track in the app"})}><span class="st">On</span><h3>${p[1]}</h3><p>${p[2]}</p><ul>${p[3].map(l => `<li>${l}</li>`).join("")}</ul>` +
@@ -353,7 +354,7 @@ document.getElementById("safe").innerHTML = safe.map(r => {
   return `<tr class="info" ${reg({t: r[0], what: r[2] + ". From " + r[1] + ".", why: r[3]})}><td>${r[0]}</td><td>${from}</td><td>${r[2]}</td></tr>`;
 }).join("");
 
-const plans = [["Free","$0","Every track and level, Learn architecture, Explore, gap finder, Expert practice, instant scores and feedback","Learning that matters should not depend on money."],
+const plans = [["Free","$0","Every track and level, Learn architecture, Learn engineering, Explore, gap finder, Expert practice, instant scores and feedback","Learning that matters should not depend on money."],
   ["Week pass","$1 a week","Everything in Free for 7 days, plus pass-only extras when they are added. Paid in US dollars by card through Paddle; no automatic renewal.","A small, one-off price lets people try extras without a commitment."],
   ["Month pass","$3 a month","Everything in Free for a month, renewing monthly until you cancel. Paid in US dollars by card through Paddle.","Cheaper than four week passes for people who learn every day."]];
 document.getElementById("plans").innerHTML = plans.map(p => `<div class="plan info" ${reg({t: p[0] + ": " + p[1], what: p[2] + " Passes are not on sale yet.", why: p[3], href: "app/terms.html", go: "Read the terms"})}><div><b>${p[0]}</b><br><span>${p[2]}</span></div><b>${p[1]}</b></div>`).join("");

@@ -5,10 +5,10 @@
 import * as G from "./guard.js";
 import {mask} from "./pii.js";
 
-export const VERSION = "0.6.1";
+export const VERSION = "0.6.2";
 export const SECTIONS = {everyday: ["business_owners", "artisans", "homemakers"], tech: ["data_engineers", "ai", "ml"],
-  architecture: ["architecture"]};
-const SECTION_TITLES = {everyday: "Everyday tracks", tech: "Tech tracks", architecture: "Learn architecture"};
+  architecture: ["architecture"], engineering: ["engineering"]};
+const SECTION_TITLES = {everyday: "Everyday tracks", tech: "Tech tracks", architecture: "Learn architecture", engineering: "Learn engineering"};
 const LEVELS = ["basics", "intermediate", "advanced"];
 const SCOPES = ["global", "local", "common"];
 const KINDS = {seed_food: "Desi seeds and grains", bhojan: "Shabari-style bhojan and local food",

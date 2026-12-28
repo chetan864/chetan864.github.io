@@ -6,7 +6,8 @@
   "data_engineers.json",
   "ai.json",
   "ml.json",
-  "architecture.json"
+  "architecture.json",
+  "engineering.json"
  ],
  "explore": "explore_vizag.json",
  "skills": "skills_2026.json",
