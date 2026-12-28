@@ -179,7 +179,7 @@ Result: 2 passed, 3 failed</pre>
       <div class="plans">
         <div class="plan">
           <h3>Free</h3>
-          <div class="price">$0</div>
+          <div class="price">$0 <small class="inr" hidden>(₹0)</small></div>
           <ul>
             <li>Tracking for OpenAI, Claude and Gemini</li>
             <li>Streaming and async calls</li>
@@ -193,7 +193,7 @@ Result: 2 passed, 3 failed</pre>
         </div>
         <div class="plan pick">
           <h3>Pro</h3>
-          <div class="price">$19 <small>one-time, launch price</small></div>
+          <div class="price">$19 <small><span class="inr" hidden>(about ₹1,770) </span>one-time, launch price</small></div>
           <ul>
             <li>Everything in Free</li>
             <li>Local dashboard: spend per day, by model and by tag, budgets and recent calls</li>
@@ -206,7 +206,7 @@ Result: 2 passed, 3 failed</pre>
         </div>
         <div class="plan">
           <h3>Team</h3>
-          <div class="price">$99 <small>one-time</small></div>
+          <div class="price">$99 <small><span class="inr" hidden>(about ₹9,210) </span>one-time</small></div>
           <ul>
             <li>Everything in Pro</li>
             <li>5 people</li>
@@ -216,7 +216,7 @@ Result: 2 passed, 3 failed</pre>
         </div>
         <div class="plan">
           <h3>Enterprise</h3>
-          <div class="price">$1,990 <small>per year, launch price</small></div>
+          <div class="price">$1,990 <small><span class="inr" hidden>(about ₹1,85,070) </span>per year, launch price</small></div>
           <ul>
             <li>Everything in Team, for 50 people</li>
             <li>Cost and budgets per customer, team or employee, with blocking</li>
@@ -228,7 +228,7 @@ Result: 2 passed, 3 failed</pre>
           <button class="btn ghost" type="button" data-plan="enterprise">Buy Enterprise</button>
         </div>
       </div>
-      <p class="note" id="buynote">You'll get your licence key and download by email within a few minutes. Prices are in US dollars; tax is added at checkout where it applies. In many countries, checkout shows the price in your own currency. Pro and Team are one-time purchases. Enterprise renews yearly until you cancel, and a new key is emailed at each renewal. Full refund within 30 days.</p>
+      <p class="note" id="buynote">You'll get your licence key and download by email within a few minutes. Prices are in US dollars and exclusive of taxes; tax is added at checkout where it applies.<span class="inr" hidden> The US dollar price is the standard price; the rupee amount beside it is only an approximate conversion, at about ₹93 to the dollar (24 December 2026), not a separate India price.</span> In many countries, checkout shows the price in your own currency. Pro and Team are one-time purchases. Enterprise renews yearly until you cancel, and a new key is emailed at each renewal. Full refund within 30 days.</p>
       <img class="shot" src="dashboard.png" width="1200" height="880" alt="TokenHawk Pro dashboard showing spend per day, spend by model and by tag, and budget status">
     </section>
 
@@ -337,6 +337,25 @@ if (!ready) {
   };
   document.head.append(s);
 }
+</script>
+<script>
+/* Rupee conversions show only to visitors in India, judged in the browser from the time zone, with the language as a fallback. Nothing is sent anywhere. */
+(function () {
+  var india = false;
+  try {
+    var tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+    india = tz === "Asia/Kolkata" || tz === "Asia/Calcutta";
+  } catch (e) {}
+  if (!india) {
+    var langs = navigator.languages || [navigator.language || ""];
+    for (var i = 0; i < langs.length; i++) {
+      if (/-IN$/i.test(langs[i] || "")) { india = true; break; }
+    }
+  }
+  if (!india) return;
+  var els = document.querySelectorAll(".inr");
+  for (var j = 0; j < els.length; j++) els[j].hidden = false;
+})();
 </script>
 </body>
 </html>
