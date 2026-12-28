@@ -302,7 +302,7 @@ default_args = {
       <div class="plans">
         <div class="plan">
           <h3>Free</h3>
-          <div class="price">$0</div>
+          <div class="price">$0 <small>(₹0)</small></div>
           <ul>
             <li>Explanations for Airflow and dbt failures</li>
             <li>Log file, log folder, Airflow REST API and dbt run results</li>
@@ -319,7 +319,7 @@ default_args = {
         </div>
         <div class="plan pick">
           <h3>Pro</h3>
-          <div class="price">$39 <small>one-time</small></div>
+          <div class="price">$39 <small>(about ₹3,630) one-time</small></div>
           <ul>
             <li>Everything in Free</li>
             <li>Blast radius: downstream tasks, dbt models and dashboards affected</li>
@@ -337,7 +337,7 @@ default_args = {
         </div>
         <div class="plan">
           <h3>Team</h3>
-          <div class="price">$199 <small>one-time</small></div>
+          <div class="price">$199 <small>(about ₹18,510) one-time</small></div>
           <ul>
             <li>Everything in Pro</li>
             <li>5 people</li>
@@ -347,7 +347,7 @@ default_args = {
         </div>
         <div class="plan">
           <h3>Enterprise</h3>
-          <div class="price">$2,490 <small>per year</small></div>
+          <div class="price">$2,490 <small>(about ₹2,31,570) per year</small></div>
           <ul>
             <li>Everything in Team, for 50 people</li>
             <li>Jira and GitHub tickets created automatically</li>
@@ -359,7 +359,7 @@ default_args = {
           <button class="btn ghost" type="button" data-plan="enterprise">Buy Enterprise</button>
         </div>
       </div>
-      <p class="note" id="buynote">You'll get your licence key and download by email within a few minutes. Prices are in US dollars; tax is added at checkout where it applies. In many countries, checkout shows the price in your own currency. Pro and Team are one-time purchases. Enterprise renews yearly until you cancel, and a new key is emailed at each renewal. Full refund within 30 days.</p>
+      <p class="note" id="buynote">You'll get your licence key and download by email within a few minutes. Prices are exclusive of taxes. The US dollar price is the standard price; the rupee amount beside it is only a conversion, at about ₹93 to the dollar (24 December 2026), not a separate India price. Tax is added at checkout where it applies, and in many countries checkout shows the price in your own currency. Pro and Team are one-time purchases. Enterprise renews yearly until you cancel, and a new key is emailed at each renewal. Full refund within 30 days.</p>
 <details class="why-name" id="checkout-name" style="margin:18px 0 0;max-width:760px;text-align:left;font-size:15px;line-height:1.6"><summary style="cursor:pointer;font-weight:600;padding:8px 0">Why does the checkout say "TokenHawk"? You're in the right place.</summary>
 <p style="margin:8px 0">PipeHawk and TokenHawk are both made by Chetan Kakkireni in Hyderabad, India. TokenHawk was the first app, so our account with Paddle, the company that takes the payment, carries its name. You are still buying PipeHawk.</p>
 <ul style="margin:8px 0;padding-left:20px"><li style="margin:6px 0"><b>At the checkout:</b> the order summary names PipeHawk, your plan and the price. Check that before you pay. The small line at the bottom says your data will be shared with TokenHawk. That means us, the maker of PipeHawk.</li>
@@ -375,7 +375,7 @@ default_args = {
 <p>After a failure that mattered, Amazon teams write a Correction of Errors and Google teams a blameless postmortem. PipeHawk already knows what broke, why and how to fix it, so it now drafts that document for you.</p>
 <ul><li>All seven sections: summary, impact, timeline, metrics, questions, action items, related items.</li><li>Cause, evidence line, log times, skipped models and fixes are filled in; what only your team knows is marked.</li><li>Personal data stays masked, the file stays on your machine, and no AI is called.</li></ul>
 <pre style="white-space:pre-wrap;overflow-x:auto"><code>pipehawk explain --dbt ./my_dbt_project --coe incident.md</code></pre>
-<p>Update with <code>pip install -U pipehawk</code> once the new release is out.</p>
+<p>Available now in PipeHawk 0.8.0 and newer (latest: 0.8.1). Update with <code>pip install -U pipehawk</code>.</p>
 </div></div></section><!-- /big-tech -->
 <section id="api" class="peel peel-custom" aria-labelledby="api-h"><div class="peel-in"><div class="peel-box">
 <h2 id="api-h">Use PipeHawk inside your own systems</h2>
